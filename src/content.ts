@@ -157,10 +157,15 @@ export const photos = {
   og: "/photos/og.jpg",
 
   services: {
-    bridal: photo("[PHOTOS]", 800, 1000,
-      { hi: "ब्राइडल मेकअप, Diamond Beauty Parlour वाराणसी", en: "Bridal makeup, Diamond Beauty Parlour Varanasi" },
-      { hi: "दुल्हन का क्लोज़-अप", en: "Bride close-up" },
-    ),
+    /** Same photo as bridal look 3. Cards are at most 253px wide; phones get the 400px copy. */
+    bridal: {
+      ...photo("/photos/look-3-800.webp", 800, 1000,
+        { hi: "ब्राइडल मेकअप: लाल लहंगे और हरे कुंदन हार में दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Bridal makeup: bride in a red lehenga with a green kundan necklace, Diamond Beauty Parlour, Varanasi" },
+        { hi: "दुल्हन का क्लोज़-अप", en: "Bride close-up" },
+      ),
+      small: { src: "/photos/service-bridal-400.webp", width: 400 },
+      sizes: "(min-width: 1024px) 260px, 45vw",
+    } as Photo,
     party: photo("[PHOTOS]", 800, 1000,
       { hi: "पार्टी मेकअप, Diamond Beauty Parlour वाराणसी", en: "Party makeup, Diamond Beauty Parlour Varanasi" },
       { hi: "पार्टी लुक", en: "Party look" },
