@@ -55,7 +55,9 @@ export function Photo({ photo, className, priority, showBrief, compact, tight, u
     !thumb && photo.small && photo.sizes
       ? `${withBase(photo.small.src)} ${photo.small.width}w, ${src} ${photo.width}w`
       : undefined;
-  return (
+  // Thumbnails stay plain; every other photo gets the thin inset line (.photo-frame).
+  const framed = !useThumb && !compact;
+  const img = (
     <img
       src={src}
       srcSet={srcSet}
@@ -66,8 +68,14 @@ export function Photo({ photo, className, priority, showBrief, compact, tight, u
       loading={priority ? "eager" : "lazy"}
       decoding={priority ? "sync" : "async"}
       fetchPriority={priority ? "high" : "auto"}
-      className={clsx("h-auto w-full rounded-[8px] object-cover", className)}
-      style={{ aspectRatio: ratio }}
+      className={framed ? undefined : clsx("h-auto w-full rounded-[8px] object-cover", className)}
+      style={framed ? undefined : { aspectRatio: ratio }}
     />
+  );
+  if (!framed) return img;
+  return (
+    <span className={clsx("photo-frame", tight && "is-tight", className)} style={{ aspectRatio: ratio }}>
+      {img}
+    </span>
   );
 }

@@ -131,6 +131,17 @@ const photo = (
   thumb?: string,
 ): Photo => ({ src, width, height, alt, brief, thumb });
 
+/**
+ * A bridal look: /photos/look-N.webp (1200x1500), look-N-800.webp (800x1000) for
+ * phones and look-N-thumb.webp (240x300). The big photo is 510px wide on computers
+ * and the screen width minus 66px below 1024px.
+ */
+const look = (n: number, alt: Localized, brief: Localized): Photo => ({
+  ...photo(`/photos/look-${n}.webp`, 1200, 1500, alt, brief, `/photos/look-${n}-thumb.webp`),
+  small: { src: `/photos/look-${n}-800.webp`, width: 800 },
+  sizes: "(min-width: 1024px) 510px, calc(100vw - 66px)",
+});
+
 export const photos = {
   hero: {
     ...photo("/photos/hero.webp", 840, 1120,
@@ -182,29 +193,29 @@ export const photos = {
 
   /** Six real bridal photos, in the same order as `looks.items` below. */
   looks: [
-    photo("[PHOTOS]", 1200, 1500,
-      { hi: "क्लासिक लाल दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Classic red bride, Diamond Beauty Parlour Varanasi" },
-      { hi: "क्लासिक लाल दुल्हन", en: "Classic red bride" },
+    look(1,
+      { hi: "लाल लहंगे और गजरे वाली चोटी में दो दुल्हनें, Diamond Beauty Parlour वाराणसी", en: "Two brides in red lehengas with gajra braids, Diamond Beauty Parlour, Varanasi" },
+      { hi: "दो दुल्हनें, लाल लहंगा", en: "Two brides, red lehengas" },
     ),
-    photo("[PHOTOS]", 1200, 1500,
-      { hi: "सॉफ़्ट ग्लैम दुल्हन मेकअप, वाराणसी", en: "Soft glam bridal makeup, Varanasi" },
-      { hi: "सॉफ़्ट ग्लैम दुल्हन", en: "Soft glam bride" },
+    look(2,
+      { hi: "मरून वेलवेट लहंगे और लंबी गजरा चोटी में दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Bride in a maroon velvet lehenga with a long gajra braid, Diamond Beauty Parlour, Varanasi" },
+      { hi: "मरून वेलवेट, गजरा चोटी", en: "Maroon velvet, gajra braid" },
     ),
-    photo("[PHOTOS]", 1200, 1500,
-      { hi: "सगाई मेकअप लुक, वाराणसी", en: "Engagement makeup look, Varanasi" },
-      { hi: "सगाई लुक", en: "Engagement look" },
+    look(3,
+      { hi: "लाल लहंगे और हरे कुंदन हार में दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Bride in a red lehenga with a green kundan necklace, Diamond Beauty Parlour, Varanasi" },
+      { hi: "लाल लहंगा, हरा कुंदन", en: "Red lehenga, green kundan" },
     ),
-    photo("[PHOTOS]", 1200, 1500,
-      { hi: "रिसेप्शन मेकअप लुक, वाराणसी", en: "Reception makeup look, Varanasi" },
-      { hi: "रिसेप्शन लुक", en: "Reception look" },
+    look(4,
+      { hi: "मरून वेलवेट लहंगे, पोल्की हार और गजरा जूड़े में दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Bride in a maroon velvet lehenga with a polki necklace and gajra bun, Diamond Beauty Parlour, Varanasi" },
+      { hi: "पोल्की हार, गजरा जूड़ा", en: "Polki necklace, gajra bun" },
     ),
-    photo("[PHOTOS]", 1200, 1500,
-      { hi: "मेहंदी लुक, वाराणसी", en: "Mehendi look, Varanasi" },
-      { hi: "मेहंदी लुक", en: "Mehendi look" },
+    look(5,
+      { hi: "माथा पट्टी और मरून लहंगे में दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Bride with a matha patti and maroon lehenga, Diamond Beauty Parlour, Varanasi" },
+      { hi: "माथा पट्टी, मरून लहंगा", en: "Matha patti, maroon lehenga" },
     ),
-    photo("[PHOTOS]", 1200, 1500,
-      { hi: "पार्टी मेकअप लुक, वाराणसी", en: "Party makeup look, Varanasi" },
-      { hi: "पार्टी लुक", en: "Party look" },
+    look(6,
+      { hi: "लाल लहंगे और गुलाबी दुपट्टे में मुस्कुराती दुल्हन, Diamond Beauty Parlour वाराणसी", en: "Smiling bride in a red lehenga and pink dupatta, Diamond Beauty Parlour, Varanasi" },
+      { hi: "लाल लहंगा, गुलाबी दुपट्टा", en: "Red lehenga, pink dupatta" },
     ),
   ] as Photo[],
 
@@ -310,7 +321,7 @@ const hi = {
     ask: "यह लुक चाहिए? WhatsApp पर पूछें",
     askMessage: "नमस्ते Diamond Beauty Parlour! मुझे \"{name}\" जैसा लुक चाहिए।",
     /** Same order as photos.looks. */
-    items: ["क्लासिक लाल दुल्हन", "सॉफ़्ट ग्लैम दुल्हन", "सगाई लुक", "रिसेप्शन लुक", "मेहंदी लुक", "पार्टी लुक"],
+    items: ["दो दुल्हनें, लाल लहंगा", "मरून वेलवेट, गजरा चोटी", "लाल लहंगा, हरा कुंदन", "पोल्की हार, गजरा जूड़ा", "माथा पट्टी, मरून लहंगा", "लाल लहंगा, गुलाबी दुपट्टा"],
   },
 
   packages: {
@@ -546,7 +557,7 @@ const en: Copy = {
     show: "Show {name}",
     ask: "Want this look? Ask on WhatsApp",
     askMessage: "Hi Diamond Beauty Parlour! I'd love a look like \"{name}\".",
-    items: ["Classic Red Bride", "Soft Glam Bride", "Engagement Look", "Reception Look", "Mehendi Look", "Party Look"],
+    items: ["Two Brides, Red Lehengas", "Maroon Velvet, Gajra Braid", "Red Lehenga, Green Kundan", "Polki Necklace, Gajra Bun", "Matha Patti, Maroon Lehenga", "Red Lehenga, Pink Dupatta"],
   },
 
   packages: {

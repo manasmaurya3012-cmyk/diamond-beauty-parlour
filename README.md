@@ -44,7 +44,7 @@ grep -n "\[" src/content.ts
 | Prices | `business.servicePrices`, `business.packagePrices`, `business.priceRange` | Write prices as you want them shown, e.g. `₹8,000`. Package contents are in each package's `includes` list (both languages). |
 | Site URL | `business.siteUrl` | The live address. Change it if the site moves to its own domain. |
 
-Also ask the owner to confirm the **six look names** (`looks.items`).
+The **six look names** (`looks.items`) describe what each bridal photo shows; the owner can rename them.
 
 Any business detail that is turned back into a placeholder is simply left out of the Google
 structured data (`BeautySalon` JSON-LD), so it stays valid.
@@ -68,11 +68,14 @@ photo("/photos/look-1.webp", 1200, 1500, { ... }, { ... }, "/photos/look-1-thumb
 |---|---|---|
 | `photos.hero` | 840 × 1120, plus a 600 × 800 copy | **Done.** `hero.webp` for computers, `hero-600.webp` (its `small`) for phones. To swap the photo, replace both files at the same sizes. Preloaded automatically. |
 | `photos.services.*` | 800 × 1000 (4:5) | One per service card. |
-| `photos.looks[0..5]` | 1200 × 1500 (4:5) | Same order as `looks.items`. Optional `thumb` at 240 × 300 keeps thumbnails light. |
+| `photos.looks[0..5]` | 1200 × 1500 (4:5) | **Done.** `look-N.webp`, plus `look-N-800.webp` (800 × 1000) for phones and `look-N-thumb.webp` (240 × 300). Same order as `looks.items`, whose names describe each photo. |
 | `photos.instagram[0..5]` | 600 × 600 | Stills from the best reels. Each links to the profile (no embed scripts). |
 | `photos.og` | 1200 × 630 **JPG** | **Done** (`og.jpg`, cropped from the hero photo). The picture shown when the link is shared on WhatsApp/Facebook. Needs `siteUrl` set. |
 
 Every photo has Hindi and English alt text in `content.ts`; adjust it to describe the real photo.
+
+Every real photo (not the small look thumbnails) gets a thin ivory line a little inside its edge
+(`.photo-frame` in `src/index.css`; `--frame-inset` sets the gap).
 
 ## Deploy (free)
 
