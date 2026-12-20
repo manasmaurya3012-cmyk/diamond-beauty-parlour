@@ -29,6 +29,8 @@ export type Photo = {
   small?: { src: string; width: number };
   /** With `small`: how wide the photo shows on screen, so phones pick the smaller file. */
   sizes?: string;
+  /** Instagram tiles only: the post or reel the tile opens. */
+  link?: string;
 };
 
 export type Review = {
@@ -147,6 +149,12 @@ const look = (n: number, alt: Localized, brief: Localized): Photo => ({
   sizes: "(min-width: 1024px) 510px, calc(100vw - 66px)",
 });
 
+/** An Instagram tile: /photos/ig-N.webp (400x400, the post's cover photo) linking to that post. */
+const igTile = (n: number, link: string, alt: Localized): Photo => ({
+  ...photo(`/photos/ig-${n}.webp`, 400, 400, alt, alt),
+  link,
+});
+
 export const photos = {
   hero: {
     ...photo("/photos/hero.webp", 840, 1120,
@@ -235,30 +243,12 @@ export const photos = {
 
   /** Six stills from the best reels. Each tile links to the Instagram profile. */
   instagram: [
-    photo("[PHOTOS]", 600, 600,
-      { hi: "Diamond Beauty Parlour Instagram पोस्ट 1", en: "Diamond Beauty Parlour Instagram post 1" },
-      { hi: "रील की फ़ोटो 1", en: "Reel still 1" },
-    ),
-    photo("[PHOTOS]", 600, 600,
-      { hi: "Diamond Beauty Parlour Instagram पोस्ट 2", en: "Diamond Beauty Parlour Instagram post 2" },
-      { hi: "रील की फ़ोटो 2", en: "Reel still 2" },
-    ),
-    photo("[PHOTOS]", 600, 600,
-      { hi: "Diamond Beauty Parlour Instagram पोस्ट 3", en: "Diamond Beauty Parlour Instagram post 3" },
-      { hi: "रील की फ़ोटो 3", en: "Reel still 3" },
-    ),
-    photo("[PHOTOS]", 600, 600,
-      { hi: "Diamond Beauty Parlour Instagram पोस्ट 4", en: "Diamond Beauty Parlour Instagram post 4" },
-      { hi: "रील की फ़ोटो 4", en: "Reel still 4" },
-    ),
-    photo("[PHOTOS]", 600, 600,
-      { hi: "Diamond Beauty Parlour Instagram पोस्ट 5", en: "Diamond Beauty Parlour Instagram post 5" },
-      { hi: "रील की फ़ोटो 5", en: "Reel still 5" },
-    ),
-    photo("[PHOTOS]", 600, 600,
-      { hi: "Diamond Beauty Parlour Instagram पोस्ट 6", en: "Diamond Beauty Parlour Instagram post 6" },
-      { hi: "रील की फ़ोटो 6", en: "Reel still 6" },
-    ),
+    igTile(1, "https://www.instagram.com/p/DgU6EnOp8Wh/", { hi: "Diamond Beauty Parlour Instagram पोस्ट 1", en: "Diamond Beauty Parlour Instagram post 1" }),
+    igTile(2, "https://www.instagram.com/reel/DfmlO0uxZoZ/", { hi: "Diamond Beauty Parlour Instagram रील 2", en: "Diamond Beauty Parlour Instagram reel 2" }),
+    igTile(3, "https://www.instagram.com/p/DaCr5b3CaSS/?img_index=3", { hi: "Diamond Beauty Parlour Instagram पोस्ट 3", en: "Diamond Beauty Parlour Instagram post 3" }),
+    igTile(4, "https://www.instagram.com/p/DhDNCuhxmwB/", { hi: "Diamond Beauty Parlour Instagram पोस्ट 4", en: "Diamond Beauty Parlour Instagram post 4" }),
+    igTile(5, "https://www.instagram.com/reel/DhHxZoUxSas/", { hi: "Diamond Beauty Parlour Instagram रील 5", en: "Diamond Beauty Parlour Instagram reel 5" }),
+    igTile(6, "https://www.instagram.com/reel/DhJzFgOxEZ8/", { hi: "Diamond Beauty Parlour Instagram रील 6", en: "Diamond Beauty Parlour Instagram reel 6" }),
   ] as Photo[],
 };
 

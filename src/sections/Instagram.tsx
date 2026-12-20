@@ -5,7 +5,7 @@ import { Reveal } from "../components/Reveal";
 import { business, photos } from "../content";
 import { useLang } from "../lib/lang";
 
-/** Maroon panel + a static grid of six stills. No embed scripts. */
+/** Maroon panel + a static grid of six post covers, each opening its post. No embed scripts. */
 export function Instagram() {
   const { t } = useLang();
   return (
@@ -28,7 +28,7 @@ export function Instagram() {
             <li key={i}>
               <Reveal delay={(i % 6) * 60}>
                 <a
-                  href={business.instagram.url}
+                  href={p.link ?? business.instagram.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${t.instagram.tile} ${i + 1}`}

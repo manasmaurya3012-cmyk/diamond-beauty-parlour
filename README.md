@@ -69,7 +69,7 @@ photo("/photos/look-1.webp", 1200, 1500, { ... }, { ... }, "/photos/look-1-thumb
 | `photos.hero` | 840 × 1120, plus a 600 × 800 copy | **Done.** `hero.webp` for computers, `hero-600.webp` (its `small`) for phones. To swap the photo, replace both files at the same sizes. Preloaded automatically. |
 | `photos.services.*` | 800 × 1000 (4:5) | One per service card. |
 | `photos.looks[0..5]` | 1200 × 1500 (4:5) | **Done.** `look-N.webp`, plus `look-N-800.webp` (800 × 1000) for phones and `look-N-thumb.webp` (240 × 300). Same order as `looks.items`, whose names describe each photo. |
-| `photos.instagram[0..5]` | 600 × 600 | Stills from the best reels. Each links to the profile (no embed scripts). |
+| `photos.instagram[0..5]` | 400 × 400 | **Done.** `ig-N.webp`, the cover of each chosen post or reel. Each tile opens its own post (`link`); no embed scripts. |
 | `photos.og` | 1200 × 630 **JPG** | **Done** (`og.jpg`, cropped from the hero photo). The picture shown when the link is shared on WhatsApp/Facebook. Needs `siteUrl` set. |
 
 Every photo has Hindi and English alt text in `content.ts`; adjust it to describe the real photo.
