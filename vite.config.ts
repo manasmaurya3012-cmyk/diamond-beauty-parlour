@@ -8,20 +8,14 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Writes <title>, meta description, Open Graph, the hero preload and the
+ * Writes <title>, meta description, Open Graph and the
  * BeautySalon JSON-LD into index.html, straight from src/content.ts.
  * Anything still in [BRACKETS] is left out, so the tags stay valid until the
  * owner fills it in.
  */
 function headFromContent(): Plugin {
-  let base = "/";
-  /** "/photos/x.webp" -> "/diamond-beauty-parlour/photos/x.webp" when served from a sub-folder */
-  const withBase = (path: string) => (path.startsWith("/") ? base.replace(/\/$/, "") + path : path);
   return {
     name: "dbp-head-from-content",
-    configResolved(config) {
-      base = config.base;
-    },
     transformIndexHtml(html) {
       const site = isPlaceholder(business.siteUrl) ? null : business.siteUrl.replace(/\/$/, "");
       const phoneOk = /^\d{10}$/.test(business.phone);
@@ -44,13 +38,14 @@ function headFromContent(): Plugin {
       if (ogOk) {
         tags.push(
           `<meta property="og:image" content="${esc(site + photos.og)}" />`,
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
           `<meta property="og:image:alt" content="${esc(photos.hero.alt.en)}" />`,
           `<meta name="twitter:card" content="summary_large_image" />`,
         );
       }
-      if (heroOk) {
-        tags.push(`<link rel="preload" as="image" href="${esc(withBase(photos.hero.src))}" fetchpriority="high" />`);
-      }
+      // No hero preload here: React already writes one (with the same srcset)
+      // at the top of the prerendered page, because the hero <img> has fetchPriority="high".
 
       const jsonLd = {
         "@context": "https://schema.org",

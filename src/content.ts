@@ -25,6 +25,10 @@ export type Photo = {
   alt: Localized;
   /** What photo belongs here. Only shown on the placeholder. */
   brief: Localized;
+  /** Optional smaller copy for phones (hero only): its path and real pixel width. */
+  small?: { src: string; width: number };
+  /** With `small`: how wide the photo shows on screen, so phones pick the smaller file. */
+  sizes?: string;
 };
 
 export type Review = {
@@ -128,13 +132,18 @@ const photo = (
 ): Photo => ({ src, width, height, alt, brief, thumb });
 
 export const photos = {
-  hero: photo("[PHOTOS]", 840, 1120,
-    { hi: "दुल्हन मेकअप, लाल लहंगा, Diamond Beauty Parlour वाराणसी", en: "Dulhan makeup, red lehenga, Diamond Beauty Parlour Varanasi" },
-    { hi: "असली दुल्हन: लाल लहंगा, मांग टीका, कुंदन हार, हरे पौधों का बैकग्राउंड", en: "Real bride: red lehenga, maang tikka, kundan necklace, green plant backdrop" },
-  ),
+  hero: {
+    ...photo("/photos/hero.webp", 840, 1120,
+      { hi: "मरून लहंगे, मांग टीके और कुंदन हार में दुल्हन, Diamond Beauty Parlour वाराणसी का ब्राइडल मेकअप", en: "Bride in a maroon lehenga, maang tikka and kundan necklace: bridal makeup by Diamond Beauty Parlour, Varanasi" },
+      { hi: "असली दुल्हन: लाल लहंगा, मांग टीका, कुंदन हार, हरे पौधों का बैकग्राउंड", en: "Real bride: red lehenga, maang tikka, kundan necklace, green plant backdrop" },
+    ),
+    /** The same photo at 600x800 for phones. The arch is at most 300px wide below 1024px, 420px above. */
+    small: { src: "/photos/hero-600.webp", width: 600 },
+    sizes: "(min-width: 1024px) 420px, 300px",
+  } as Photo,
 
   /** The best bridal photo, used when the link is shared on WhatsApp or Facebook. JPG, 1200x630. */
-  og: "[PHOTOS]",
+  og: "/photos/og.jpg",
 
   services: {
     bridal: photo("[PHOTOS]", 800, 1000,

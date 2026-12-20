@@ -49,10 +49,17 @@ export function Photo({ photo, className, priority, showBrief, compact, tight, u
     );
   }
 
-  const src = withBase(useThumb && photo.thumb ? photo.thumb : photo.src);
+  const thumb = useThumb && photo.thumb;
+  const src = withBase(thumb ? photo.thumb! : photo.src);
+  const srcSet =
+    !thumb && photo.small && photo.sizes
+      ? `${withBase(photo.small.src)} ${photo.small.width}w, ${src} ${photo.width}w`
+      : undefined;
   return (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? photo.sizes : undefined}
       width={photo.width}
       height={photo.height}
       alt={decorative ? "" : photo.alt[lang]}
