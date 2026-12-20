@@ -50,12 +50,14 @@ export const business = {
   /** The live address of this website once deployed, e.g. "https://diamondbeautyparlour.in". Used for Google and link previews. */
   siteUrl: "https://manasmaurya3012-cmyk.github.io/diamond-beauty-parlour",
   /** The "Share" link of the parlour on Google Maps, e.g. "https://maps.app.goo.gl/...". */
-  mapsLink: "https://maps.app.goo.gl/darkUNFg922edpTUA",
+  mapsLink: "https://maps.app.goo.gl/U1176HGpthR3krz29?g_st=ac",
   /**
-   * Where the embedded map puts its pin: the exact spot of the Google Maps listing that
-   * mapsLink opens ("Diamond beauty parlour Kachhwa Road, Kachhawa Rd, Thatra, UP 221313").
+   * Where the embedded map puts its pin: the pin of the Google Maps listing that mapsLink
+   * opens ("Diamond beauty parlour Kachhwa Road, Kachhawa Rd, Thatra, UP 221313"), read from
+   * Google's own embed of that listing. Coordinates rather than the listing itself, so the
+   * map shows no Google star rating. If the owner moves the pin on Google, update this.
    */
-  mapQuery: "25.247552,82.692694",
+  mapQuery: "25.268775,82.7131972",
   address: {
     street: "Kachhwa Road, Thathara",
     city: "Varanasi",
