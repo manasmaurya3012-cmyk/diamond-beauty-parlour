@@ -64,6 +64,8 @@ function headFromContent(): Plugin {
           addressCountry: business.address.country,
         },
         areaServed: business.address.city,
+        openingHours: business.openingHours,
+        priceRange: business.priceRange,
         sameAs: [business.instagram.url, business.youtube.url],
         ...(phoneOk && { telephone: `+91${business.phone}` }),
         ...(site && { url: `${site}/` }),

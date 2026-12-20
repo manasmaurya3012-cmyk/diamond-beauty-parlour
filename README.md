@@ -1,6 +1,6 @@
 # Diamond Beauty Parlour website
 
-A one-page, mobile-first site for Diamond Beauty Parlour (Kachhawa Road, Thathara, Varanasi).
+A one-page, mobile-first site for Diamond Beauty Parlour (Kachhwa Road, Thathara, Varanasi).
 Its one job: turn a visitor into a WhatsApp booking message. Hindi is the default; English is one tap away.
 
 React 19 + Vite + TypeScript + Tailwind CSS 4 + motion + lucide-react. No backend, nothing stored.
