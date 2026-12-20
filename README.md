@@ -25,23 +25,29 @@ the site as a dashed maroon tag, so nothing invented can go live by accident. To
 grep -n "\[" src/content.ts
 ```
 
+**Still to fill:**
+
 | Placeholder | Where in `content.ts` | Notes |
 |---|---|---|
-| `[PHONE]` | `business.phone` | 10 digits, no +91. Used by every Call button, the footer and Google data. |
-| `[WHATSAPP]` | `business.whatsapp` | 10 digits, no +91. Every WhatsApp button and the booking form send here. |
-| `[OPEN HOURS]` | `visit.hours`, in **both** `hi` and `en` | e.g. `रोज़ सुबह 10 से रात 8 बजे तक` / `Daily, 10am to 8pm` |
-| `[MAPS LINK]` | `business.mapsLink` | The parlour's Google Maps "Share" link. Powers "Get directions". |
-| `[PRICES]` | `business.servicePrices`, `business.packagePrices`, and each package's `includes` list (both languages) | Write prices as you want them shown, e.g. `₹8,000`. |
 | `[REVIEWS]` | `business.reviews` | Up to three **real** reviews pasted from Instagram or Google. No stars. |
 | `[PHOTOS]` | `photos` (see below) | Real Diamond Beauty Parlour photos only, never stock photos. |
 | `[ANSWER, owner to confirm]` | `faq.items[].a`, both languages | One answer per question. |
-| `[owner to confirm]` | `business.confirmed` | Set each "Why Diamond" promise to `true` only once the owner confirms it. Delete any she cannot promise (from `why.items` in both languages). |
-| `[SITE URL]` | `business.siteUrl` | The live address once deployed. Turns on the canonical URL, link-preview image and URL in Google's business data. |
+| `[owner to confirm]` | `business.confirmed` | Set each "Why Diamond" promise to `true` only once the owner confirms it. Delete any the owner cannot promise (from `why.items` in both languages). |
 
-Also ask the owner to confirm the **six services** (`services.items`) and the **six look names** (`looks.items`).
+**Already filled from the owner's details** (change them in the same places if anything changes):
 
-Until phone, site URL and maps link are filled in, they are simply left out of the Google
-structured data (`BeautySalon` JSON-LD) so it stays valid. They appear automatically once filled.
+| What | Where in `content.ts` | Notes |
+|---|---|---|
+| Phone and WhatsApp | `business.phone`, `business.whatsapp` | 10 digits, no +91. Every Call button, WhatsApp button and the booking form use these. |
+| Opening hours | `visit.hours` (both `hi` and `en`), `business.openingHours` | The second is the machine format for Google, e.g. `Mo-Su 07:00-21:00`. |
+| Google Maps link | `business.mapsLink` | The parlour's Maps "Share" link. Powers "Get directions". |
+| Prices | `business.servicePrices`, `business.packagePrices`, `business.priceRange` | Write prices as you want them shown, e.g. `₹8,000`. Package contents are in each package's `includes` list (both languages). |
+| Site URL | `business.siteUrl` | The live address. Change it if the site moves to its own domain. |
+
+Also ask the owner to confirm the **six look names** (`looks.items`).
+
+Any business detail that is turned back into a placeholder is simply left out of the Google
+structured data (`BeautySalon` JSON-LD), so it stays valid.
 
 ## Photos
 

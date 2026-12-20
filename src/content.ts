@@ -46,7 +46,7 @@ export const business = {
   /** The live address of this website once deployed, e.g. "https://diamondbeautyparlour.in". Used for Google and link previews. */
   siteUrl: "https://manasmaurya3012-cmyk.github.io/diamond-beauty-parlour",
   /** The "Share" link of the parlour on Google Maps, e.g. "https://maps.app.goo.gl/...". */
-  mapsLink: "[MAPS LINK]",
+  mapsLink: "https://maps.app.goo.gl/darkUNFg922edpTUA",
   /** What the embedded map searches for. */
   mapQuery: "Diamond Beauty Parlour, Kachhwa Road, Thathara, Varanasi, Uttar Pradesh",
   address: {
