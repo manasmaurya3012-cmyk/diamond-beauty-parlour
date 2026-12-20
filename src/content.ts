@@ -51,8 +51,11 @@ export const business = {
   siteUrl: "https://manasmaurya3012-cmyk.github.io/diamond-beauty-parlour",
   /** The "Share" link of the parlour on Google Maps, e.g. "https://maps.app.goo.gl/...". */
   mapsLink: "https://maps.app.goo.gl/darkUNFg922edpTUA",
-  /** What the embedded map searches for. */
-  mapQuery: "Diamond Beauty Parlour, Kachhwa Road, Thathara, Varanasi, Uttar Pradesh",
+  /**
+   * Where the embedded map puts its pin: the exact spot of the Google Maps listing that
+   * mapsLink opens ("Diamond beauty parlour Kachhwa Road, Kachhawa Rd, Thatra, UP 221313").
+   */
+  mapQuery: "25.247552,82.692694",
   address: {
     street: "Kachhwa Road, Thathara",
     city: "Varanasi",
