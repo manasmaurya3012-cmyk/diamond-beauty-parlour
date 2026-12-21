@@ -38,7 +38,7 @@ grep -n "\[" src/content.ts
 | Reviews | `business.reviews`, `business.videoReview` | Two Google reviews, word for word, each linking to the review; one Instagram video review. Real reviews only, up to three, no stars. If the list is emptied the site shows a `[REVIEWS]` placeholder. |
 | Phone and WhatsApp | `business.phone`, `business.whatsapp` | 10 digits, no +91. Every Call button, WhatsApp button and the booking form use these. |
 | Opening hours | `visit.hours` (both `hi` and `en`), `business.openingHours` | The second is the machine format for Google, e.g. `Mo-Su 07:00-21:00`. |
-| Google Maps link | `business.mapsLink` | The parlour's Maps "Share" link. Powers "Get directions". |
+| Google Maps link | `business.mapsLink` | The parlour's Maps "Share" link. Powers "Get directions". The embedded map shows the same listing through `business.mapCid`. |
 | Prices | `business.servicePrices`, `business.packagePrices`, `business.priceRange` | Write prices as you want them shown, e.g. `₹8,000`. Package contents are in each package's `includes` list (both languages). |
 | FAQ answers | `faq.items`, both languages | Advance, trial, home visits, how early to book, products. |
 | Site URL | `business.siteUrl` | The live address. Change it if the site moves to its own domain. |

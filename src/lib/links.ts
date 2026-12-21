@@ -14,4 +14,4 @@ export const waHref = (text: string) =>
 export const formatPhone = (phone: string) =>
   /^\d{10}$/.test(phone) ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` : phone;
 
-export const mapEmbedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(business.mapQuery)}&z=17&output=embed`;
+export const mapEmbedSrc = `https://www.google.com/maps?cid=${business.mapCid}&z=17&output=embed`;

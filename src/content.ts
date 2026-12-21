@@ -57,12 +57,11 @@ export const business = {
   /** The "Share" link of the parlour on Google Maps, e.g. "https://maps.app.goo.gl/...". */
   mapsLink: "https://maps.app.goo.gl/U1176HGpthR3krz29?g_st=ac",
   /**
-   * Where the embedded map puts its pin: the pin of the Google Maps listing that mapsLink
-   * opens ("Diamond beauty parlour Kachhwa Road, Kachhawa Rd, Thatra, UP 221313"), read from
-   * Google's own embed of that listing. Coordinates rather than the listing itself, so the
-   * map shows no Google star rating. If the owner moves the pin on Google, update this.
+   * The Google Maps listing that mapsLink opens ("Diamond beauty parlour Kachhwa Road,
+   * Kachhawa Rd, Thatra, UP 221313", pin at 25.268775,82.7131972). The embedded map shows
+   * this listing, so the pin carries the parlour's name, address and Google reviews.
    */
-  mapQuery: "25.268775,82.7131972",
+  mapCid: "18294366171259682691",
   address: {
     street: "Kachhwa Road, Thathara",
     city: "Varanasi",
