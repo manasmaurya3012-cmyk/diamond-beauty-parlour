@@ -266,7 +266,7 @@ export const photos = {
 export const seo = {
   title: "Diamond Beauty Parlour | Bridal Makeup in Varanasi, Thathara",
   description:
-    "वाराणसी का ब्राइडल मेकअप और ब्यूटी पार्लर, कच्छवा रोड, ठठेरा। Bridal makeup and beauty parlour in Varanasi: bridal, hair and skin under one roof. Book on WhatsApp.",
+    "वाराणसी का ब्राइडल मेकअप और ब्यूटी पार्लर, कच्छवा रोड, ठठरा। Bridal makeup and beauty parlour in Varanasi: bridal, hair and skin under one roof. Book on WhatsApp.",
 };
 
 /* ----------------------------------------------------------------------------
@@ -300,11 +300,11 @@ const hi = {
   hero: {
     line1: "आपकी शादी,",
     line2: "आपका सबसे *खूबसूरत* रूप।",
-    sentence: "वाराणसी की भरोसेमंद ब्राइडल मेकअप टीम, कच्छवा रोड, ठठेरा।",
+    sentence: "वाराणसी की भरोसेमंद ब्राइडल मेकअप टीम, कच्छवा रोड, ठठरा।",
     tagline: "वाराणसी की भरोसेमंद ब्राइडल मेकअप आर्टिस्ट",
   },
 
-  trust: ["233K इंस्टाग्राम परिवार", "कच्छवा रोड, ठठेरा, वाराणसी", "ब्राइडल, हेयर और स्किन, एक ही छत के नीचे"],
+  trust: ["233K इंस्टाग्राम परिवार", "कच्छवा रोड, ठठरा, वाराणसी", "ब्राइडल, हेयर और स्किन, एक ही छत के नीचे"],
 
   services: {
     title: "हमारी *सेवाएँ*",
@@ -480,7 +480,7 @@ const hi = {
   visit: {
     title: "हमसे *मिलिए*",
     addressLabel: "पता",
-    address: "Diamond Beauty Parlour, कच्छवा रोड, ठठेरा, वाराणसी, उत्तर प्रदेश",
+    address: "Diamond Beauty Parlour, कच्छवा रोड, ठठरा, वाराणसी, उत्तर प्रदेश",
     hoursLabel: "खुलने का समय",
     hours: "सोमवार से रविवार, सुबह 7 बजे से रात 9 बजे तक",
     directions: "रास्ता देखें",
