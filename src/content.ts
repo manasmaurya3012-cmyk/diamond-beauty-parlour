@@ -36,8 +36,11 @@ export type Photo = {
 export type Review = {
   /** Paste the review exactly as the customer wrote it (Instagram or Google). */
   quote: string;
+  /** First name and initial, as on the review. */
   name: string;
-  town: string;
+  source: "Google" | "Instagram";
+  /** The review itself, so anyone can check it. */
+  link: string;
 };
 
 /* ----------------------------------------------------------------------------
@@ -102,11 +105,29 @@ export const business = {
   popularPackage: "diamond",
 
   /**
-   * Real reviews only, pasted from Instagram or Google. Up to three.
+   * Real reviews only, pasted from Instagram or Google, word for word. Up to three.
    * While this list is empty the site shows a clear [REVIEWS] placeholder.
-   * Example: { quote: "Meri shaadi ka makeup bilkul waisa hi bana jaisa maine socha tha.", name: "Priya", town: "Varanasi" }
    */
-  reviews: [] as Review[],
+  reviews: [
+    {
+      quote: "Very nice hair cutting. I'm happy, have great experience. Must visit.",
+      name: "Amrita G.",
+      source: "Google",
+      link: "https://goo.gl/maps/uHUNTC2V5p8VUuv18",
+    },
+    {
+      quote: "Yaha class aur service dono ke liye best h. Impression mst h.",
+      name: "Aachal K.",
+      source: "Google",
+      link: "https://goo.gl/maps/19e82R1KoNLhTcnu9",
+    },
+  ] as Review[],
+
+  /** A customer's spoken review on Instagram. Shown as a cover that opens the reel (no embed). */
+  videoReview: {
+    link: "https://www.instagram.com/reel/DfB8dzCxEZX/",
+    cover: "/photos/review-video.webp",
+  } as { link: string; cover: string } | null,
 };
 
 /* ----------------------------------------------------------------------------
@@ -434,8 +455,11 @@ const hi = {
   },
 
   reviews: {
-    title: "दुल्हनों की *ज़ुबानी*",
+    title: "ग्राहकों की *ज़ुबानी*",
     placeholder: "यहाँ Instagram या Google से एक असली रिव्यू आएगा।",
+    on: "{source} पर रिव्यू",
+    video: "वीडियो रिव्यू",
+    videoLine: "हमारी दो ग्राहक अपना अनुभव बता रही हैं। Instagram पर देखें।",
   },
 
   instagram: {
@@ -671,8 +695,11 @@ const en: Copy = {
   },
 
   reviews: {
-    title: "In our brides' *words*",
+    title: "In our clients' *words*",
     placeholder: "A real review from Instagram or Google goes here.",
+    on: "Review on {source}",
+    video: "Video review",
+    videoLine: "Two of our clients talk about their experience. Watch on Instagram.",
   },
 
   instagram: {
