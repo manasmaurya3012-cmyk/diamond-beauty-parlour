@@ -460,6 +460,8 @@ const hi = {
     on: "{source} पर रिव्यू",
     video: "वीडियो रिव्यू",
     videoLine: "हमारी दो ग्राहक अपना अनुभव बता रही हैं। Instagram पर देखें।",
+    youtube: "YouTube पर वीडियो",
+    youtubeLine: "हमारा काम वीडियो में देखिए। YouTube चैनल पर देखें।",
   },
 
   instagram: {
@@ -700,6 +702,8 @@ const en: Copy = {
     on: "Review on {source}",
     video: "Video review",
     videoLine: "Two of our clients talk about their experience. Watch on Instagram.",
+    youtube: "Videos on YouTube",
+    youtubeLine: "See our work on video. Watch on our YouTube channel.",
   },
 
   instagram: {

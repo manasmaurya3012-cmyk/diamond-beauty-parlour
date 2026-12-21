@@ -35,7 +35,7 @@ grep -n "\[" src/content.ts
 
 | What | Where in `content.ts` | Notes |
 |---|---|---|
-| Reviews | `business.reviews`, `business.videoReview` | Two Google reviews, word for word, each linking to the review; one Instagram video review. Real reviews only, up to three, no stars. If the list is emptied the site shows a `[REVIEWS]` placeholder. |
+| Reviews | `business.reviews`, `business.videoReview` | Two Google reviews, word for word, each linking to the review; one Instagram video review; a YouTube row links to `business.youtube`. Real reviews only, up to three, no stars. If the list is emptied the site shows a `[REVIEWS]` placeholder. |
 | Phone and WhatsApp | `business.phone`, `business.whatsapp` | 10 digits, no +91. Every Call button, WhatsApp button and the booking form use these. |
 | Opening hours | `visit.hours` (both `hi` and `en`), `business.openingHours` | The second is the machine format for Google, e.g. `Mo-Su 07:00-21:00`. |
 | Google Maps link | `business.mapsLink` | The parlour's Maps "Share" link. Powers "Get directions". |
