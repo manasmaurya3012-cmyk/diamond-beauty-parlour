@@ -14,29 +14,24 @@ type VideoLinkProps = {
   title: string;
   line: string;
   delay: number;
-  /** A still from the video; without one the tile is plain maroon with `label`. */
-  cover?: string;
-  label?: string;
+  /** A still from the video. */
+  cover: string;
 };
 
-/** A row that opens a video on Instagram or YouTube in a new tab. No embeds, no autoplay. */
-function VideoLink({ href, title, line, delay, cover, label }: VideoLinkProps) {
+/** A row that opens a video review in a new tab. No embeds, no autoplay. */
+function VideoLink({ href, title, line, delay, cover }: VideoLinkProps) {
   const { t } = useLang();
   return (
     <li>
       <Hairline delay={delay} />
       <Reveal delay={delay} className="py-8 md:py-12">
         <a href={href} {...newTab} className="group flex items-center gap-5 md:gap-8">
-          <span
-            className={cover ? "photo-frame is-tight w-[104px] shrink-0 md:w-[132px]" : "photo-frame is-tight w-[104px] shrink-0 bg-maroon! md:w-[132px]"}
-            style={{ aspectRatio: "4 / 5" }}
-          >
-            {cover && <img src={withBase(cover)} width={240} height={300} alt="" loading="lazy" decoding="async" />}
-            <span className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-2">
+          <span className="photo-frame is-tight w-[104px] shrink-0 md:w-[132px]" style={{ aspectRatio: "4 / 5" }}>
+            <img src={withBase(cover)} width={240} height={300} alt="" loading="lazy" decoding="async" />
+            <span className="absolute inset-0 z-[1] grid place-items-center">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-ivory text-maroon">
                 <Play className="ml-0.5 h-5 w-5" fill="currentColor" aria-hidden="true" />
               </span>
-              {label && <span className="text-[16px] text-ivory">{label}</span>}
             </span>
           </span>
           <span className="min-w-0">
@@ -93,7 +88,6 @@ export function Reviews() {
           {video && (
             <VideoLink delay={reviews.length * 100} href={video.link} title={t.reviews.video} line={t.reviews.videoLine} cover={video.cover} />
           )}
-          <VideoLink delay={(reviews.length + 1) * 100} href={business.youtube.url} title={t.reviews.youtube} line={t.reviews.youtubeLine} label="YouTube" />
           <li aria-hidden="true">
             <Hairline />
           </li>

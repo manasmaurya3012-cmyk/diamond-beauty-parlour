@@ -8,6 +8,7 @@ import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
 import { HowItWorks } from "./sections/HowItWorks";
 import { Instagram } from "./sections/Instagram";
+import { YouTube } from "./sections/YouTube";
 import { Navbar } from "./sections/Navbar";
 import { Packages } from "./sections/Packages";
 import { Reviews } from "./sections/Reviews";
@@ -36,6 +37,7 @@ function Page() {
         <WhyDiamond />
         <Reviews />
         <Instagram />
+        <YouTube />
         <BookForm />
         <FindUs />
         <FAQ />
