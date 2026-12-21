@@ -439,6 +439,7 @@
     pointer-events: none;
   }
   .photo-ph-brief { max-width: 26ch; }
+  .photo-ph-text { max-width: 14ch; color: var(--muted); }
   .photo-ph.is-compact { gap: 0; }
   .photo-ph.is-compact::before { inset: 4px; }
   .photo-ph.is-tight { padding: 4px; gap: 6px; }

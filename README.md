@@ -30,7 +30,7 @@ grep -n "\[" src/content.ts
 | Placeholder | Where in `content.ts` | Notes |
 |---|---|---|
 | `[REVIEWS]` | `business.reviews` | Up to three **real** reviews pasted from Instagram or Google. No stars. |
-| `[PHOTOS]` | `photos` (see below) | Real Diamond Beauty Parlour photos only, never stock photos. |
+| `[PHOTOS]` | `photos` (see below) | Real Diamond Beauty Parlour photos only, never stock photos. Until one is added, its slot reads "फ़ोटो अभी उपलब्ध नहीं है" / "Photo not available yet" (`photoMissing`). Still needed: skin, waxing, mehandi services. |
 
 **Already filled from the owner's details** (change them in the same places if anything changes):
 

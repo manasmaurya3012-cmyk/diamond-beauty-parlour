@@ -183,10 +183,14 @@ export const photos = {
       small: { src: "/photos/service-engagement-400.webp", width: 400 },
       sizes: "(min-width: 1024px) 260px, 45vw",
     } as Photo,
-    hair: photo("[PHOTOS]", 800, 1000,
-      { hi: "ब्राइडल फ़्लोरल जूड़ा और गजरा", en: "Bridal floral bun with gajra" },
-      { hi: "फ़्लोरल जूड़ा या गजरा", en: "Floral bun or gajra" },
-    ),
+    hair: {
+      ...photo("/photos/service-hair.webp", 800, 1000,
+        { hi: "हेयर स्टाइलिंग: लाल गुलाब का जूड़ा और सफ़ेद फूलों से सजी लंबी चोटी, Diamond Beauty Parlour वाराणसी", en: "Hair styling: red rose bun and a long braid dressed in white flowers, Diamond Beauty Parlour, Varanasi" },
+        { hi: "फ़्लोरल जूड़ा या गजरा", en: "Floral bun or gajra" },
+      ),
+      small: { src: "/photos/service-hair-400.webp", width: 400 },
+      sizes: "(min-width: 1024px) 260px, 45vw",
+    } as Photo,
     skin: photo("[PHOTOS]", 800, 1000,
       { hi: "फ़ेशियल और स्किन केयर, Diamond Beauty Parlour", en: "Facial and skin care, Diamond Beauty Parlour" },
       { hi: "फ़ेशियल", en: "Facial" },
@@ -261,6 +265,8 @@ export const seo = {
  * 4. Hindi copy (default)
  * ------------------------------------------------------------------------- */
 const hi = {
+  /** Shown in a photo slot until the owner sends that photo. */
+  photoMissing: "फ़ोटो अभी उपलब्ध नहीं है",
   skip: "सीधे बुकिंग फ़ॉर्म पर जाएँ",
   nav: {
     home: "Diamond Beauty Parlour, सबसे ऊपर जाएँ",
@@ -301,15 +307,18 @@ const hi = {
     more: "और भी कई सेवाएँ हैं।",
     ask: "WhatsApp पर पूछें",
     askMessage: "नमस्ते Diamond Beauty Parlour! मुझे आपकी सेवाओं के बारे में जानना है।",
-    /** `id` links to servicePrices and photos.services. */
+    /**
+     * `id` links to servicePrices and photos.services. When a card has a photo,
+     * `line` describes that photo; without one it lists what the service covers.
+     */
     items: [
-      { id: "bridal", name: "ब्राइडल मेकअप", line: "पूरे ब्राइडल पैकेज: ₹8,000, ₹10,000, ₹12,000, ₹13,000 और ₹25,000।" },
-      { id: "party", name: "पार्टी मेकअप", line: "सॉफ़्ट ग्लैम या ड्यूई फ़िनिश मेकअप, साथ में बेसिक हेयर स्टाइलिंग।" },
-      { id: "engagement", name: "सगाई लुक", line: "सिग्नेचर HD मेकअप, हेयरडू और दुपट्टा सेटिंग।" },
-      { id: "hair", name: "हेयर स्टाइलिंग", line: "ब्राइडल फ़्लोरल जूड़ा, गजरा स्टाइलिंग, कर्ल्स और ब्लो-ड्राई।" },
+      { id: "bridal", name: "ब्राइडल मेकअप", line: "लाल लहंगा, हरा कुंदन हार, मांग टीका और नथ के साथ पूरा ब्राइडल लुक।" },
+      { id: "party", name: "पार्टी मेकअप", line: "बैंगनी लहंगा, बड़े चांदबाली झुमके और सॉफ़्ट ग्लैम मेकअप।" },
+      { id: "engagement", name: "सगाई लुक", line: "मिंट ग्रीन साड़ी, मांग टीका, डायमंड हार और खुले घुंघराले बाल।" },
+      { id: "hair", name: "हेयर स्टाइलिंग", line: "लाल गुलाब का जूड़ा और सफ़ेद फूलों से सजी लंबी चोटी।" },
       { id: "skin", name: "फ़ेशियल और स्किन केयर", line: "डायमंड या गोल्ड ग्लो फ़ेशियल, ब्लीच, क्लीनअप और डी-टैन।" },
       { id: "waxing", name: "वैक्सिंग और बॉडी केयर", line: "फ़ुल बॉडी वैक्स, हाथ और पैर की वैक्स, बॉडी पॉलिशिंग और मसाज।" },
-      { id: "nails", name: "नेल आर्ट और एक्सटेंशन", line: "ब्राइडल नेल आर्ट, जेल पॉलिश, टेम्पररी नेल्स, मैनीक्योर और पेडीक्योर।" },
+      { id: "nails", name: "नेल आर्ट और एक्सटेंशन", line: "सफ़ेद फ़्रेंच टिप, गोल्ड लाइन, ग्लिटर और स्टोन वाले नेल्स।" },
       { id: "mehandi", name: "मेहंदी", line: "दुल्हन और त्योहारों के लिए ऑर्गेनिक मेहंदी डिज़ाइन।" },
     ],
   },
@@ -502,6 +511,7 @@ export type Copy = typeof hi;
  * 5. English copy
  * ------------------------------------------------------------------------- */
 const en: Copy = {
+  photoMissing: "Photo not available yet",
   skip: "Skip to the booking form",
   nav: {
     home: "Diamond Beauty Parlour, back to top",
@@ -542,13 +552,13 @@ const en: Copy = {
     ask: "Ask us on WhatsApp",
     askMessage: "Hi Diamond Beauty Parlour! I'd like to know about your services.",
     items: [
-      { id: "bridal", name: "Bridal Makeup", line: "Complete bridal packages: ₹8,000, ₹10,000, ₹12,000, ₹13,000 and ₹25,000." },
-      { id: "party", name: "Party Makeup", line: "Soft glam or dewy finish makeup, with basic hair styling." },
-      { id: "engagement", name: "Engagement Look", line: "Signature HD makeup, hairdo and dupatta setting." },
-      { id: "hair", name: "Hair Styling", line: "Bridal floral bun, gajra styling, curls and blowdry." },
+      { id: "bridal", name: "Bridal Makeup", line: "Red lehenga, green kundan necklace, maang tikka and nath: the full bridal look." },
+      { id: "party", name: "Party Makeup", line: "Purple lehenga, big chandbali earrings and soft glam makeup." },
+      { id: "engagement", name: "Engagement Look", line: "Mint green saree, maang tikka, diamond necklace and soft open curls." },
+      { id: "hair", name: "Hair Styling", line: "A red rose bun and a long braid dressed in white flowers." },
       { id: "skin", name: "Facial and Skin Care", line: "Diamond or Gold glow facial, bleach, cleanup and de-tan." },
       { id: "waxing", name: "Waxing and Body Care", line: "Full body wax, hand and leg wax, body polishing and massage." },
-      { id: "nails", name: "Nail Art and Extensions", line: "Bridal nail art, gel polish, temporary nails, manicure and pedicure." },
+      { id: "nails", name: "Nail Art and Extensions", line: "White French tips with gold lines, glitter and stones." },
       { id: "mehandi", name: "Mehandi", line: "Bridal and festive organic henna designs." },
     ],
   },

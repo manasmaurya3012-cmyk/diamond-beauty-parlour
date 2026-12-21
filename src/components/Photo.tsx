@@ -17,7 +17,7 @@ type Props = {
   showBrief?: boolean;
   /** Tiny slot: placeholder shows only the diamond. */
   compact?: boolean;
-  /** Small slot: less padding, still shows the [PHOTOS] tag. */
+  /** Small slot: less padding, still shows the "not available" text. */
   tight?: boolean;
   /** Use the smaller thumbnail file if there is one. */
   useThumb?: boolean;
@@ -27,23 +27,23 @@ type Props = {
 
 /**
  * A real photo (WebP, lazy, fixed width/height so nothing jumps), or, while the
- * owner's photo is missing, a clearly marked [PHOTOS] placeholder.
+ * owner's photo is missing (src "[PHOTOS]"), a calm "Photo not available yet" slot.
  */
 export function Photo({ photo, className, priority, showBrief, compact, tight, useThumb, decorative }: Props) {
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const ratio = `${photo.width} / ${photo.height}`;
 
   if (isPlaceholder(photo.src)) {
     return (
       <div
         role={decorative ? undefined : "img"}
-        aria-label={decorative ? undefined : `[PHOTOS] ${photo.brief[lang]}`}
+        aria-label={decorative ? undefined : t.photoMissing}
         aria-hidden={decorative || undefined}
         className={clsx("photo-ph", compact && "is-compact", tight && "is-tight", className)}
         style={{ aspectRatio: ratio }}
       >
         <Diamond outline className={compact ? "h-4 w-4" : "h-6 w-6"} />
-        {!compact && <span className="ph">[PHOTOS]</span>}
+        {!compact && <span className="photo-ph-text">{t.photoMissing}</span>}
         {showBrief && <span className="photo-ph-brief">{photo.brief[lang]}</span>}
       </div>
     );
