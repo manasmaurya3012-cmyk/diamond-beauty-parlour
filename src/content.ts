@@ -108,9 +108,8 @@ export const business = {
    */
   confirmed: {
     team: false,
-    products: false,
+    products: true,
     hygiene: false,
-    trial: false,
   } as Record<string, boolean>,
 
   /**
@@ -428,9 +427,8 @@ const hi = {
     /** `id` links to business.confirmed. */
     items: [
       { id: "team", text: "ब्राइडल स्पेशलिस्ट टीम" },
-      { id: "products", text: "सिर्फ़ अच्छी क्वालिटी के प्रोडक्ट्स" },
+      { id: "products", text: "प्रोफ़ेशनल-ग्रेड प्रोडक्ट्स" },
       { id: "hygiene", text: "साफ़-सफ़ाई और साफ़ औज़ार" },
-      { id: "trial", text: "बड़े दिन से पहले ट्रायल लुक" },
     ],
   },
 
@@ -490,11 +488,11 @@ const hi = {
   faq: {
     title: "आपके *सवाल*",
     items: [
-      { q: "एडवांस कितना देना होता है?", a: "[ANSWER, owner to confirm]" },
-      { q: "क्या ट्रायल लुक मिलता है?", a: "[ANSWER, owner to confirm]" },
-      { q: "क्या घर पर आकर मेकअप होता है?", a: "[ANSWER, owner to confirm]" },
-      { q: "बुकिंग कितने दिन पहले करें?", a: "[ANSWER, owner to confirm]" },
-      { q: "कौन से प्रोडक्ट्स इस्तेमाल होते हैं?", a: "[ANSWER, owner to confirm]" },
+      { q: "एडवांस कितना देना होता है?", a: "ब्राइडल मेकअप की बुकिंग पक्की करने के लिए ₹2,000 एडवांस देना होता है।" },
+      { q: "क्या ट्रायल लुक मिलता है?", a: "नहीं, हम ट्रायल लुक नहीं देते।" },
+      { q: "क्या घर पर आकर मेकअप होता है?", a: "हाँ, हम घर पर आकर भी मेकअप करते हैं। फ़ाइनल प्राइस जगह के हिसाब से तय होता है।" },
+      { q: "बुकिंग कितने दिन पहले करें?", a: "कम से कम 10 दिन पहले बुकिंग करें। आप चाहें तो इससे पहले कभी भी बुक कर सकते हैं।" },
+      { q: "कौन से प्रोडक्ट्स इस्तेमाल होते हैं?", a: "हम अपनी सभी मेकअप सेवाओं में प्रोफ़ेशनल-ग्रेड प्रोडक्ट्स ही इस्तेमाल करते हैं।" },
     ],
   },
 
@@ -662,9 +660,8 @@ const en: Copy = {
     unconfirmed: "[owner to confirm]",
     items: [
       { id: "team", text: "Bridal specialist team" },
-      { id: "products", text: "Quality products only" },
+      { id: "products", text: "Professional-grade products" },
       { id: "hygiene", text: "Hygiene and clean tools" },
-      { id: "trial", text: "Trial look before the big day" },
     ],
   },
 
@@ -724,11 +721,11 @@ const en: Copy = {
   faq: {
     title: "Your *questions*",
     items: [
-      { q: "How much advance do I pay?", a: "[ANSWER, owner to confirm]" },
-      { q: "Do you offer a trial look?", a: "[ANSWER, owner to confirm]" },
-      { q: "Do you come home for makeup?", a: "[ANSWER, owner to confirm]" },
-      { q: "How early should I book?", a: "[ANSWER, owner to confirm]" },
-      { q: "Which products do you use?", a: "[ANSWER, owner to confirm]" },
+      { q: "How much advance do I need to pay?", a: "A ₹2,000 advance confirms your bridal makeup booking." },
+      { q: "Do you offer a trial look?", a: "No, we don't offer trial looks." },
+      { q: "Do you provide makeup at home?", a: "Yes, we also do makeup at your home. The final price depends on the location." },
+      { q: "How many days in advance should I book?", a: "Please book at least 10 days ahead. You're welcome to book earlier, whenever it suits you." },
+      { q: "Which products do you use?", a: "We use professional-grade products for all our makeup services." },
     ],
   },
 

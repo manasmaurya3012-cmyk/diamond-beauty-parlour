@@ -4,7 +4,7 @@ import { SectionHead } from "../components/SectionHead";
 import { business } from "../content";
 import { useLang } from "../lib/lang";
 
-/** Four short promises. Each shows "[owner to confirm]" until business.confirmed says otherwise. */
+/** Short promises. Each shows "[owner to confirm]" until business.confirmed says otherwise. */
 export function WhyDiamond() {
   const { t } = useLang();
   return (

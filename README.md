@@ -31,7 +31,6 @@ grep -n "\[" src/content.ts
 |---|---|---|
 | `[REVIEWS]` | `business.reviews` | Up to three **real** reviews pasted from Instagram or Google. No stars. |
 | `[PHOTOS]` | `photos` (see below) | Real Diamond Beauty Parlour photos only, never stock photos. |
-| `[ANSWER, owner to confirm]` | `faq.items[].a`, both languages | One answer per question. |
 | `[owner to confirm]` | `business.confirmed` | Set each "Why Diamond" promise to `true` only once the owner confirms it. Delete any the owner cannot promise (from `why.items` in both languages). |
 
 **Already filled from the owner's details** (change them in the same places if anything changes):
@@ -42,6 +41,7 @@ grep -n "\[" src/content.ts
 | Opening hours | `visit.hours` (both `hi` and `en`), `business.openingHours` | The second is the machine format for Google, e.g. `Mo-Su 07:00-21:00`. |
 | Google Maps link | `business.mapsLink` | The parlour's Maps "Share" link. Powers "Get directions". |
 | Prices | `business.servicePrices`, `business.packagePrices`, `business.priceRange` | Write prices as you want them shown, e.g. `₹8,000`. Package contents are in each package's `includes` list (both languages). |
+| FAQ answers | `faq.items`, both languages | Advance, trial, home visits, how early to book, products. |
 | Site URL | `business.siteUrl` | The live address. Change it if the site moves to its own domain. |
 
 The **six look names** (`looks.items`) describe what each bridal photo shows; the owner can rename them.
