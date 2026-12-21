@@ -8,8 +8,8 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Writes <title>, meta description, Open Graph and the
- * BeautySalon JSON-LD into index.html, straight from src/content.ts.
+ * Writes <title>, meta description, Open Graph, the Search Console tag and the
+ * BeautySalon JSON-LD into index.html, and emits sitemap.xml, straight from src/content.ts.
  * Anything still in [BRACKETS] is left out, so the tags stay valid until the
  * owner fills it in.
  */
@@ -57,7 +57,9 @@ function headFromContent(): Plugin {
           addressLocality: business.address.city,
           addressRegion: business.address.state,
           addressCountry: business.address.country,
+          postalCode: business.geo.postalCode,
         },
+        geo: { "@type": "GeoCoordinates", latitude: business.geo.latitude, longitude: business.geo.longitude },
         areaServed: business.address.city,
         openingHours: business.openingHours,
         priceRange: business.priceRange,
@@ -71,7 +73,22 @@ function headFromContent(): Plugin {
         `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>`,
       );
 
+      if (business.googleSiteVerification) {
+        tags.push(`<meta name="google-site-verification" content="${esc(business.googleSiteVerification)}" />`);
+      }
+
       return html.replace("<!--head-->", tags.join("\n    "));
+    },
+    /** sitemap.xml next to index.html, to submit in Google Search Console. */
+    generateBundle() {
+      if (isPlaceholder(business.siteUrl)) return;
+      const site = business.siteUrl.replace(/\/$/, "");
+      const today = new Date().toISOString().slice(0, 10);
+      this.emitFile({
+        type: "asset",
+        fileName: "sitemap.xml",
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${esc(site)}/</loc><lastmod>${today}</lastmod></url>\n</urlset>\n`,
+      });
     },
   };
 }

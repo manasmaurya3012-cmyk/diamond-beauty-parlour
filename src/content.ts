@@ -62,6 +62,13 @@ export const business = {
    * this listing, so the pin carries the parlour's name, address and Google reviews.
    */
   mapCid: "18294366171259682691",
+  /** The listing's pin and PIN code, for Google's structured data. */
+  geo: { latitude: 25.268775, longitude: 82.7131972, postalCode: "221313" },
+  /**
+   * Google Search Console: paste only the content="..." value of the
+   * <meta name="google-site-verification"> tag it gives. Empty = no tag.
+   */
+  googleSiteVerification: "",
   address: {
     street: "Kachhwa Road, Thathara",
     city: "Varanasi",
