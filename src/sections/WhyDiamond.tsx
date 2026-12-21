@@ -1,10 +1,8 @@
-import { Fill } from "../components/Fill";
 import { Hairline, Reveal } from "../components/Reveal";
 import { SectionHead } from "../components/SectionHead";
-import { business } from "../content";
 import { useLang } from "../lib/lang";
 
-/** Short promises. Each shows "[owner to confirm]" until business.confirmed says otherwise. */
+/** The parlour's promises: a large line each, with a short supporting sentence. */
 export function WhyDiamond() {
   const { t } = useLang();
   return (
@@ -14,20 +12,14 @@ export function WhyDiamond() {
         <ul className="m-0 list-none p-0">
           {t.why.items.map((item, i) => (
             <li key={item.id}>
-              <Hairline delay={i * 100} />
-              <Reveal delay={i * 100} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-6 md:py-8">
-                <span className="display text-[28px] md:text-[40px]">{item.text}</span>
-                {!business.confirmed[item.id] && (
-                  <span className="text-[16px]">
-                    <Fill text={t.why.unconfirmed} />
-                  </span>
-                )}
+              <Hairline delay={i * 80} />
+              <Reveal delay={i * 80} className="py-6 md:py-8">
+                <span className="display block text-[28px] md:text-[40px]">{item.text}</span>
+                <span className="muted mt-2 block max-w-[40ch] text-[17px] md:text-[19px]">{item.line}</span>
               </Reveal>
             </li>
           ))}
-          <li aria-hidden="true">
-            <Hairline delay={400} />
-          </li>
+          <li aria-hidden="true"><Hairline delay={t.why.items.length * 80} /></li>
         </ul>
       </div>
     </section>

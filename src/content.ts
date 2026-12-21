@@ -102,17 +102,6 @@ export const business = {
   popularPackage: "diamond",
 
   /**
-   * "Why Diamond" promises. Set each to true ONLY after the owner confirms it is
-   * true. Until then the line shows an "[owner to confirm]" tag. Delete a line
-   * from `why.items` below (both languages) if she cannot promise it.
-   */
-  confirmed: {
-    team: false,
-    products: true,
-    hygiene: false,
-  } as Record<string, boolean>,
-
-  /**
    * Real reviews only, pasted from Instagram or Google. Up to three.
    * While this list is empty the site shows a clear [REVIEWS] placeholder.
    * Example: { quote: "Meri shaadi ka makeup bilkul waisa hi bana jaisa maine socha tha.", name: "Priya", town: "Varanasi" }
@@ -423,12 +412,15 @@ const hi = {
 
   why: {
     title: "डायमंड ही *क्यों*?",
-    unconfirmed: "[owner to confirm]",
-    /** `id` links to business.confirmed. */
+    /** Only facts the owner has given. The hours line must match `visit.hours`. */
     items: [
-      { id: "team", text: "ब्राइडल स्पेशलिस्ट टीम" },
-      { id: "products", text: "प्रोफ़ेशनल-ग्रेड प्रोडक्ट्स" },
-      { id: "hygiene", text: "साफ़-सफ़ाई और साफ़ औज़ार" },
+      { id: "team", text: "ब्राइडल स्पेशलिस्ट टीम", line: "आपके ख़ास दिन के हर लुक पर पूरा ध्यान।" },
+      { id: "hd", text: "HD और एयरब्रश मेकअप", line: "साफ़, निखरा फ़िनिश जो फ़ोटो और वीडियो में भी सुंदर दिखे।" },
+      { id: "products", text: "प्रोफ़ेशनल-ग्रेड प्रोडक्ट्स", line: "हर मेकअप सर्विस में, बिना किसी समझौते के।" },
+      { id: "hygiene", text: "साफ़-सफ़ाई और साफ़ औज़ार", line: "आपकी त्वचा की देखभाल, साफ़-सुथरे माहौल में।" },
+      { id: "home", text: "घर पर आकर भी मेकअप", line: "शादी की भागदौड़ में, हम ख़ुद आपके पास आते हैं।" },
+      { id: "all", text: "मेकअप, बाल, स्किन, नेल्स और मेहंदी", line: "दुल्हन की पूरी तैयारी, एक ही जगह।" },
+      { id: "days", text: "हफ़्ते के सातों दिन खुले", line: "हर दिन सुबह 7 बजे से रात 9 बजे तक।" },
     ],
   },
 
@@ -657,11 +649,14 @@ const en: Copy = {
 
   why: {
     title: "Why *Diamond*",
-    unconfirmed: "[owner to confirm]",
     items: [
-      { id: "team", text: "Bridal specialist team" },
-      { id: "products", text: "Professional-grade products" },
-      { id: "hygiene", text: "Hygiene and clean tools" },
+      { id: "team", text: "Bridal specialist team", line: "Full attention on every look of your big day, start to finish." },
+      { id: "hd", text: "HD and airbrush makeup", line: "A clean, radiant finish that looks just as good in photos and video." },
+      { id: "products", text: "Professional-grade products", line: "In every makeup service, with no shortcuts." },
+      { id: "hygiene", text: "Hygiene and clean tools", line: "Your skin cared for in a clean, tidy space." },
+      { id: "home", text: "Makeup at your home too", line: "On a busy wedding day, we come to you." },
+      { id: "all", text: "Makeup, hair, skin, nails and mehandi", line: "Your whole bridal prep, under one roof." },
+      { id: "days", text: "Open all 7 days", line: "Every day, 7 AM to 9 PM." },
     ],
   },
 

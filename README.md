@@ -31,7 +31,6 @@ grep -n "\[" src/content.ts
 |---|---|---|
 | `[REVIEWS]` | `business.reviews` | Up to three **real** reviews pasted from Instagram or Google. No stars. |
 | `[PHOTOS]` | `photos` (see below) | Real Diamond Beauty Parlour photos only, never stock photos. |
-| `[owner to confirm]` | `business.confirmed` | Set each "Why Diamond" promise to `true` only once the owner confirms it. Delete any the owner cannot promise (from `why.items` in both languages). |
 
 **Already filled from the owner's details** (change them in the same places if anything changes):
 
