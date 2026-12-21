@@ -1,10 +1,9 @@
-import { ChevronDown } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { PrimaryButton } from "../components/Buttons";
 import { Emph } from "../components/Fill";
 import { Hairline, Reveal } from "../components/Reveal";
 import { useLang } from "../lib/lang";
-import { fill, waHref } from "../lib/links";
+import { waHref } from "../lib/links";
 
 type Errors = { name?: string; phone?: string };
 
@@ -26,18 +25,12 @@ export function BookForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [sentUrl, setSentUrl] = useState<string | null>(null);
 
-  const serviceOptions = [
-    ...t.services.items.map((s) => s.name),
-    ...t.packages.items.map((p) => fill(f.packageOption, { name: p.name })),
-    f.other,
-  ];
-
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") ?? "").trim();
     const phone = normalisePhone(String(data.get("phone") ?? ""));
-    const service = String(data.get("service") ?? "");
+    const service = String(data.get("service") ?? "").trim();
     const date = String(data.get("date") ?? "");
     const message = String(data.get("message") ?? "").trim();
 
@@ -146,22 +139,7 @@ export function BookForm() {
               <label htmlFor={id("service")} className="field-label">
                 {f.fields.service}
               </label>
-              <div className="relative">
-                <select id={id("service")} name="service" className="field" defaultValue="">
-                  <option value="">{f.choose}</option>
-                  {serviceOptions.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={20}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
-                />
-              </div>
+              <input id={id("service")} name="service" type="text" placeholder={f.servicePlaceholder} className="field" />
             </div>
 
             <div>

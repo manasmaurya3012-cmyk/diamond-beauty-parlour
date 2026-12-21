@@ -480,14 +480,12 @@ const hi = {
     fields: {
       name: "आपका नाम",
       phone: "मोबाइल नंबर",
-      service: "सेवा",
+      service: "कौन-सी सेवा चाहिए?",
       date: "शादी या फ़ंक्शन की तारीख़",
       message: "कुछ और बताना हो तो लिखें",
     },
     optional: "ज़रूरी नहीं",
-    choose: "चुनें",
-    other: "कुछ और",
-    packageOption: "ब्राइडल पैकेज: {name}",
+    servicePlaceholder: "जैसे: ब्राइडल मेकअप, Gold पैकेज",
     submit: "WhatsApp पर भेजें",
     errors: {
       name: "कृपया अपना नाम लिखें।",
@@ -725,14 +723,12 @@ const en: Copy = {
     fields: {
       name: "Your name",
       phone: "Mobile number",
-      service: "Service",
+      service: "Which service do you need?",
       date: "Wedding or event date",
       message: "Anything else we should know",
     },
     optional: "optional",
-    choose: "Choose",
-    other: "Something else",
-    packageOption: "Bridal package: {name}",
+    servicePlaceholder: "e.g. Bridal makeup, Gold package",
     submit: "Send on WhatsApp",
     errors: {
       name: "Please enter your name.",
