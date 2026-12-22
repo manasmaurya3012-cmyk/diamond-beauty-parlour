@@ -24,9 +24,8 @@ GROUPS = obj_groups()
 def target(name, w, p):
     if abs(w) < 1e-4 or name not in TM['targets']: return
     o, n, sc = TM['targets'][name]; s = slice(o, o + n)
-    f = lambda c: (TG[c + 'lo'][s].astype(int) | TG[c + 'hi'][s].astype(int) << 8).astype('u2').astype('i2').astype('f8') * sc
-    ix = TG['idx'][s].astype(int)
-    if TM.get('format') == 2 and (np.diff(ix) < 0).any() : ix = np.cumsum(ix) % 65536   # delta coded
+    f = lambda c: (np.cumsum(TG[c + 'lo'][s].astype(int) | TG[c + 'hi'][s].astype(int) << 8) % 65536).astype('u2').astype('i2').astype('f8') * sc
+    ix = np.cumsum(TG['idx'][s].astype(int)) % 65536        # indices and offsets are both stored as running differences
     np.add.at(p, ix, np.stack([f('x'), f('y'), f('z')], 1) * w)
 
 def macro(sex, race='caucasian', age='young', muscle=.5, weight=.5, height=.5):

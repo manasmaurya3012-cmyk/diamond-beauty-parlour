@@ -5,25 +5,27 @@ from hero_man import *
 import bpy, bmesh
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; T0 = time.time()
 p = man(); J = joints(p); F = [tuple(f) for f in GROUPS['helper-tights']]
-HEM, NECK = .02, J['neck01____head'][1] - .02
+DY = J['pelvis.L____head'][1] - .73; HEM, NECK = .02 + DY, J['neck01____head'][1] - .02; J0 = joints(POS0); CUT = .56        # sleeves are pushed up: they end this far down the forearm
+O = POS0
 leg = W[:, [i for i, n in enumerate(BN) if n.startswith(('upperleg', 'lowerleg', 'foot', 'toe'))]].sum(1); handw = W[:, [i for i, n in enumerate(BN) if n.startswith(('finger', 'metac'))]].sum(1)
 wr = {s: J[f'wrist.{s}____head'] for s in 'LR'}; el = {s: J[f'lowerarm01.{s}____head'] for s in 'LR'}
 def along(q, s): d = wr[s] - el[s]; return ((q - el[s]) @ d) / (d @ d)          # 1 at the wrist
 def keep(f):
     q = p[list(f)]; c = q.mean(0); s = 'L' if c[0] > 0 else 'R'
-    if abs(c[0]) > 2.4: return along(c, s) < 1.02
-    return HEM < c[1] < NECK
+    c0 = O[list(f)].mean(0)
+    if abs(c0[0]) > 2.4: return along(c, s) < CUT
+    return .02 < c0[1] < J0['neck01____head'][1] - .02
 fs = [f for f in F if keep(f)]; q = p.copy(); n = np.zeros_like(q)
 for f in fs:
     a = q[list(f)]; k = np.cross(a[2] - a[0], a[3] - a[1])
     for i in f: n[i] += k
 n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-arm = np.clip((np.abs(p[:, 0]) - 1.9) / .8, 0, 1); q += n * (.17 * (1 - arm) + .13 * arm)[:, None]
-fr = np.clip((p[:, 2] - .05) / .55, 0, 1) ** .7; h = np.clip((p[:, 1] - HEM) / (NECK - HEM), 0, 1); gap = np.where(h < .62, .42 + .42 * h / .62, .84 - .30 * (h - .62) / .38)
+arm = np.clip((np.abs(O[:, 0]) - 1.9) / .8, 0, 1); q += n * (.17 * (1 - arm) + .13 * arm)[:, None]
+fr = np.clip((O[:, 2] - .05) / .55, 0, 1) ** .7; h = np.clip((O[:, 1] - .02) / (J0['neck01____head'][1] - .04), 0, 1); gap = np.where(h < .62, .42 + .42 * h / .62, .84 - .30 * (h - .62) / .38)
 # open the zip: centre-line vertices are doubled, one for each side
-x = np.abs(q[:, 0]); side = np.sign(np.where(x < .03, 1, q[:, 0])); mid = {}; W2 = [W]; Q2 = [q]
+x = np.abs(O[:, 0]); side = np.sign(np.where(x < .03, 1, q[:, 0])); mid = {}; W2 = [W]; Q2 = [q]
 for k, f in enumerate(fs):
-    if p[list(f)][:, 2].mean() > .2 and p[list(f)][:, 0].mean() < 0:
+    if O[list(f)][:, 2].mean() > .2 and O[list(f)][:, 0].mean() < 0:
         g = list(f)
         for j, i in enumerate(f):
             if abs(p[i, 0]) < .03 and abs(p[i, 1]) < 9: g[j] = mid.setdefault(i, NV + len(mid))
@@ -46,7 +48,7 @@ def weights(me):
         if a.name[0] == 'w' and a.name[1:].isdigit(): a.data.foreach_get('value', t); w[:, int(a.name[1:])] = t
     return w
 # what the cloth lies on: the t-shirt and jeans, plus the bare neck and arms
-o = proxy(find('outfits', 'male_casualsuit04')['file'], p); col = mesh('body', np.concatenate([p, o['p']]), [f for f in body(p, [], [0, 1, 2, 4, 5, 6])['faces']] + [f + len(p) for f in o['faces'] if np.abs(o['p'][f][:, 0]).max() < 1.75 or o['p'][f][:, 1].max() < 1]); col.modifiers.new('c', 'COLLISION'); col.collision.thickness_outer = .004; col.collision.cloth_friction = 12; col.collision.use_culling = False
+o = proxy(find('outfits', 'male_casualsuit04')['file'], p); o0 = proxy(find('outfits', 'male_casualsuit04')['file'], POS0)['p']; col = mesh('body', np.concatenate([p, o['p']]), [f for f in body(p, [], [0, 1, 2, 4, 5, 6])['faces']] + [f + len(p) for f in o['faces'] if np.abs(o0[f][:, 0]).max() < 1.75 or o0[f][:, 1].max() < 1]); col.modifiers.new('c', 'COLLISION'); col.collision.thickness_outer = .004; col.collision.cloth_friction = 12; col.collision.use_culling = False
 ob = mesh('hoodie', q, fs, WA); apply_sub(ob, 2); me = ob.data
 # start clear of everything underneath
 from mathutils.bvhtree import BVHTree
@@ -65,7 +67,7 @@ def clear(V, m, rounds=6):
     print('pushed', push); return V
 me.vertices.foreach_set('co', clear(V, .011).astype('f4').ravel()); me.update(); P0, FH = read(ob); mh = np.stack([P0[:, 0], P0[:, 2], -P0[:, 1]], 1) * 10
 print('cloth verts', len(P0), 'faces', len(FH)); cuff = np.zeros(len(P0))
-for s, sg in (('L', 1), ('R', -1)): on = mh[:, 0] * sg > 2.4; cuff[on] = np.clip((along(mh, s)[on] - .80) / .06, 0, 1)
+for s, sg in (('L', 1), ('R', -1)): on = mh[:, 0] * sg > 2.4; cuff[on] = np.clip((along(mh, s)[on] - (CUT - .14)) / .05, 0, 1)
 hem = np.clip((HEM + .72 - mh[:, 1]) / .12, 0, 1) * (np.abs(mh[:, 0]) < 2.4); rib = np.maximum(cuff, hem)
 g = ob.vertex_groups.new(name='rib'); [g.add([i], float(v), 'REPLACE') for i, v in enumerate(rib) if v > 0]
 hold = np.clip((mh[:, 1] - (NECK - .34)) / .15, 0, 1) * (np.abs(mh[:, 0]) < 1.4); hold = np.maximum(hold, np.where(cuff > .99, .0, 0)); g = ob.vertex_groups.new(name='pin'); [g.add([i], float(v), 'REPLACE') for i, v in enumerate(hold) if v > 0]
@@ -100,7 +102,7 @@ ok = [i for i, q in enumerate(prof) if q is not None]; print('profiles', len(ok)
 for it in range(6): prof[1:-1] = prof[1:-1] * .5 + (prof[:-2] + prof[2:]) * .25; prof[:, 1:-1] = prof[:, 1:-1] * .5 + (prof[:, :-2] + prof[:, 2:]) * .25
 def at(k, L): q = prof[k]; f = np.clip(L / .22 * 59, 0, 58.99); i = int(f); v = q[i] + (q[i + 1] - q[i]) * (f - i); tg = q[min(59, i + 3)] - q[max(0, i - 3)]; tg /= np.linalg.norm(tg); return v, np.array([-tg[1], tg[0]])
 for k, t in enumerate(ring):
-    d = np.array([np.sin(t), np.cos(t)]); bk = np.clip((np.cos(t) + .80) / 1.8, 0, 1); dep = .024 + .131 * bk ** 2; th = .022 + .040 * bk; up = .026 + .012 * bk
+    d = np.array([np.sin(t), np.cos(t)]); bk = np.clip((np.cos(t) + .80) / 1.8, 0, 1); dep = .024 + .131 * bk ** 2; th = .012 + .050 * bk; up = .008 + .030 * bk
     for s in np.linspace(0, 1, B):               # neckline -> down the back -> round the fold -> up to the open rim
         if s < .36: u = s / .36; v, n2 = at(k, dep * u); v = v + n2 * (.009 * min(1, u * 4) + .004)
         elif s < .52: u = (s - .36) / .16; v, n2 = at(k, dep + .012 * np.sin(np.pi * u)); v = v + n2 * (.013 + th * (1 - np.cos(np.pi * u)) / 2)
