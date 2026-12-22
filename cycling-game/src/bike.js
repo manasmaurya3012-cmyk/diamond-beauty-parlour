@@ -1,7 +1,6 @@
 // Bike physics, cockpit animation, rider shadow, speedometer.
 import * as THREE from 'three';
 import { bake } from './materials.js';
-import { makeSkinned } from './peds.js';
 import { keys } from './input.js';
 import { Spring, ease, wrap } from './physics.js';
 import { chase } from './cars.js';
@@ -22,21 +21,26 @@ export class Bike {
       const o = A.bike.getObjectByName(n); this.parts[n] = o; const pos = o.position.clone(); o.userData.pos = pos; this.body.add(o);
       o.traverse((c) => { if (!c.isMesh) return; const nm0 = c.material.name; let m = mats[nm0] || mats.plastic; if (!c.geometry.attributes.color && m.vertexColors) { m = plain[c.material.name] ||= (() => { const q = m.clone(); q.vertexColors = false; return bake(q, 'dyn', { tint: false, key: 'bkp' }); })(); } c.material = m; c.castShadow = !/basket/.test(nm0); c.receiveShadow = c.material !== mats.screen; });
     }
-    const H = { glove: M({ color: 0x33231a, roughness: .86, normalMap: lt, normalScale: new THREE.Vector2(1.6, 1.6) }, { key: 'g', albedo: 'diffuseColor.rgb *= .75 + .5*texture2D(uNoise, vNormalMapUv*.7).r;' }), skin: M({ color: 0xc98f6d, roughness: .5 }), sleeve: M({ color: 0x1d1f25, roughness: .92, normalMap: nm, normalScale: new THREE.Vector2(1.2, 1.2) }, { key: 's' }) };
+    const H = { glove: M({ color: 0x151516, roughness: .62, normalMap: lt, normalScale: new THREE.Vector2(1.6, 1.6) }, { key: 'g', albedo: 'diffuseColor.rgb *= .75 + .5*texture2D(uNoise, vNormalMapUv*.7).r;' }), skin: M({ color: 0xc98f6d, roughness: .5 }), sleeve: M({ color: 0x141416, roughness: .92, normalMap: nm, normalScale: new THREE.Vector2(1.2, 1.2) }, { key: 's' }) };
     const hands = A.hands.getObjectByName('hands'); hands.traverse((c) => { if (c.isMesh) { c.userData.glove = c.material.name === 'glove'; c.userData.sleeve = c.material.name === 'sleeve'; c.material = H[c.material.name]; c.castShadow = true; c.receiveShadow = true; } });
     // the steering group turns about the head tube
     this.steer = new THREE.Group(); this.steer.position.set(0, .7, -.55); this.parts.steer.position.set(0, -.7, .55); hands.position.set(0, -.7, .55); this.parts.wheelF.position.sub(this.steer.position); this.hands = hands;
     this.steer.add(this.parts.steer, hands, this.parts.wheelF); this.body.add(this.steer);
-    // unseen rider, only there to throw the long evening shadow
-    const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); const { mesh, bones } = makeSkinned(A.peds[4], ghost); this.rb = bones; mesh.castShadow = true; mesh.rotation.y = Math.PI; mesh.position.set(0, .06, .16); this.body.add(mesh); this.rider = mesh; this.ghost = ghost;
-    this.skin = bake(new THREE.MeshStandardMaterial({ map: A.tex.ped4, roughness: .8, alphaTest: .45, side: THREE.DoubleSide }), 'dyn', { tint: false, key: 'ped' });
+    // pedals turn on their own axles, so a foot can stay level on them
+    this.pedal = {}; this.tilt = { L: 0, R: 0 }; this.fd = 1; this.footSide = this.side = 1; const cr = this.parts.crank, old = cr.isMesh ? null : cr.children.find((c) => c.isMesh && Math.abs((c.geometry.computeBoundingBox(), c.geometry.boundingBox.max.x)) > .15);
+    if (old) { const g = old.geometry.index ? old.geometry.toNonIndexed() : old.geometry; for (const [s, q] of [['L', -1], ['R', 1]]) { const h = new THREE.BufferGeometry(), at = g.attributes, keep = []; for (let i = 0; i < at.position.count; i += 3) if (at.position.getX(i) * q > 0) keep.push(i, i + 1, i + 2); for (const k in at) { const a = at[k], b = new Float32Array(keep.length * a.itemSize); keep.forEach((i, j) => { for (let c = 0; c < a.itemSize; c++) b[j * a.itemSize + c] = a.getComponent(i, c); }); h.setAttribute(k, new THREE.BufferAttribute(b, a.itemSize)); } h.translate(-q * .13, q * .165, 0); const m = new THREE.Mesh(h, old.material); m.castShadow = m.receiveShadow = true; const G = new THREE.Group(); G.add(m); this.body.add(G); this.pedal[s] = G; } old.visible = false; }
     this.reset(); this.t = 0; this.draw(0);
   }
   // on: somebody rides it. Otherwise it leans on its stand
-  ride_(on) { this.on = on; this.hands.visible = on; this.rider.visible = on; if (!on) { this.v = this.st = this.k = this.w = this.wv = this.ped = this.brk = this.cad = 0; this.turn.set(0); this.lean2.set(0); this.fork.set(0); this.idle(); this.draw(0); } }
-  idle() { const [hf, hr] = this.ride(); this.y = hr; this.slope = Math.atan2(hf - hr, 1.12); this.root.position.set(this.x, this.y, this.z); this.root.rotation.y = this.yaw; this.lean.rotation.z = .13; this.pitch.rotation.x = this.slope; this.body.position.y = 0; this.steer.rotation.y = .30; this.root.updateMatrixWorld(true); }
+  ride_(on) { this.on = on; this.hands.visible = false; this.fd = 1; if (!on) { this.v = this.st = this.k = this.w = this.wv = this.ped = this.brk = this.cad = 0; this.turn.set(0); this.lean2.set(0); this.fork.set(0); this.idle(); this.draw(0); } }
+  idle() { const [hf, hr] = this.ride(); this.y = hr; this.slope = Math.atan2(hf - hr, 1.12); this.root.position.set(this.x, this.y, this.z); this.root.rotation.y = this.yaw; this.prop(0); this.pitch.rotation.x = this.slope; this.body.position.y = 0; this.feet(); this.root.updateMatrixWorld(true); }
+  // 0: on its stand, bars turned. 1: held upright
+  prop(e) { this.lean.rotation.z = .13 * (1 - e); this.steer.rotation.y = .30 * (1 - e); this.shape = e < 1 ? PARKED : SHAPE; }
+  feet() { const c = this.parts.crank.position, a = this.cad; for (const [s, q] of [['L', -1], ['R', 1]]) { const g = this.pedal[s]; g.position.set(c.x + q * .13, c.y - q * .165 * Math.cos(a), c.z + q * .165 * Math.sin(a)); g.rotation.x = this.tilt[s]; } }
+  // where the rider belongs on the moving bike
+  seat(h, dt) { this.root.updateMatrixWorld(true); this.body.matrixWorld.decompose(TMP, TQ, TS); h.place(TMP, TQ.multiply(HALF)); if (dt !== undefined) { h.solve(h.bikeTargets(this, this.pedalK || 0, this.fd)); h.apply(dt); } }
   // seen from behind: the rider becomes visible
-  behind(cam, look, dt, S) { this.rider.material = this.skin; this.hands.visible = false; this.cy = (this.cy ?? this.yaw) + wrap(this.yaw - (this.cy ?? this.yaw)) * (1 - Math.exp(-dt * (2.5 + Math.abs(this.v) * .5))); const sp = Math.min(1, Math.abs(this.v) / 9); chase(cam, this.world, this.x, this.y + 1.18, this.z, this.cy + look.x, Math.max(-.1, .13 - look.y), 3.3 + sp * .7, this, .24); cam.fov = S.fov + 2 + sp * 5; }
+  behind(cam, look, dt, S) { this.hero?.ghost(false); this.hands.visible = false; this.cy = (this.cy ?? this.yaw) + wrap(this.yaw - (this.cy ?? this.yaw)) * (1 - Math.exp(-dt * (2.5 + Math.abs(this.v) * .5))); const sp = Math.min(1, Math.abs(this.v) / 9); chase(cam, this.world, this.x, this.y + 1.18, this.z, this.cy + look.x, Math.max(-.1, .13 - look.y), 3.3 + sp * .7, this, .24); cam.fov = S.fov + 2 + sp * 5; }
   reset() { Object.assign(this, { x: .7, z: 0, v: 0, yaw: 0, st: 0, k: 0, ped: 0, brk: 0, held: 0, rev: false, w: 0, wv: 0, cad: 0, bump: 0, hit: 0, thud: 0, wheelieTime: 0, bestWheelie: 0, dive: 0, y: 0, slope: 0 }); this.lean2 = new Spring(8.5, .8); this.turn = new Spring(10, 1); this.fork = new Spring(15, .42); }
   draw(v) {
     const back = v < -.05; v = Math.abs(v); const c = this.ctx, mph = this.unit === 'km/h' ? v * 3.6 : v * 2.237, n = String(Math.round(mph)); c.fillStyle = '#05070a'; c.fillRect(0, 0, 512, 320); c.fillStyle = '#eef4ff'; c.textAlign = 'right'; c.font = '600 214px "Roboto Condensed","Avenir Next Condensed","Arial Narrow",Arial,sans-serif'; c.fillText(n, 316, 214); c.textAlign = 'left'; c.font = '600 58px Roboto,Arial,sans-serif'; c.fillText(this.unit || 'mph', 340, 212);
@@ -85,18 +89,21 @@ export class Bike {
     this.cad += (k.pedal ? 2.2 + sp * .62 : 0) * this.ped * dt; this.pedalK = this.ped; this.bump *= Math.exp(-dt * 7); this.hit *= Math.exp(-dt * 5); if (this.hit < .01) this.hit = 0;
     const rough = Math.min(1, sp / 7) * (this.surface?.(this.x, this.z) ?? 1); this.vib = (Math.sin(this.t * 41) * .5 + Math.sin(this.t * 67.3 + 1) * .3 + Math.sin(this.t * 23.7) * .4) * .0021 * rough * (this.vibK ?? 1);
     this.root.position.set(this.x, this.y, this.z); this.root.rotation.y = this.yaw; this.lean.rotation.z = this.ln + Math.sin(this.cad) * .012 * this.pedalK; this.pitch.rotation.x = this.w + this.slope - this.bump * .012 - this.dive * .012; this.body.position.y = this.vib * .7;
-    this.bars = Math.max(-.33, Math.min(.33, Math.atan(this.k * 1.12) * (sp > 3 ? 1.25 : 1) + (sp < .6 ? this.st * .30 * (1 - sp / .6) : 0))); this.steer.rotation.y = ease(this.steer.rotation.y, this.bars + Math.sin(this.cad) * .012 * this.pedalK, 16, dt); const roll = this.v * dt / .337; this.parts.wheelR.rotation.x -= roll; if (!up) this.wfv = roll; else this.wfv *= Math.exp(-dt * .4); this.parts.wheelF.rotation.x -= (this.wfv || 0); this.parts.crank.rotation.x = -this.cad;
-    const q = this.rb; q.hips.rotation.x = .10; q.spine.rotation.x = .16 - this.pull * .2; q.chest.rotation.x = .08; q.head.rotation.x = -.18; for (const [s, o] of [['L', 0], ['R', Math.PI]]) { const a = this.cad + o; q['thigh' + s].rotation.x = -1.02 - .36 * Math.sin(a); q['shin' + s].rotation.x = 1.12 + .36 * Math.cos(a + .5); q['uarm' + s].rotation.x = -.98; q['farm' + s].rotation.x = -.34; q['uarm' + s].rotation.z = s === 'L' ? .12 : -.12; }
+    this.bars = Math.max(-.33, Math.min(.33, Math.atan(this.k * 1.12) * (sp > 3 ? 1.25 : 1) + (sp < .6 ? this.st * .30 * (1 - sp / .6) : 0))); this.steer.rotation.y = ease(this.steer.rotation.y, this.bars + Math.sin(this.cad) * .012 * this.pedalK, 16, dt); const roll = this.v * dt / .337; this.parts.wheelR.rotation.x -= roll; if (!up) this.wfv = roll; else this.wfv *= Math.exp(-dt * .4); this.parts.wheelF.rotation.x -= (this.wfv || 0); this.parts.crank.rotation.x = -this.cad; this.feet();
+    // a foot goes down when the bike stands still
+    const still = sp < .45 && !k.pedal && !this.rev, flip = this.side !== this.footSide; this.fd = ease(this.fd, still && !flip ? 1 : 0, still ? 7 : 9, dt); if (flip && this.fd < .03) this.footSide = this.side; if (this.hero) this.seat(this.hero, dt);
     if ((this.dt = (this.dt || 0) + dt) > .12) { this.dt = 0; this.draw(this.v); }
   }
   camera(cam, cfg, look) {
-    this.rider.material = this.ghost; this.hands.visible = true; this.cy = this.yaw; cam.fov = cfg.fov;
+    this.hero?.ghost(true); this.hands.visible = true; this.cy = this.yaw; cam.fov = cfg.fov;
     const s2 = Math.sin(this.cad * 2) * this.pedalK, s1 = Math.sin(this.cad) * this.pedalK, bob = cfg.bob; const p = TMP.set(s1 * .016 * bob, cfg.height + (s2 * .011 + this.vib * 1.6 - this.bump * .03 - this.dive * .012) * bob, cfg.back - this.hit * .10 - this.dive * .035 + this.pull * .03);
     p.z -= this.axle; const w = this.w * .72 + this.slope * .8; p.applyAxisAngle(AX, w); p.z += this.axle; p.applyAxisAngle(AZ, this.ln * .8); p.applyAxisAngle(AY, this.yaw); cam.position.copy(p).add(this.root.position);
     this.look = ease(this.look || 0, Math.max(-.20, Math.min(.20, (this.v < 0 ? 0 : this.k * 1.6) + this.st * .05)), 5, this.camdt || .016);   // eyes go into the bend a little before the bike does
     cam.rotation.set(cfg.tilt + (look?.y || 0) + this.w * .50 + this.slope * .5 + (s2 * .0022 + this.vib * .6 - this.bump * .015 - this.hit * .035 - this.dive * .010) * bob, this.yaw + this.look + (look?.x || 0), this.ln * .5 + s1 * .005 * bob, 'YXZ');
   }
 }
-const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1), TMP = new THREE.Vector3();
+const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1), TMP = new THREE.Vector3(), TS = new THREE.Vector3(), TQ = new THREE.Quaternion(), HALF = new THREE.Quaternion(0, 1, 0, 0);
 // circles that stand for the bike: [forward, side, radius] in metres; front wheel, bars and basket, rider, rear wheel
 export const SHAPE = [[.95, 0, .32], [.55, 0, .36], [.10, 0, .34], [-.20, 0, .33]];
+// on its stand the bike leans over and the bars are turned: it needs more room
+export const PARKED = [[.95, 0, .34], [.44, -.06, .56], [.10, -.05, .36], [-.20, 0, .34]];

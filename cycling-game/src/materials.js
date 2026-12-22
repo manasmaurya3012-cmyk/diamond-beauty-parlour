@@ -9,14 +9,14 @@ export const shared = {
   uAmbTex: { value: null }, uSunTex: { value: null }, uGrid: { value: null },
   uAmbR: { value: 1 }, uGridR: { value: 1 }, uGridBox: { value: new THREE.Vector4() },
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
-  uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uSunT: { value: new THREE.Color(.74, .93, 1.20) }, uSkyA: { value: new THREE.Color(.36, .395, .44) }, uGndA: { value: new THREE.Color(.26, .24, .215) },
+  uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
 };
 
 export const CITYLIGHT = `
   uniform sampler2D uCity; uniform vec4 uCityBox; uniform vec3 uSkyA, uGndA, uSunT;
   vec4 cityAt(vec2 p){ return texture2D(uCity, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)); }
   float castBy(float h, float y){ return smoothstep(h - .5, h + 1.1, y); }
-  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .52 + .48*op; amb = uSkyA * op * (.30 + .70*up) + uGndA * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); }`;
+  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .50 + .50*op; amb = uSkyA * op * (.30 + .70*up) + uGndA * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); }`;
 export const FOG = `{ float fd = length(vWp - cameraPosition); vec3 fdir = (vWp - cameraPosition)/max(fd,.001); float fk = 1. - exp(-fd*uFogK); vec3 fc = mix(uFogCol, uFogSun, pow(clamp(dot(fdir, uSunDir)*.5+.5,0.,1.), 6.)*.7); gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fk); if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.)) gl_FragColor.rgb = vec3(.06, .05, .04); }`;
 const VERT = {
   lm: 'attribute vec2 uv1; attribute vec4 _tint; varying vec2 vLm;',

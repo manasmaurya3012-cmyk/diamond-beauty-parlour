@@ -24,7 +24,7 @@ export class Post {
         c+=bloom*(texture2D(b0,vUv).rgb*.5+texture2D(b1,vUv).rgb*.32+texture2D(b2,vUv).rgb*.28);
         c*=expo*(1.-vig*smoothstep(.12,.62,r2)); c=curve(c); float gl=dot(c,vec3(.2126,.7152,.0722)); c*=mix(vec3(.95,1.,1.09), vec3(1.05,1.,.93), smoothstep(.02,.45,gl)); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
         c+=(h(vUv*vec2(1311.,737.)+fract(time)*7.)-.5)*grain; gl_FragColor=vec4(c,1.); }`,
-      { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.22 }, grain: { value: .028 }, px: { value: new THREE.Vector2() } });
+      { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.27 }, grain: { value: .028 }, px: { value: new THREE.Vector2() } });
   }
   size(w, h) { this.main.setSize(w, h); for (let i = 0; i < 3; i++) { const k = 4 << i; const x = Math.max(2, w / k | 0), y = Math.max(2, h / k | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); } }
   pass(m, to) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }

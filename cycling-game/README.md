@@ -8,8 +8,10 @@ Run locally: `python3 -m http.server 8123` in this folder, then open `http://loc
 - `tools/` – how the assets were made, in order: `fetch.py`, `alpha.py`, `tex.py`, `shops.py`, `atlas.py`, `street.py`, `trees.py`, `cars.py`, `props.py`, `bake.py`, `export_world.py`, `pedlod.py`, `pack.sh` (which also turns the models into `*.gltf.json`, because the page host does not serve `.glb`). They need Blender as a Python module (`pip install bpy`) and a scratch folder in `SCRATCH`.
 - `tools/collide.py` turns the real street geometry into `assets/collide.json` (walls, poles, furniture, walking lines). `src/physics.js` is the collision code, `src/level.js` sets up the whole map with it.
 - City: `src/plan.js` lays out blocks, landmarks, roads and street things; `src/city.js` builds it in 380 m tiles; `src/light.js` works out its shade; `src/pools.js` draws repeated things. Its assets come from `tools/arch.py`, `kit.py`, `sky2.py`, `ground.py`, `facades.py`, `drive.py`.
+- The player: `tools/hero_man.py`, `hero_cloth.py`, `hero.py`, `hero_tex.py` (run in this order after the first) make a rigged man from MakeHuman CC0 data with a hoodie draped by Blender's cloth solver. `src/hero.js` moves him: walking, running, jumping, hands and feet tied to the bike, getting on and off.
 - `src/walk.js`, `src/bike.js`, `src/cars.js` are the three ways to move (`cars.js` also has traffic and lights), `src/people.js` the crowd.
 - `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
+- `tools/clip.cjs` gets on, rides and gets off from every side and measures whether the player ever cuts into the bike.
 - `tools/play.cjs` takes phone-sized screenshots, `tools/touch.cjs` plays the page with real touch events (Playwright).
 
 Light: sky, bounce and sun shadows are baked in Blender Cycles (textures for walls and ground, per vertex for small parts). The sun's highlight and shadows close to the player are live. The rest of the city is lit in the shader from a shadow-height map.
