@@ -115,7 +115,7 @@ async function init() {
   T.world.updateMatrixWorld(true); const ms = []; lods.length = 0; T.world.traverse((o) => o.isMesh && ms.push(o));
   for (const o of ms) {
     const [mode, mat] = o.material.name.split('|'); const bx = new THREE.Box3().setFromObject(o), cz = -(bx.min.z + bx.max.z) / 2; const nm = (/~/.test(o.name) ? o.name : o.parent.name).split('~')[1]?.match(/^(hi|lo|\d+)/)?.[0]; if (nm || mode === 'vc') lods.push({ o, k: nm || '100', lf: /leaf/.test(o.name + o.parent.name), z0: -bx.max.z, z1: -bx.min.z }); let pi = 0; meta.probes.forEach((p, i) => { if (Math.abs(p.y - cz) < Math.abs(meta.probes[pi].y - cz)) pi = i; });
-    o.material = get(mat, mode, pi); o.receiveShadow = mode === 'lm' && /cobble|sidewalk|asphalt/.test(mat); o.castShadow = false; o.matrixAutoUpdate = false; if (mat === 'glass') o.renderOrder = 5;
+    if (mode === 'vc') mendLight(o.geometry); o.material = get(mat, mode, pi); o.receiveShadow = mode === 'lm' && /cobble|sidewalk|asphalt/.test(mat); o.castShadow = false; o.matrixAutoUpdate = false; if (mat === 'glass') o.renderOrder = 5;
     if (mat === 'leaf') { const g = o.geometry; if (g.attributes._light) { const m = o.material; m.onBeforeCompile ||= null; if (!m.userData.ok) { m.userData.ok = 1; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, shared); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _light; varying vec3 vL; uniform float uTime,uAmbR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=_light.rgb*_light.rgb*uAmbR*2.*1.25+.05; transformed += .035*_light.a*vec3(sin(uTime*1.7+position.z*.9+position.y), .5*sin(uTime*2.3+position.x*2.), cos(uTime*1.3+position.y*1.7));'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=vL;'); }; m.needsUpdate = true; } } }
   }
   scene.add(T.world); scene.add(fallenLeaves());
@@ -123,6 +123,11 @@ async function init() {
   apply(); initInput({ act, view, jump }); makePanel($('panel'), S, apply, stats, PLACES); $('panel').hidden = true; map2 = new MiniMap($('map'), P);
   setMode('walk'); step(.016); await renderer.compileAsync?.(scene, cam); draw();
   $('go').disabled = false; $('golab').textContent = 'Start'; if (DEV) begin();
+}
+// single corners whose baked sky light came out black-blue (noise under leaves) take the light of the corners next to them
+function mendLight(g) {
+  const k = g.attributes._bake, x = g.index; if (!k || k.ok) return; k.ok = true; const bad = (i) => k.getZ(i) > .06 && k.getX(i) < k.getZ(i) * .6;
+  for (let t = 0; t < x.count; t += 3) { const v = [x.getX(t), x.getX(t + 1), x.getX(t + 2)], b = v.map(bad); if (!(b[0] || b[1] || b[2]) || (b[0] && b[1] && b[2])) continue; const good = v.filter((_, i) => !b[i]); for (let i = 0; i < 3; i++) if (b[i]) { const m = (f) => good.reduce((a, q) => a + k[f](q), 0) / good.length; k.setXYZ(v[i], m('getX'), m('getY'), m('getZ')); } }
 }
 // ---------- the city around the hand-built street
 function buildCity(env, cenv, map, spec) {
@@ -189,6 +194,7 @@ function draw() { renderer.info.reset(); post.render(scene, cam); stats.tris = r
 let rvOn = false, hn = 0, last = 0, acc = 0, cnt = 0, wl = 0;
 function sounds(dt) {
   const b = body(); tickAudio(mode === 'walk' || mode === 'fly' || mode === 'mount' ? 0 : Math.abs(b.v) * (mode === 'drive' ? .4 : 1), mode !== 'ride' || keys.pedal, dt); if (mode === 'walk' || mode === 'mount') { if (me.air === null) steps(me.ph); if (me.landed) { me.landed = false; thud(.16); } } if (mode === 'drive') { const c = cars.me; engine(true, c.rpm, keys.pedal, c.kind2 === 'van'); if (keys.wheelie && !hn) horn(); hn = keys.wheelie; if (cars.bang) { thud(cars.bang); cars.bang = 0; } }
+  if (cars.beep) { horn(); cars.beep = null; }
   if (bike.thud) { thud(bike.thud, bike.last?.kind); if (bike.last?.kind === 'person') say('Careful!', 1200); bike.thud = 0; } if (bike.land) { thud(bike.land * .5); bike.land = 0; } const rv = mode !== 'walk' && mode !== 'mount' && (b?.rev || b?.v < -.05); if (rv !== rvOn) { rvOn = rv; $('bB').textContent = rv ? 'Reverse' : 'Brake'; }
 }
 function frame(t) {
