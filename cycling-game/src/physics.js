@@ -27,6 +27,7 @@ export class World {
     if (s.hx !== undefined) {
       const c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, lx = dx * c - dz * n, lz = dx * n + dz * c, q = s.round || 0, g = this.box(lx, lz, s.hx - q, s.hz - q, o), a = o.nx, b = o.nz; o.nx = a * c + b * n; o.nz = -a * n + b * c; return g - r - q;
     }
+    if (s.shape) { const n = Math.sin(s.yaw), c = Math.cos(s.yaw); let m = 1e9, bx = 0, bz = 1; for (const [f, d, q] of s.shape) { const dx = x - s.x + n * f - c * d, dz = z - s.z + c * f + n * d, l = Math.hypot(dx, dz) || 1e-6; if (l - q < m) { m = l - q; bx = dx / l; bz = dz / l; } } o.nx = bx; o.nz = bz; return m - r; }      // a bike or a motorbike: a row of circles
     const cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2; return this.box(x - cx, z - cz, (s.x1 - s.x0) / 2, (s.z1 - s.z0) / 2, o) - r;
   }
   box(x, z, hx, hz, o) {

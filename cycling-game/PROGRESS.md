@@ -57,7 +57,7 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [x] |
 | 6 | Phone (map, missions), menu, pause, settings, auto-save | [x] |
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [x] |
-| 8 | Poora test aur phone ke liye halka karna | [ ] |
+| 8 | Poora test aur phone ke liye halka karna (asli phone ki FPS abhi nahi napi) | [~] |
 
 ### Part 2 kahan hai (code)
 
@@ -138,23 +138,30 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | Footpath ke kaale dhabbe gaye, parked gaadiyan ab kaali nahi dikhtin, traffic aapas me nahi takraata | `aa3ea97` |
 | Door ki gaadiyan halki, kamzor phone par game khud halka hota hai, baalon ki chamak aur side fade | `6d4e3a8` |
 
-## Aakhri test ke nateeje
+## Aakhri test ke nateeje (Part 8, 22 Dec 2026)
 
-Yeh test computer ke browser par hue, asli phone par nahi.
+Yeh sab computer ke browser par hue, asli phone par nahi. Asli phone ki FPS abhi tak nahi napi.
 
 | Test | Nateeja |
 |---|---|
-| Traffic, 6 jagah, 2-2 minute (`tools/traffic.cjs`) | 0 takkar, sabse paas 0.83 m. Pehle mod par 1.9 m tak ghus jaati thin |
-| Beech sadak chhodi hui gaadi | traffic 2 m peeche rukta hai |
-| Camera ya player deewar ke andar (`tools/walls.cjs`) | 0 baar |
-| Cycle par chadhna, chalana, utarna (`tools/clip.cjs`) | sharir cycle me nahi ghusta |
-| 60 second apne aap walk, cycle, sedan, van (`tools/soak.cjs`) | kuch bhi deewar me nahi phansa |
-| Touch buttons (`tools/touch.cjs`) | 21 me se 21 theek (phone seedha), teda bhi theek |
-| Pair khisakna (`tools/feet.cjs`, is baar dobara nahi napa) | seedha 0.5 cm, mod 1.5 cm, daudte jump 6.3 cm |
-| Triangles, avenue | 5.09 lakh se 3.83 lakh |
+| Traffic, 11 jagah, 25-40 second (`tools/traffic.cjs`) | 0 takkar, sabse paas 0.55 m |
+| Camera deewar ke andar (`tools/walls.cjs`), 600 jagah | 0 baar. 2 jagah khiladi car ke sheeshe (mirror) se halka chhua |
+| Cycle par chadhna, chalana, utarna (`tools/clip.cjs`) | sabse gehra 1 mm |
+| Apne aap walk, cycle, sedan, SUV, hatch, van, taxi (`tools/soak.cjs`) | kahin nahi phansa, 0 galat |
+| Touch buttons (`tools/touch.cjs`), teda aur seedha phone | 21 me se 21 |
+| Phone, kahani, save (`tools/phone.cjs`), dono taraf | 12 me se 12 |
+| Khana, radio, camera, gallery, kutta (`tools/life.cjs`), dono taraf | 20 me se 20 |
+| Metro 60 second (`tools/metro.cjs`) | 0 galat |
+| Races r1, r3, Rook ki race, kahani 2 ka metro | shuru se ant tak chale (khiladi ko script ne chalaya) |
+| Dono pul, pier, beach (`tools/world.cjs`) | theek |
+| Ek frame ka code / draw calls, 8 jagah | 0.8-1.6 ms / 111-370 |
+
+Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi hain); woh Part 3 me haath se test hue the.
 
 ## Kya galat tha (yaad rakhne layak)
 
+- **Khadi cycle aur motorbike ke aar-paar chal sakte the**, aur unke paas upar dekhne par camera toot (NaN) jaata tha: `World.gap()` ko `shape` wali cheezon ka hisaab nahi aata tha. Ab aata hai, aur car lagne par cycle girti hai.
+- **`me.put(x, z)`** z leta hai, `game.go(x, y)` naksha wala y. Khiladi ke haath ke target seene ki asli jagah se napne hain (`off` in `life.js`), kyunki khade hone ka animation sharir ko 17 cm aage rakhta hai.
 - **Kaale dhabbe** `lm_sun.webp` se nahi, `lm_amb.webp` se the: light = "sab" minus "dhoop", aur patti ke neeche dono bake me noise tha. `tools/despeck.py` saaf karta hai. Light dobara bake ho to ise bhi dobara chalana hai.
 - **`grid.png`** me parked gaadiyon ki jagah kaali thi, isliye gaadiyan kaali dikhti thin. Wahi script theek karta hai.
 - **Purana traffic test** sirf gaadiyon ke beech ki doori dekhta tha, isliye takkar pakad nahi paata tha. Ab poora sharir napta hai.

@@ -74,7 +74,7 @@ button:focus-visible{outline:2px solid #ffd9a0;outline-offset:3px}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:9px;vertical-align:-2px;box-shadow:0 0 0 1.5px #fff5}.dots{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}.sw{width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 1.5px #fff5}.sw.on{box-shadow:0 0 0 2px #211812,0 0 0 4.5px #ffb04f}
 .acts{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}.set{display:flex;align-items:center;gap:14px;min-height:46px;font-size:15px}.set>span{width:128px;flex:none}.rng{flex:1;display:flex;align-items:center;gap:12px}.rng input{flex:1;min-width:0;height:36px;margin:0;accent-color:#e2932f;touch-action:none}.rng em{font-style:normal;width:48px;text-align:right;font-variant-numeric:tabular-nums}.tog{background:#fff2;color:#fff6ea;min-width:66px}.tog.on{background:#e2932f;color:#1d1206}.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:0 13px;background:#fff2;color:#fff6ea;font-weight:600}.seg button.on{background:#e2932f;color:#1d1206}
 #fresh{height:54px;margin-left:12px;padding:0 24px;border-radius:27px;background:#1c140d99;box-shadow:inset 0 0 0 1.5px #fff4;font-weight:600;font-size:17px}
-@container (max-width:760px){#goal{top:64px;left:calc(var(--l) + 124px);right:calc(var(--r) + 100px)}#msg{margin-top:100px}}
+@container (max-width:760px){#goal{top:64px;left:calc(var(--l) + 196px);right:calc(var(--r) + 100px)}#msg{margin-top:100px}}
 .phone button{touch-action:manipulation}
 
 /* radio button, camera, gallery */

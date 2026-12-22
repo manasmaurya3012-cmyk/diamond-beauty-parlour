@@ -33,6 +33,8 @@ export class Bike {
   }
   // on: somebody rides it. Otherwise it leans on its stand
   ride_(on) { this.on = on; this.hands.visible = false; this.fd = 1; if (!on) { this.v = this.st = this.k = this.w = this.wv = this.ped = this.brk = this.cad = 0; this.turn.set(0); this.lean2.set(0); this.fork.set(0); this.idle(); this.draw(0); } }
+  get loose() { return !this.on; }      // nobody on it: a car knocks it over
+  shove(c, v, q) { this.sv = { x: -q.nx * v * .8, z: -q.nz * v * .8 }; this.slide = 1; if (v > 2) this.down ||= .01; }
   idle() { const [hf, hr] = this.ride(); this.y = hr; this.slope = Math.atan2(hf - hr, 1.12); this.root.position.set(this.x, this.y, this.z); this.root.rotation.y = this.yaw; this.prop(0); this.pitch.rotation.x = this.slope; this.body.position.y = 0; this.feet(); this.root.updateMatrixWorld(true); }
   // 0: on its stand, bars turned. 1: held upright
   prop(e) { this.lean.rotation.z = this.down ? -1.36 * this.down - .13 * (1 - this.down) : .13 * (1 - e); this.lean.position.y = .10 * (this.down || 0); this.steer.rotation.y = .30 * (1 - e); this.shape = e < 1 ? PARKED : SHAPE; }
