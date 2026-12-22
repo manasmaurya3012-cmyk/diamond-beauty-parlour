@@ -19,7 +19,10 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 5. **Mausam ka asar:** baarish aur barf me gaadi zyada phisalti hai.
 6. **Roz ka mausam apne aap badle,** par phone se roka bhi ja sake.
 7. **Bheed ka dar:** ladai ya tez gaadi dekh kar log bhaagte hain.
-8. **Samundar me sheher ki parchhai** bina doosri baar poora sheher banaye (phone par halka).
+8. **Chadhna aur koodna (vault):** kam oonchi deewar, railing ya gaadi ke upar se Jump dabakar nikal sakte ho; paani se jetty par bhi chadh sakte ho.
+9. **Gawah (witness):** koi dekhega tabhi police ko phone jaata hai. Sunsaan jagah par police nahi aati.
+10. **4 star par police ka helicopter,** jo upar se peecha karta hai. Chhat ya pul ke neeche chhupo.
+11. **Samundar me sheher ki parchhai** bina doosri baar poora sheher banaye (phone par halka).
 
 ### Checklist
 
@@ -35,9 +38,9 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 2 | Tukdon me loading (chunk), door ki cheezein halki | [x] |
 | 3 | Motorbike, scooter, bus, truck, police car, ambulance, fire truck, naav, helicopter | [x] |
 | 3 | Dent, toota kaanch aur light, girta bumper, dhuan; cycle mudna aur rider girna; garage repair | [x] |
-| 4 | Tairna, baithna, mukka, laat, block, dodge | [ ] |
-| 4 | Log wapas ladte hain, health bar, khoon nahi | [ ] |
-| 4 | 1-5 star, police paidal aur gaadi me, chhupna; hospital aur police station par wapas | [ ] |
+| 4 | Tairna, baithna, mukka, laat, block, dodge | [x] |
+| 4 | Log wapas ladte hain, health bar, khoon nahi | [x] |
+| 4 | 1-5 star, police paidal aur gaadi me, chhupna; hospital aur police station par wapas | [x] |
 | 5 | Metro: seedhi, gate, platform, board, announcement, train me baithna aur utarna | [ ] |
 | 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [ ] |
 | 6 | Phone (map, missions), menu, pause, settings, auto-save | [ ] |
@@ -58,10 +61,20 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - Naav: marina ki jetty (-430,-472). Helicopter: heliport (-577,424), hospital ki chhat, airport.
 - Test: `tools/soak.cjs` me `bus` bhi chalta hai; `tools/traffic.cjs` lambi gaadiyon ko bhi naapta hai.
 
+### Part 4 kahan hai (code)
+
+- `src/fight.js`: player ke mukke, laat, block, dodge, health. `src/actors.js`: jo log apni marzi se chalte hain (ladna, bhaagna, girna, uthna, police ki vardi). `src/law.js`: jurm, gawah, star, police ki gaadi ka raasta, giraftari, helicopter.
+- `src/walk.js`: `stroke` (tairna), `ledge`/`climb` (chadhna), `sit`/`seated` (baithna; bench aur metro dono ke liye), `ground` (oonchai se girna). `src/hero.js`: `swimTargets`.
+- `src/people.js` aur `src/peds.js`: `take(p)` bheed ke ek insaan ko poora actor banata hai, `scare()` sab ko bhagata hai.
+- `src/main.js`: `out()` aur `wake()` (hospital ya police station par wapas), `hud()` (health, star, sar ke upar bar), `steal()` (gaadi chheenna).
+- Keys: J mukka, K laat, L block, I dodge, Space jump.
+
 ### Jo bhaari hai (saaf baat)
 
+- **Bandook nahi hai.** Ladai sirf haath-pair se hai; police 4 star par taser chalati hai.
+- **Ek waqt me zyada se zyada 7 police wale aur 5 police gaadiyan.** Isse zyada phone par bhaari padega. Paani par police ki naav nahi hai, wahan sirf helicopter peecha karta hai.
+
 - **Ek waqt me 10 gaadiyon par hi dent rehte hain.** Usse zyada hone par sabse purani wali phir seedhi ho jaati hai.
-- **Doobti gaadi se player abhi apne aap kinare aa jaata hai.** Asli tairna Part 4 me aayega.
 - **Sheher ka naksha 3.1 km x 1.8 km hai:** beech ka island, East bank, airport. Uttar, aur sabse door ke kinare sirf dikhte hain; wahan ja nahi sakte. Poora asli New York phone par nahi chalega.
 - **Imaraton ke andar abhi nahi ja sakte** (hospital, bank, school, stadium ke bahar tak; stadium ka maidan khula hai).
 - **Suraj ki disha poore din ek hi rehti hai.** Roshni ka rang, tezi aur aasman badalta hai, par parchhai ghoomti nahi. Purani gali ki roshni Blender me pehle se bani hai aur hilti dhoop phone ke liye bahut bhaari hai.

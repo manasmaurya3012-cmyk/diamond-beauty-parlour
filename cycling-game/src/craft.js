@@ -13,7 +13,7 @@ const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternio
 const FL = .60, SEAT = [-.475, .30];      // boat: floor, driver's seat [x, z]
 export class Craft {
   constructor(scene, P, world, kit, kitCity, wheel, hero) {
-    this.world = world; this.list = []; this.P = P; this.hero = hero; const B = [[[.70, .70, .69], [.03, .13, .32]], [[.62, .60, .55], [.42, .05, .03]], [[.05, .06, .07], [.62, .30, .03]]]; JETTY.forEach(([x], i) => this.boat(scene, speedboat(...B[i % 3]).mesh(kit), x, 473.75, Math.PI / 2));
+    this.scene = scene; this.kitM = kit; this.world = world; this.list = []; this.P = P; this.hero = hero; const B = [[[.70, .70, .69], [.03, .13, .32]], [[.62, .60, .55], [.42, .05, .03]], [[.05, .06, .07], [.62, .30, .03]]]; JETTY.forEach(([x], i) => this.boat(scene, speedboat(...B[i % 3]).mesh(kit), x, 473.75, Math.PI / 2));
     const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0, [.03, .09, .24]]]; for (const b of P.blds) if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57, [.42, .02, .015]]); } pads.push([-1140, .02, -500, 1.57, [.50, .24, .03]]); this.pads = pads;
     for (const [x, y, z, yaw, c] of pads) this.heli(scene, heli(c), kit, x, y, z, yaw);
     this.wheel = wheel; wheel.visible = false; scene.add(wheel); wheel.matrixAutoUpdate = true;
@@ -24,6 +24,8 @@ export class Craft {
     const disc = new THREE.Mesh(new THREE.CircleGeometry(5, 40).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, a: { value: 0 }, uAmbK: shared.uAmbK }, vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: 'varying vec2 p; uniform float k, a; uniform vec3 uAmbK; void main(){ float r = length(p)/5., t = atan(p.y, p.x) + a, s = .5 + .5*cos(t*3.); gl_FragColor = vec4(uAmbK*.05 + step(.93, r)*vec3(.25, .20, .03)*uAmbK, k*(.14 + .22*pow(s, 5.))*step(.03, r)*(1. - smoothstep(.985, 1., r))); }' })); disc.position.copy(rotor.position); disc.visible = false; disc.renderOrder = 7;
     G.add(body, rotor, tail, pit, disc); scene.add(G); const o = { k: 'heli', kind: 'car', kind2: 'heli', mesh: G, body, rotor, tail, pit, disc, x, z, y, yaw, vx: 0, vz: 0, vy: 0, v: 0, w: 0, pt: 0, rl: 0, spin: 0, rpm: 0, hx: .95, hz: 2.2, round: .6, shape: [[0, 0, 4.6], [-4.6, 0, 1.1]], low: [[.6, 0, 1.15], [-1, 0, 1.15], [-4.4, 0, .9]], hp: 100, m: 2.2, ground: true }; this.list.push(o); this.world.add(o); this.pose(o); return o;
   }
+  // the police machine: same helicopter in white and blue, never one to get into
+  spare() { const o = this.heli(this.scene, heli([.55, .57, .60], [.02, .05, .16]), this.kitM, 0, -900, 0, 0); this.list.splice(this.list.indexOf(o), 1); this.world.remove(o); return o; }
   reach(x, z, y) { let b = null, d = 1e9; for (const o of this.list) { const g = this.world.gap(o, x, z, 0, {}), h = Math.abs((o.k === 'boat' ? -1.8 : o.y) - y); if (g < (o.k === 'boat' ? 2 : 1.7) && h < 2.6 && Math.abs(o.v) < 1 && g < d) { d = g; b = o; } } return b; }
   enter(o) { this.me = o; o.cy = o.yaw; o.st = 0; o.ped = 0; }
   // where to step out: nearest free firm ground beside it

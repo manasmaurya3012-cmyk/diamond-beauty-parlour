@@ -16,10 +16,12 @@ export function gait(b, ph, amp, idle) {      // ph in radians, amp 0..1.2; +x r
   b.hips.position.y = b.hips.userData.rest.y - (.016 + .016 * Math.cos(2 * ph)) * amp; b.hips.rotation.y = .07 * S(ph) * amp; b.chest.rotation.y = -.12 * S(ph) * amp; b.hips.rotation.z = .03 * Math.cos(ph) * amp; b.spine.rotation.x = .03 * amp + .012 * S(idle); b.head.rotation.y = .28 * S(idle * .37) * (1 - amp * .6); b.head.rotation.x = .05 + .04 * S(idle * .53);
 }
 export class Crowd {
+  take(p) { this.world.remove(p); p.gone = true; p.mesh.visible = false; return { k: p.k, hue: p.hue, sc: p.mesh.scale.x, x: p.x, z: p.z, yaw: p.ry ?? 0, y: p.y ?? this.world.height(p.x, p.z) }; }
+  scare(x, z, r, sec = 6) { for (const p of this.list) { const d = Math.hypot(p.x - x, p.z - z); if (d > r || p.gone) continue; p.fear = sec * (.7 + .6 * p.hue); p.fx = x; p.fz = z; } }
   constructor(scene, nodes, lows, texs, stands, world, ways) {
     this.list = []; let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const K = nodes.length; let n = 0;
     const hue = [0xffffff, 0xc9d0dc, 0xe0c9b4]; const mats = texs.map((t) => hue.map((c) => bake(new THREE.MeshStandardMaterial({ map: t, color: c, roughness: .82, alphaTest: .45, side: THREE.DoubleSide }), 'dyn', { sky: false, tint: false, key: 'ped' })));
-    const put = (o) => { const k = (n * 3 + (n / K | 0)) % K, { mesh, bones } = makeSkinned(nodes[k], mats[k][(n / K | 0) % 3]); n++; mesh.scale.setScalar(.95 + rnd() * .08); mesh.receiveShadow = false; scene.add(mesh); const l = lows[k], far = (l.isMesh ? l : l.children.find((c) => c.isMesh)).geometry; this.list.push({ mesh, b: bones, hi: mesh.geometry, lo: far, ph: rnd() * 6.28, t: rnd() * 50, ...o }); };
+    const put = (o) => { const k = (n * 3 + (n / K | 0)) % K, { mesh, bones } = makeSkinned(nodes[k], mats[k][(n / K | 0) % 3]), hq = [.1, .5, .9][(n / K | 0) % 3]; n++; mesh.scale.setScalar(.95 + rnd() * .08); mesh.receiveShadow = false; scene.add(mesh); const l = lows[k], far = (l.isMesh ? l : l.children.find((c) => c.isMesh)).geometry; this.list.push({ mesh, b: bones, hi: mesh.geometry, lo: far, k, hue: hq, ph: rnd() * 6.28, t: rnd() * 50, ...o }); };
     // each pavement has one measured walking line; people keep a place on it and never share a spot
     this.world = world; this.ways = this.fine(ways); const L = this.len = 300, Y0 = this.y0 = -8;
     for (const side of [-1, 1]) { let y = 4 + rnd() * 6; while (y < 292) { const m = rnd() < .35 ? 2 : 1, v = 1.12 + rnd() * .2; for (let j = 0; j < m; j++) put({ side, s: y, off: m > 1 ? (j ? .29 : -.29) : (rnd() - .5) * .3, pair: m > 1 ? j : -1, v, dir: side, still: false }); if (m > 1) { const [a, b] = this.list.slice(-2); a.mate = b; b.mate = a; } y += 9 + rnd() * 11; } }
@@ -44,11 +46,11 @@ export class Crowd {
   update(dt, me, cam) {
     if (cam.position.z > 110 || cam.position.z < -430 || Math.abs(cam.position.x) > 90) { if (!this.away) { this.away = true; for (const p of this.list) p.mesh.visible = false; } return; } this.away = false;
     const cx = cam.position.x, cz = cam.position.z, fx = -Math.sin(cam.rotation.y), fz = -Math.cos(cam.rotation.y), near = this.near ||= []; near.length = 0;
-    for (const p of this.list) { p.d = Math.hypot(p.x - cx, p.z - cz); p.front = (p.x - cx) * fx + (p.z - cz) * fz; if (p.d < 90) near.push(p); }
+    for (const p of this.list) { p.d = Math.hypot(p.x - cx, p.z - cz); if (p.gone && p.d > 85) { p.gone = false; p.fear = 0; this.world.add(p); } p.front = (p.x - cx) * fx + (p.z - cz) * fz; if (p.d < 90) near.push(p); }
     // people hold back for whoever is just ahead of them; a pair keeps one pace
-    for (const p of this.list) { if (p.still) continue; p.hold = p.v; for (const q of this.list) if (q !== p && q !== p.mate && q.side === p.side) { const a = (p.z - q.z) * p.dir, b = Math.abs(q.x - p.x); if (a > 0 && a < 1.6 && b < .56) p.hold = Math.min(p.hold, Math.max(0, (a - .66) * 2)); } if (p.wait > 0 || p.stop) p.hold = 0; p.stop = false; }
+    for (const p of this.list) { if (p.still) continue; p.hold = p.v; for (const q of this.list) if (q !== p && q !== p.mate && q.side === p.side) { const a = (p.z - q.z) * p.dir, b = Math.abs(q.x - p.x); if (a > 0 && a < 1.6 && b < .56) p.hold = Math.min(p.hold, Math.max(0, (a - .66) * 2)); } if (p.fear > 0) { p.fear -= dt; p.hold = 3.2; const w = (p.z - p.fz) < 0 ? 1 : -1; if (p.dir !== w) { p.dir = w; if (p.mate) p.mate.dir = w; } } if (p.wait > 0 || p.stop) p.hold = 0; p.stop = false; }
     for (const p of this.list) {
-      const far = p.d > 40; let go = p.still ? 0 : p.mate ? Math.min(p.hold, p.mate.hold) : p.hold;
+      if (p.gone) { p.mesh.visible = false; continue; } const far = p.d > 40; let go = p.still ? 0 : p.mate ? Math.min(p.hold, p.mate.hold) : p.hold;
       if (p.wait > 0) { p.wait -= dt; go = 0; }
       // step aside for a bike that is close and coming this way, or standing on the line
       let ax = 0, az = 0; const mx = p.x - me.x, mz = p.z - me.z, md = Math.hypot(mx, mz);
@@ -67,7 +69,7 @@ export class Crowd {
       if (p.dx || p.dz || (!far && md < 3)) {       // off the measured line: check walls, other people and the bike
         const m = { x: p.x, z: p.z, yaw: 0 }; if (!this.world.solve(m, ONE, null, p) || this.touches(m, me)) { p.x = X0; p.z = Z0; if (!p.still && p.pair !== 1) p.s -= p.dir * p.sp * dt; p.dx = ox; p.dz = oz; if (!p.still) { p.sp = 0; p.stop = true; } } else { p.dx += m.x - p.x; p.dz += m.z - p.z; p.x = m.x; p.z = m.z; }
       }
-      const mvx = p.x - X0, mvz = p.z - Z0, mv = Math.min(3, Math.hypot(mvx, mvz) / Math.max(dt, .001)); p.mv = (p.mv || 0) + (mv - (p.mv || 0)) * Math.min(1, dt * 8);
+      const mvx = p.x - X0, mvz = p.z - Z0, mv = Math.min(3.6, Math.hypot(mvx, mvz) / Math.max(dt, .001)); p.mv = (p.mv || 0) + (mv - (p.mv || 0)) * Math.min(1, dt * 8);
       const vis = p.d < 78 && p.front > -3; p.mesh.visible = vis; if (!vis) continue; p.t += dt;
       const face = p.mv > .35 && mv > .05 ? Math.atan2(mvx, mvz) : p.still ? (p.alarm > .3 ? Math.atan2(-mx, -mz) : p.yaw) : (p.dir > 0 ? Math.PI : 0); p.ry = p.ry === undefined ? face : p.ry + wrap(face - p.ry) * Math.min(1, dt * 6); p.ph += p.mv * dt * 4.35;
       const y = this.world.height(p.x, p.z); p.y = p.y === undefined ? y : p.y + (y - p.y) * Math.min(1, dt * 10);
@@ -77,3 +79,10 @@ export class Crowd {
   touches(m, me) { const s = Math.sin(me.yaw), c = Math.cos(me.yaw); return me.shape.some(([f, d, r]) => { const a = me.x - s * f + c * d, b = me.z - c * f - s * d; return Math.hypot(m.x - a, m.z - b) < r + .25; }); }
 }
 const ONE = [[0, 0, .25]];
+
+// a few hair strands came out of the simplifier as long needles that stick up from the head; they are folded away
+export function trim(mesh) {
+  let g = null; mesh.traverse((o) => { if (o.geometry) g = o.geometry; }); if (!g || !g.index || !g.attributes.skinIndex) return; const I = g.index.array, X = g.attributes.position, J = g.attributes.skinIndex, v = [0, 1, 2].map(() => new THREE.Vector3()), out = [];
+  for (let i = 0; i < I.length; i += 3) { if (J.getX(I[i]) !== 3) continue; v.forEach((q, j) => q.fromBufferAttribute(X, I[i + j])); const l = Math.max(v[0].distanceTo(v[1]), v[1].distanceTo(v[2]), v[2].distanceTo(v[0])); if (l < .045) continue; const h = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).length() / l; if (h < l / 7) out.push(i); }
+  if (out.length > 120) return; for (const i of out) I[i + 1] = I[i + 2] = I[i]; g.index.needsUpdate = true;
+}

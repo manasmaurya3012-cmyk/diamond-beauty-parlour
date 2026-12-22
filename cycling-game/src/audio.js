@@ -35,3 +35,8 @@ const burst = (t, type, f, q, g, d) => { const n = C.createBufferSource(), F = C
 let bn; const bang2 = () => bn ||= (() => { const b = C.createBuffer(1, C.sampleRate, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
 export function glass() { if (!C) return; burst(0, 'highpass', 3200, .7, .35, .22); for (let i = 0; i < 7; i++) setTimeout(() => blip(2600 + Math.random() * 4200, .10, .05, 'triangle'), 30 + Math.random() * 380); }
 export function splash(k = 1) { if (!C) return; burst(0, 'lowpass', 900, .5, .7 * k, 1.0); burst(.12, 'bandpass', 2200, .6, .30 * k, .9); }
+
+// fists, a whoosh, a caught blow, a taser
+export function blow(k) { if (!C) return; if (k === 'swing') burst(0, 'bandpass', 900, .8, .10, .14); else if (k === 'blocked') { burst(0, 'lowpass', 700, .7, .35, .10); blip(140, .08, .12); } else if (k === 'zap') { for (let i = 0; i < 9; i++) burst(i * .045, 'highpass', 2600, 1, .22, .03); } else { burst(0, 'lowpass', k === 'kick' ? 420 : 620, .9, .8, .13); blip(k === 'kick' ? 68 : 92, .14, .30); burst(0, 'bandpass', 1900, .8, .14, .04); } }
+export const paddle = () => { if (C) burst(0, 'bandpass', 700, .5, .14, .35); };
+export const jingle = (up = 1) => { [523, 659, 784, 1047].forEach((f, i, a) => setTimeout(() => blip(up ? f : a[3 - i] * .5, .22, .10, 'triangle'), i * 95)); };

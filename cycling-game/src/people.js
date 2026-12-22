@@ -32,13 +32,17 @@ export class People {
   }
   at(l, s) { s = ((s % l.len) + l.len) % l.len; for (const g of l.seg) { if (s <= g[4]) return [g[0] + g[2] * s, g[1] + g[3] * s, g[2], g[3]]; s -= g[4]; } const g = l.seg[0]; return [g[0], g[1], g[2], g[3]]; }
   spawn(p, cx, cy, fx, fy, first) { const R = this.R; for (let t = 0; t < 14; t++) { const l = this.loops[R() * this.loops.length | 0]; if (Math.hypot(l.x - cx, l.y - cy) > l.r + 85) continue; const s = R() * l.len, [x, y] = this.at(l, s), d = Math.hypot(x - cx, y - cy); if (d > 88 || d < (first ? 6 : 24)) continue; if (!first && d < 62 && (x - cx) * fx + (y - cy) * fy > 0) continue; p.l = l; p.s = s; p.dir = R() < .5 ? 1 : -1; p.dx = p.dz = 0; return true; } return false; }
+  // hands one figure over to somebody who needs a full person
+  take(p) { this.off(p); const o = { k: p.k, hue: p.hue, sc: p.sc, x: p.x, z: p.z, yaw: p.ry ?? 0, y: this.world.height(p.x, p.z) }; p.gone = true; if (!p.still) { p.x = 1e6; p.gone = false; } return o; }
+  scare(x, z, r, sec = 6) { for (const p of this.list) { const d = Math.hypot(p.x - x, p.z - z); if (d > r || p.gone) continue; p.fear = sec * (.7 + .6 * p.hue); p.fx = x; p.fz = z; } }
   update(dt, me, cam, far, many = 1) {
     const e = cam.matrixWorld.elements, cx = cam.position.x, cz = cam.position.z, fx = -e[8], fz = -e[10], W = this.world; for (const k of this.kinds) { k.hi.begin(); k.lo.begin(); } const wide = me.wide || .82, sn = Math.sin(me.yaw), cs = Math.cos(me.yaw); const first = this.jump === undefined || Math.hypot(cx - this.jump[0], cz - this.jump[1]) > 60; this.jump = [cx, cz]; let idx = 0;
     for (const p of this.list) {
-      idx++; let d = Math.hypot(p.x - cx, p.z - cz); if (!p.still && d > 96) { if (idx > this.list.length * many || !this.spawn(p, cx, -cz, fx, -fz, first)) { this.off(p); continue; } p.x = 1e5; } else if (d > 130) { this.off(p); continue; }
+      idx++; let d = Math.hypot(p.x - cx, p.z - cz); if (!p.still && d > 96) { if (idx > this.list.length * many || !this.spawn(p, cx, -cz, fx, -fz, first)) { this.off(p); continue; } p.x = 1e5; p.fear = 0; } else if (d > 130) { this.off(p); p.gone = false; continue; } if (p.gone) continue;
       const mx = p.x - me.x, mz = p.z - me.z, md = Math.hypot(mx, mz); let go = p.still ? 0 : p.v, ax = 0, az = 0; if (p.wait > 0) { p.wait -= dt; go = 0; }
+      if (p.fear > 0) { p.fear -= dt; const ux = p.x - p.fx, uz = p.z - p.fz, ul = Math.hypot(ux, uz) || 1; if (p.still) { ax = ux / ul * 2.6; az = uz / ul * 2.6; } else { const [, , tx, ty] = this.at(p.l, p.s); if ((tx * ux - ty * uz) * p.dir < -.2 * ul) p.dir = -p.dir; go = p.wait > 0 ? 0 : 3.3; } }
       if (md < 14 && me.v !== undefined) { const along = -(mx * sn + mz * cs), side = mx * cs - mz * sn, sg = side < 0 ? -1 : 1, want = wide - Math.abs(side), run = Math.abs(me.v), ahead = me.v >= 0 ? along : -along; if (want > 0 && run > .5 && ahead > -1 && ahead < 2.2 + run * 1.1) { const k = Math.min(1, want * 2.5) * (me.wide ? 2.6 + run * .22 : 1.8); ax = cs * sg * k; az = -sn * sg * k; if (md < 3) go = 0; } else if (!p.still && md < 1.15 && run < .5) { const [, , tx, ty] = this.at(p.l, p.s); if (-(mx * tx - mz * ty) * p.dir > .1) { const q = -mx * ty - mz * tx; void q; ax = (mz * 0 + ty * p.dir) * .9; az = (tx * p.dir) * .9; go *= .6; } } }
-      p.sx *= Math.exp(-dt * 4); p.sz *= Math.exp(-dt * 4); const X0 = p.x, Z0 = p.z; p.sp = (p.sp || 0) + (go - (p.sp || 0)) * Math.min(1, dt * 6); p.dx += (ax + p.sx) * dt; p.dz += (az + p.sz) * dt; if (!ax && !az) { const q = Math.exp(-dt * .5); p.dx *= q; p.dz *= q; }
+      p.sx *= Math.exp(-dt * 4); p.sz *= Math.exp(-dt * 4); const X0 = p.x, Z0 = p.z; p.sp = (p.sp || 0) + (go - (p.sp || 0)) * Math.min(1, dt * 6); p.dx += (ax + p.sx) * dt; p.dz += (az + p.sz) * dt; if (!ax && !az && !(p.still && Math.hypot(p.dx, p.dz) > 4)) { const q = Math.exp(-dt * .5); p.dx *= q; p.dz *= q; }
       let face = p.yaw; if (p.still) { p.x = p.hx + p.dx; p.z = p.hz + p.dz; } else { p.s += p.dir * p.sp * dt; const [x, y, tx, ty] = this.at(p.l, p.s); p.x = x + ty * p.off * p.dir + p.dx; p.z = -(y - tx * p.off * p.dir) + p.dz; face = Math.atan2(tx * p.dir, -ty * p.dir); }
       if (md < 14 && (p.dx || p.dz || !p.still)) { const m = { x: p.x, z: p.z, yaw: 0 }; if (W.solve(m, C1, null, p, STATIC)) { if (Math.abs(m.x - p.x) + Math.abs(m.z - p.z) > .001) { p.dx += m.x - p.x; p.dz += m.z - p.z; p.x = m.x; p.z = m.z; } } else { p.x = X0; p.z = Z0; } }
       const vx = p.x - X0, vz = p.z - Z0, v = Math.min(5, Math.hypot(vx, vz) / dt); if (v > .35 && v < 4.9) face = Math.atan2(vx, vz); p.mv = X0 > 9e4 ? go : (p.mv || 0) + (v - (p.mv || 0)) * Math.min(1, dt * 8); p.ph += p.mv * dt * .69; p.ry = p.ry === undefined || X0 > 9e4 ? face : p.ry + Math.atan2(Math.sin(face - p.ry), Math.cos(face - p.ry)) * Math.min(1, dt * 7); d = Math.hypot(p.x - cx, p.z - cz);
@@ -49,4 +53,4 @@ export class People {
   }
   off(p) { if (p.on) { p.on = false; this.world.remove(p); } }
 }
-const C1 = [[0, 0, .25]], STATIC = (s) => s.kind !== 'person' && s.kind !== 'player';
+const C1 = [[0, 0, .25]], STATIC = (s) => (s.kind !== 'person' || s.actor) && s.kind !== 'player';

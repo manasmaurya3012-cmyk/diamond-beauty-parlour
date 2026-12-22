@@ -37,3 +37,16 @@ button:focus-visible{outline:2px solid #ffd9a0;outline-offset:3px}
 #bar{position:absolute;inset:0 auto 0 0;width:0;background:#9a6426}#go:not(:disabled) #bar{display:none}
 #golab{position:relative}#err{color:#ffb9a0;margin:10px 0 0!important}#err:empty{display:none}
 [hidden]{display:none!important}
+
+/* health, stars, blows */
+#vital{position:absolute;left:calc(var(--l) + 124px);top:16px;width:128px;pointer-events:none}
+#hp{height:9px;border-radius:5px;background:#1c140d8c;box-shadow:0 0 0 1.5px #fff5;overflow:hidden}#hp i{display:block;height:100%;width:100%;background:#6fce6a;border-radius:5px;transform-origin:0 0}#hp.low i{background:#ff7a4a}
+#stars{margin-top:7px;font-size:21px;line-height:1;letter-spacing:2px;color:#ffcf4d;text-shadow:0 1px 4px #000b;opacity:0}#stars.on{opacity:1}#stars.hid{animation:bl 1s steps(2) infinite}#stars u{text-decoration:none;color:#fff5}@keyframes bl{50%{opacity:.25}}
+#grab{height:5px;margin-top:6px;border-radius:3px;background:#ff7a4a;width:0}
+#fps{top:52px!important}
+.f{position:absolute;width:72px;height:72px;border-radius:50%;background:#1c140d73;box-shadow:inset 0 0 0 1.5px #fff4;font-weight:700;font-size:15px;z-index:2;display:none}.f:active,.f.on{background:#e2932f;color:#1d1206}
+.walk #punch{display:block;right:calc(var(--r) + 100px);bottom:var(--b)}.walk.brawl #kick{display:block;right:calc(var(--r) + 108px);bottom:calc(var(--b) + 82px)}.walk.brawl #block{display:block;right:calc(var(--r) + 184px);bottom:var(--b)}.walk.brawl #duck{display:block;right:calc(var(--r) + 190px);bottom:calc(var(--b) + 82px)}.walk.wet #punch,.walk.wet #jump,.walk.sat #punch,.walk.wet .f,.walk.sat .f{display:none!important}
+.bar{position:absolute;left:0;top:0;width:54px;height:6px;margin:-3px 0 0 -27px;border-radius:3px;background:#1c140da0;box-shadow:0 0 0 1px #fff5;overflow:hidden;pointer-events:none}.bar i{display:block;height:100%;background:#ff7a4a;transform-origin:0 0}.bar.cop i{background:#6aa8ff}
+#red{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 30px #ff5a2a}
+#fade{position:absolute;inset:0;background:#0d0a08;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .7s;z-index:5}#fade.on{opacity:1;pointer-events:auto}#fade b{font-size:34px;font-weight:700}#fade span{margin-top:6px;opacity:.85}
+@media (max-width:760px){#msg{margin-top:52px}}
