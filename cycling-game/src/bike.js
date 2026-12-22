@@ -35,7 +35,9 @@ export class Bike {
   ride_(on) { this.on = on; this.hands.visible = false; this.fd = 1; if (!on) { this.v = this.st = this.k = this.w = this.wv = this.ped = this.brk = this.cad = 0; this.turn.set(0); this.lean2.set(0); this.fork.set(0); this.idle(); this.draw(0); } }
   idle() { const [hf, hr] = this.ride(); this.y = hr; this.slope = Math.atan2(hf - hr, 1.12); this.root.position.set(this.x, this.y, this.z); this.root.rotation.y = this.yaw; this.prop(0); this.pitch.rotation.x = this.slope; this.body.position.y = 0; this.feet(); this.root.updateMatrixWorld(true); }
   // 0: on its stand, bars turned. 1: held upright
-  prop(e) { this.lean.rotation.z = .13 * (1 - e); this.steer.rotation.y = .30 * (1 - e); this.shape = e < 1 ? PARKED : SHAPE; }
+  prop(e) { this.lean.rotation.z = this.down ? -1.36 * this.down - .13 * (1 - this.down) : .13 * (1 - e); this.lean.position.y = .10 * (this.down || 0); this.steer.rotation.y = .30 * (1 - e); this.shape = e < 1 ? PARKED : SHAPE; }
+  // the front wheel after a crash: 0 straight .. 1 badly bent. It wobbles, rubs on the fork and slows the rider down
+  bend(k) { this.bent = Math.min(1, k); this.parts.wheelF.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; if (!o.userData.p0) { o.geometry = o.geometry.clone(); o.userData.p0 = o.geometry.attributes.position.clone(); } const q = o.geometry.attributes.position, s = o.userData.p0; void p; for (let i = 0; i < q.count; i++) { const y = s.getY(i), z = s.getZ(i), r = Math.hypot(y, z), a = Math.atan2(y, z), f = (r / .337) ** 2 * this.bent; q.setXYZ(i, s.getX(i) + f * (.050 * Math.sin(a * 2) + .018 * Math.sin(a * 3 + 1)), y * (1 - f * .05 * (1 + Math.cos(a * 2 + 1))), z * (1 - f * .04 * (1 + Math.sin(a * 2)))); } q.needsUpdate = true; o.geometry.computeBoundingSphere(); }); }
   feet() { const c = this.parts.crank.position, a = this.cad; for (const [s, q] of [['L', -1], ['R', 1]]) { const g = this.pedal[s]; g.position.set(c.x + q * .13, c.y - q * .165 * Math.cos(a), c.z + q * .165 * Math.sin(a)); g.rotation.x = this.tilt[s]; } }
   // where the rider belongs on the moving bike
   seat(h, dt) { this.root.updateMatrixWorld(true); this.body.matrixWorld.decompose(TMP, TQ, TS); h.place(TMP, TQ.multiply(HALF)); if (dt !== undefined) { h.solve(h.bikeTargets(this, this.pedalK || 0, this.fd)); h.apply(dt); } }
@@ -55,13 +57,14 @@ export class Bike {
     if (k.brake && !k.pedal && sp < .06 && (this.held > .30 || this.fresh)) this.rev = true; if (!k.brake || k.pedal) this.rev = false; if (!k.brake) this.fresh = sp < .25; else if (this.v > .3) this.fresh = false;
     const stop = (k.brake && !this.rev) || (k.pedal && this.v < -.05) ? 1 : 0; this.brk = ease(this.brk, stop, stop ? 7 : 14, dt);
     let a = 0; const drag = (.10 + .012 * sp * sp) * Math.sign(this.v);
-    if (this.rev) a = this.v > -1.55 ? -1.5 : 0; else { if (k.pedal && this.v > -.05) a = 3.0 * this.ped * Math.max(0, 1 - this.v / 9.3) * (1 + .10 * Math.sin(this.cad * 2) * Math.min(1, 2 / (sp + .5))); a *= 1 - Math.min(1, Math.max(0, (this.v - 3) / 1.6)) * this.st * this.st * .92; a -= drag * (this.v || k.pedal ? 1 : 0);   // nobody sprints through a tight bend
+    if (this.rev) a = this.v > -1.55 ? -1.5 : 0; else { if (k.pedal && this.v > -.05) a = 3.0 * this.ped * Math.max(0, 1 - this.v / (9.3 - 4.8 * (this.bent || 0))) * (1 + .10 * Math.sin(this.cad * 2) * Math.min(1, 2 / (sp + .5))); a *= 1 - Math.min(1, Math.max(0, (this.v - 3) / 1.6)) * this.st * this.st * .92; a -= drag * (this.v || k.pedal ? 1 : 0);   // nobody sprints through a tight bend
       if (!k.pedal && this.v < 0) a += 2.2; }
-    const b = this.brk * (up ? 3.2 : 5.6) * dt, v0 = this.v; let v = this.v + a * dt; if (b) v = Math.abs(v) <= b ? 0 : v - Math.sign(v) * b; if (!k.pedal && !this.rev && Math.abs(v) < .04) v = 0; if (v0 < 0 && v > 0 && !k.pedal) v = 0; this.v = v; const acc = (v - v0) / dt;
+    if (this.bent && sp > .1) a -= Math.sign(this.v) * .25 * this.bent * (1 + Math.sin(this.parts.wheelF.rotation.x)); const b = this.brk * (up ? 3.2 : 5.6) * (this.slick || 1) * dt, v0 = this.v; let v = this.v + a * dt; if (b) v = Math.abs(v) <= b ? 0 : v - Math.sign(v) * b; if (!k.pedal && !this.rev && Math.abs(v) < .04) v = 0; if (v0 < 0 && v > 0 && !k.pedal) v = 0; this.v = v; const acc = (v - v0) / dt;
     // ---- steering: the thumb asks, the bars ease over, the rider leans in first and the bike follows. Grip sets how tight it can turn at speed
     const ask = k.left - k.right, rate = ask === 0 ? 4.6 : Math.sign(ask) !== Math.sign(this.st) && Math.abs(this.st) > .02 ? 7 : 2.9; this.st += Math.max(-rate * dt, Math.min(rate * dt, ask - this.st));
-    const s = this.st * (.5 + .5 * Math.abs(this.st)), most = Math.min(.56, 3.7 / Math.max(sp, 1) ** 2) * (up ? .4 : 1); let want = s * most;
+    const s = this.st * (.5 + .5 * Math.abs(this.st)), most = Math.min(.56, 3.7 * (this.slick || 1) / Math.max(sp, 1) ** 2) * (up ? .4 : 1); let want = s * most;
     if (this.assist !== false && !ask && this.v > 2 && Math.abs(this.st) < .3) { const e = wrap(this.yaw - Math.round(this.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .24) want -= e * Math.min(.55, this.v * .09) / Math.max(this.v, 2); }   // settles along the street once it is nearly straight
+    if (this.bent && sp > .4) want += .05 * this.bent * Math.sin(this.parts.wheelF.rotation.x * 1) / (1 + sp * .4);
     this.k = this.turn.to(want, dt); const lean = Math.atan(want * sp * sp / g); this.lean2.to(lean + (sp < 2 ? Math.sin(this.t * 2.1) * .010 * (1 - sp / 2) * (sp > .1 ? 1 : 0) : 0), dt); this.ln = this.lean2.x;
     // ---- move in small steps so nothing thin can be jumped over
     const n = Math.max(1, Math.ceil(sp * dt / .06)); let shove = 0;
@@ -69,7 +72,7 @@ export class Bike {
       const h = dt / n, back = .19; let rx = this.x + Math.sin(this.yaw) * back, rz = this.z + Math.cos(this.yaw) * back; this.yaw += this.v * this.k * h; rx -= Math.sin(this.yaw) * this.v * h; rz -= Math.cos(this.yaw) * this.v * h; this.x = rx - Math.sin(this.yaw) * back; this.z = rz - Math.cos(this.yaw) * back;
       const ok = this.world.solve(this, SHAPE, (c, at, p) => {
         const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), into = this.v * (fx * c.nx + fz * c.nz); if (into >= 0) return; const cos = Math.abs(fx * c.nx + fz * c.nz), side = c.nx * Math.cos(this.yaw) - c.nz * Math.sin(this.yaw);
-        if (-into > .5) { const j = Math.min(1, -into / 6); if (j > this.hit) this.hit = j; if (-into > 1) this.thud = Math.max(this.thud, j); this.last = c.s; c.s.shove?.(this, -into, c); }
+        if (-into > .5) { const j = Math.min(1, -into / 6); if (j > this.hit) this.hit = j; if (-into > 1) this.thud = Math.max(this.thud, j); this.last = c.s; c.s.shove?.(this, -into, c); if (-into > 6.2 && cos > .5 && c.s.kind !== 'person') this.crash = { v: this.v, nx: c.nx, nz: c.nz, s: c.s, into: -into }; }
         this.v *= Math.max(0, 1 - cos * cos * (c.s.kind === 'person' ? .7 : 1)); if (cos > .8 && -into > 1.2) this.v = into * Math.sign(v0 || 1) * .10; if (Math.abs(at[0]) > .3) shove += Math.sign(at[0]) * -side * Math.min(p, .06) * 1.1;   // a glancing touch turns the bike along the wall
       });
       this.yaw += Math.max(-.05, Math.min(.05, shove)); shove = 0;

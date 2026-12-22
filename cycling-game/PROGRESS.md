@@ -33,8 +33,8 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 2 | Bada sheher: Times Square jaisa chauraha, nadi, lamba pul, highway, port, beach, pier, railing, naav, panchhi | [x] |
 | 2 | Police station, hospital, fire station, petrol pump, garage, showroom, bank, school, stadium, airport, parking, bazaar | [x] |
 | 2 | Tukdon me loading (chunk), door ki cheezein halki | [x] |
-| 3 | Motorbike, scooter, bus, truck, police car, ambulance, naav, helicopter | [ ] |
-| 3 | Dent, toota kaanch aur light, girta bumper, dhuan; cycle mudna aur rider girna; garage repair | [ ] |
+| 3 | Motorbike, scooter, bus, truck, police car, ambulance, fire truck, naav, helicopter | [x] |
+| 3 | Dent, toota kaanch aur light, girta bumper, dhuan; cycle mudna aur rider girna; garage repair | [x] |
 | 4 | Tairna, baithna, mukka, laat, block, dodge | [ ] |
 | 4 | Log wapas ladte hain, health bar, khoon nahi | [ ] |
 | 4 | 1-5 star, police paidal aur gaadi me, chhupna; hospital aur police station par wapas | [ ] |
@@ -50,8 +50,18 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - `src/physics.js` ab oonchai samajhta hai: pul ke upar aur neeche alag, chhat par khade ho sakte ho. Metro bhi isi par banegi.
 - Test: `node tools/world.cjs` (dono pul gaadi se, pier, jetty, beach paidal).
 
+### Part 3 kahan hai (code)
+
+- `src/vehicles.js`: bus, truck, fire truck, motorbike, scooter, helicopter ki shakal aur unki painting. `src/moto.js`: motorbike aur scooter chalana. `src/craft.js`: naav aur helicopter. `src/fx.js`: dhuan, chingari, chheente, girte tukde, dent.
+- `src/cars.js`: takkar, damage, dhakka, railing todna, paani me doobna, siren. Gaadi garage ke peele ghere me 1.8 second rukne par theek hoti hai.
+- `src/walk.js`: `fall` aur `tumble` (girna aur uthna). `src/bike.js`: `bend` (mudi hui wheel).
+- Naav: marina ki jetty (-430,-472). Helicopter: heliport (-577,424), hospital ki chhat, airport.
+- Test: `tools/soak.cjs` me `bus` bhi chalta hai; `tools/traffic.cjs` lambi gaadiyon ko bhi naapta hai.
+
 ### Jo bhaari hai (saaf baat)
 
+- **Ek waqt me 10 gaadiyon par hi dent rehte hain.** Usse zyada hone par sabse purani wali phir seedhi ho jaati hai.
+- **Doobti gaadi se player abhi apne aap kinare aa jaata hai.** Asli tairna Part 4 me aayega.
 - **Sheher ka naksha 3.1 km x 1.8 km hai:** beech ka island, East bank, airport. Uttar, aur sabse door ke kinare sirf dikhte hain; wahan ja nahi sakte. Poora asli New York phone par nahi chalega.
 - **Imaraton ke andar abhi nahi ja sakte** (hospital, bank, school, stadium ke bahar tak; stadium ka maidan khula hai).
 - **Suraj ki disha poore din ek hi rehti hai.** Roshni ka rang, tezi aur aasman badalta hai, par parchhai ghoomti nahi. Purani gali ki roshni Blender me pehle se bani hai aur hilti dhoop phone ke liye bahut bhaari hai.

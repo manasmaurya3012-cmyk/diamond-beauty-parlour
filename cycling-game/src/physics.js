@@ -37,7 +37,7 @@ export class World {
   meets(s, y) { if (y == null) return s.lo === undefined || (s.lo < 1 && s.hi > .2); if (s.lo !== undefined) return y + 1.7 > s.lo && y < s.hi - .12; if (y < -2.7) return false; return s.h === undefined || y < s.h - .35; }
   each(x, z, r, skip, fn) {
     const y = skip ? skip.y : this.qy, i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) if (this.meets(s, y)) fn(s); }
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) if (this.meets(s, y) && !(s.holes && s.holes.some((h) => Math.hypot(x - h[0], z - h[1]) < h[2]))) fn(s); }
     for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && (y == null || Math.abs((b.y || 0) - y) < 2.3)) fn(b);
   }
   // deepest overlap of a circle, or null
