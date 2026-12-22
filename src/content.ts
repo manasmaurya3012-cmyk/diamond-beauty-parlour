@@ -105,8 +105,8 @@ export const business = {
     silver: "₹10,000",
     gold: "₹12,000",
     diamond: "₹13,000",
-    bodycare: "₹16,000",
-    bodypolish: "₹18,000",
+    platinum: "₹16,000",
+    premium: "₹18,000",
     royal: "₹25,000",
   } as Record<string, string>,
   /** Which package gets the small "Most popular" label. */
@@ -421,8 +421,8 @@ const hi = {
         note: "लहंगा और ज्वेलरी ऑप्शनल हैं।",
       },
       {
-        id: "bodycare",
-        name: "बॉडी केयर",
+        id: "platinum",
+        name: "प्लैटिनम",
         includes: [
           "ब्राइडल मेकअप",
           "फ़ुल बॉडी वैक्स",
@@ -437,8 +437,8 @@ const hi = {
         note: "लहंगा और ज्वेलरी ऑप्शनल हैं।",
       },
       {
-        id: "bodypolish",
-        name: "बॉडी पॉलिश",
+        id: "premium",
+        name: "प्रीमियम",
         includes: [
           "ब्राइडल मेकअप",
           "फ़ुल बॉडी वैक्स",
@@ -697,8 +697,8 @@ const en: Copy = {
         note: "Lehenga and jewellery optional.",
       },
       {
-        id: "bodycare",
-        name: "Body Care",
+        id: "platinum",
+        name: "Platinum",
         includes: [
           "Bridal makeup",
           "Full body wax",
@@ -713,8 +713,8 @@ const en: Copy = {
         note: "Lehenga and jewellery optional.",
       },
       {
-        id: "bodypolish",
-        name: "Body Polish",
+        id: "premium",
+        name: "Premium",
         includes: [
           "Bridal makeup",
           "Full body wax",

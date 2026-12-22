@@ -19,6 +19,15 @@
       setTimeout(function () {
         if (!window.__dbpReady) document.documentElement.classList.remove("js");
       }, 6000);
+      /* Always open at the top: a shared link with #section does not jump down,
+         and a reload does not restore the old scroll position. */
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) {
+        history.replaceState(null, "", location.pathname + location.search);
+        var toTop = function () { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); };
+        addEventListener("DOMContentLoaded", toTop);
+        addEventListener("load", toTop);
+      }
     </script>
   </head>
   <body>
