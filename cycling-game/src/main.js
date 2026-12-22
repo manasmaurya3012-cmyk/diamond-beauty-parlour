@@ -5,11 +5,12 @@ import { shared, bake, extras, COAT } from './materials.js';
 import { Post } from './post.js';
 import { Crowd } from './peds.js';
 import { Bike } from './bike.js';
+import { buildLevel } from './level.js';
 import { initInput, keys } from './input.js';
-import { startAudio, tickAudio, bell, mute } from './audio.js';
+import { startAudio, tickAudio, bell, mute, thud } from './audio.js';
 import { makePanel } from './panel.js';
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), DEV = Q.has('dev');
-const S = { exposure: 1.55, sun: 2.05, fill: 1.0, bloom: .30, wet: .45, haze: .0011, shadows: true, shadowSize: 1024, fov: 56, height: 1.57, back: .40, tilt: -.17, bob: 1, unit: 'mph', auto: true, scale: 1.25 };
+const S = { exposure: 1.55, sun: 2.05, fill: 1.0, bloom: .30, wet: .45, haze: .0011, shadows: true, shadowSize: 1024, fov: 56, height: 1.57, back: .40, tilt: -.17, bob: 1, unit: 'mph', assist: true, showFps: false, auto: true, scale: 1.25 };
 const stats = { fps: 60, tris: 0, calls: 0 };
 const A = new URL('../assets/', import.meta.url).href;
 
@@ -17,11 +18,11 @@ const A = new URL('../assets/', import.meta.url).href;
 let W = 1, H = 1; const stage = $('stage');
 function layout() { const t = innerHeight > innerWidth; stage.classList.toggle('turned', t); W = t ? innerHeight : innerWidth; H = t ? innerWidth : innerHeight; resize(); }
 
-const canvas = $('c'); let renderer, post, scene, cam, sun, bike, crowd, sky, meta; const T = {};
+const canvas = $('c'); let world, renderer, post, scene, cam, sun, bike, crowd, sky, meta; const T = {};
 function resize() { if (!renderer) return; const k = S.scale; renderer.setSize(Math.round(W * k), Math.round(H * k), false); post.size(Math.round(W * k), Math.round(H * k)); cam.aspect = W / H; cam.fov = S.fov; cam.updateProjectionMatrix(); }
 
 // ---------- loading with real byte progress
-const prog = {}; function show() { let a = 0, b = 0; for (const k in prog) { a += prog[k][0]; b += prog[k][1]; } const p = Math.min(99, Math.round(a / Math.max(b, 1) * 100)); $('bar').style.width = p + '%'; $('golab').textContent = `Load ho raha hai ${p}%`; }
+const prog = {}; function show() { let a = 0, b = 0; for (const k in prog) { a += prog[k][0]; b += prog[k][1]; } const p = Math.min(99, Math.round(a / Math.max(b, 1) * 100)); $('bar').style.width = p + '%'; $('golab').textContent = `Loading ${p}%`; }
 async function bytes(f, size) {
   prog[f] = [0, size || 1e5]; const r = await fetch(A + f); if (!r.ok) throw new Error(f + ' ' + r.status); if (!r.body) { const b = await r.arrayBuffer(); prog[f][0] = prog[f][1]; show(); return b; }
   const rd = r.body.getReader(), L = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; L.push(value); n += value.length; prog[f][0] = Math.min(n, prog[f][1]); show(); } const o = new Uint8Array(n); let i = 0; for (const c of L) { o.set(c, i); i += c.length; } prog[f][0] = prog[f][1]; return o.buffer;
@@ -56,7 +57,7 @@ function fallenLeaves(n = 1500) {
 }
 
 async function init() {
-  meta = await (await fetch(A + 'world.json')).json();
+  meta = await (await fetch(A + 'world.json')).json(); const map = await (await fetch(A + 'collide.json')).json();
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
   post = new Post(renderer); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(S.fov, 2, .05, 1500);
   S.scale = Math.min(Q.has('scale') ? +Q.get('scale') : 1.4, devicePixelRatio || 1); layout();
@@ -66,7 +67,7 @@ async function init() {
   want('noise', tex('noise.webp', { mip: true })); want('sky', tex('sky.webp', { repeat: true, aniso: 4 }));
   meta.probes.forEach((p, i) => want('probe' + i, hdr(p.f, meta.probeRange))); for (let i = 0; i < 8; i++) want('ped' + i, tex(`ped${i}.webp`, { srgb: true, flip: false, repeat: false, aniso: 4 }));
   for (const k of ['world', 'peds', 'bike', 'hands']) want(k, model(k + '.gltf.json')); await Promise.all(jobs);
-  $('golab').textContent = 'Taiyaar ho raha hai…'; await new Promise((r) => setTimeout(r, 30));
+  $('golab').textContent = 'Getting ready…'; await new Promise((r) => setTimeout(r, 30));
 
   shared.uAmbTex.value = T.amb; shared.uSunTex.value = T.sunm; shared.uGrid.value = T.grid; shared.uNoise.value = T.noise; shared.uAmbR.value = meta.lm.range; shared.uGridR.value = meta.grid.range; shared.uGridBox.value.fromArray(meta.grid.box);
   const sd = new THREE.Vector3(meta.sun.dir[0], meta.sun.dir[2], -meta.sun.dir[1]); shared.uSunDir.value.copy(sd); shared.uFogCol.value.fromArray(meta.fog); shared.uFogSun.value.fromArray(meta.fogSun);
@@ -99,39 +100,39 @@ async function init() {
     if (mat === 'leaf') { const g = o.geometry; if (g.attributes._light) { const m = o.material; m.onBeforeCompile ||= null; if (!m.userData.ok) { m.userData.ok = 1; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, shared); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _light; varying vec3 vL; uniform float uTime,uAmbR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=_light.rgb*_light.rgb*uAmbR*2.*1.25+.05; transformed += .035*_light.a*vec3(sin(uTime*1.7+position.z*.9+position.y), .5*sin(uTime*2.3+position.x*2.), cos(uTime*1.3+position.y*1.7));'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=vL;'); }; m.needsUpdate = true; } } }
   }
   scene.add(T.world); scene.add(fallenLeaves());
+  // the block that closes the far view also closes the view behind the start
+  for (const o of ms) { const b = new THREE.Box3().setFromObject(o); if (b.max.z > -335 || b.min.z < -391) continue; const c = o.clone(); c.matrix.copy(o.matrixWorld); c.matrix.elements[14] += 410; c.matrixAutoUpdate = false; c.matrixWorldNeedsUpdate = true; scene.add(c); const l = lods.find((q) => q.o === o); if (l) lods.push({ o: c, k: l.k, z0: l.z0 - 410, z1: l.z1 - 410 }); }
   const A2 = { tex: T, bike: T.bike, hands: T.hands, peds: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => T.peds.getObjectByName('ped' + i)), pedLo: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => T.peds.getObjectByName(`ped${i}_lo`)) };
-  crowd = new Crowd(scene, A2.peds, A2.pedLo, A2.peds.map((_, i) => T['ped' + i]), meta.stands); bike = new Bike(scene, A2, meta.colliders); scene.userData.env = env;
+  world = buildLevel(scene, map, meta.colliders); bike = new Bike(scene, A2, world); world.add(bike); crowd = new Crowd(scene, A2.peds, A2.pedLo, A2.peds.map((_, i) => T['ped' + i]), meta.stands, world, map); scene.userData.env = env;
   apply(); initInput(); makePanel($('panel'), S, apply, stats); $('panel').hidden = true;
-  if (Q.has('z')) bike.z = -Q.get('z'); if (Q.has('x')) bike.x = +Q.get('x'); if (Q.has('v')) bike.v = +Q.get('v'); if (Q.has('w')) { bike.w = +Q.get('w'); }
+  if (Q.has('z')) bike.z = -Q.get('z'); if (Q.has('x')) bike.x = +Q.get('x'); if (Q.has('v')) bike.v = +Q.get('v'); if (Q.has('yaw')) bike.yaw = +Q.get('yaw'); if (Q.has('w')) { bike.w = +Q.get('w'); }
   step(.016); renderer.compile(scene, cam); draw();
-  $('go').disabled = false; $('golab').textContent = 'Ride shuru karo'; if (DEV) begin();
+  $('go').disabled = false; $('golab').textContent = 'Start riding'; if (DEV) begin();
 }
-function apply() { post.fin.uniforms.bloom.value = S.bloom; shared.uFill.value = S.fill; shared.uWet.value = S.wet; shared.uFogK.value = S.haze; sun.intensity = meta.sun.E * S.sun; post.fin.uniforms.expo.value = S.exposure * meta.exposure; sun.castShadow = S.shadows; if (sun.shadow.mapSize.x !== S.shadowSize) { sun.shadow.mapSize.setScalar(S.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; } bike.unit = S.unit; if (cam.fov !== S.fov || renderer.domElement.width !== Math.round(W * S.scale)) resize(); }
+function apply() { post.fin.uniforms.bloom.value = S.bloom; shared.uFill.value = S.fill; shared.uWet.value = S.wet; shared.uFogK.value = S.haze; sun.intensity = meta.sun.E * S.sun; post.fin.uniforms.expo.value = S.exposure * meta.exposure; sun.castShadow = S.shadows; if (sun.shadow.mapSize.x !== S.shadowSize) { sun.shadow.mapSize.setScalar(S.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; } bike.unit = S.unit; bike.assist = S.assist; $('fps').hidden = !S.showFps; if (cam.fov !== S.fov || renderer.domElement.width !== Math.round(W * S.scale)) resize(); }
 
 const lods = []; let lodK = 1;
 function lod() { const y = -cam.position.z; for (const l of lods) { const d = Math.max(l.z0 - y, y - l.z1, 0), far = d > 30 * lodK; l.o.visible = l.k === 'hi' ? !far : l.k === 'lo' ? far : d < +l.k * lodK; } }
-let time = 0, running = false, finished = false, msgT;
+let time = 0, running = false, msgT;
 function say(t, ms = 2200) { $('msg').textContent = t; $('msg').classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => $('msg').classList.remove('on'), ms); }
 function step(dt) {
-  time += dt; shared.uTime.value = time; bike.update(dt); crowd.update(dt, bike); bike.camera(cam, S); sky.position.copy(cam.position); cam.updateMatrixWorld(); lod();
-  const c = new THREE.Vector3(bike.x + 1.2, 0, bike.z - 3.0), tx = 14 / S.shadowSize; c.x = Math.round(c.x / tx) * tx; c.z = Math.round(c.z / tx) * tx; sun.target.position.copy(c); sun.position.copy(c).addScaledVector(sun.userData.d, 30);
+  time += dt; shared.uTime.value = time; bike.camdt = dt; crowd.update(dt, bike, cam); bike.update(dt); bike.camera(cam, S); sky.position.copy(cam.position); cam.updateMatrixWorld(); lod();
+  const c = new THREE.Vector3(bike.x - Math.sin(bike.yaw) * 3 + .8, 0, bike.z - Math.cos(bike.yaw) * 3), tx = 14 / S.shadowSize; c.x = Math.round(c.x / tx) * tx; c.z = Math.round(c.z / tx) * tx; sun.target.position.copy(c); sun.position.copy(c).addScaledVector(sun.userData.d, 30);
   let pi = 0; meta.probes.forEach((p, i) => { if (Math.abs(p.y + bike.z) < Math.abs(meta.probes[pi].y + bike.z)) pi = i; }); if (scene.environment !== scene.userData.env[pi]) scene.environment = scene.userData.env[pi];
   post.fin.uniforms.time.value = time; post.fin.uniforms.speed.value = Math.max(0, (bike.v - 3) / 6);
 }
 function draw() { renderer.info.reset(); post.render(scene, cam); stats.tris = renderer.info.render.triangles; stats.calls = renderer.info.render.calls; }
-let last = 0, acc = 0, cnt = 0, wl = 0;
+let rvOn = false, last = 0, acc = 0, cnt = 0, wl = 0;
 function frame(t) {
-  if (!running) return; requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; const dt = Math.min(.05, Math.max(.001, raw)); step(dt); draw(); tickAudio(bike.v, keys.pedal, dt);
-  $('dist').textContent = `${Math.max(0, Math.round(bike.dist))} / 300 m`;
-  if (bike.wheelieTime > 1 && wl < 1) { wl = 1; say('Wheelie!'); } if (bike.wheelieTime > 4 && wl < 2) { wl = 2; say('Kya balance hai!'); } if (!bike.wheelieTime) { if (wl && bike.bestWheelie > 1) say(`Wheelie ${bike.bestWheelie.toFixed(1)} s`); wl = 0; bike.bestWheelie = 0; }
-  if (!finished && bike.dist > 297) { finished = true; bell(); say('Street poori! Wapas shuru se chalte hain', 2600); setTimeout(() => { bike.reset(); finished = false; }, 2300); }
-  if (raw < .5) { acc += raw; cnt++; } if (cnt >= 45) { stats.fps = cnt / acc; if (S.auto) { const mx = Math.min(devicePixelRatio || 1, 1.75); let s = S.scale; if (stats.fps < 36) s *= .88; else if (stats.fps > 54 && s < mx) s *= 1.05; s = Math.min(mx, Math.max(.6, s)); if (Math.abs(s - S.scale) > .02) { S.scale = s; resize(); } if (stats.fps < 31 && s < .8) lodK = Math.max(.5, lodK - .15); } acc = cnt = 0; }
+  if (!running) return; requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; const dt = Math.min(.05, Math.max(.001, raw)); step(dt); draw(); tickAudio(Math.abs(bike.v), keys.pedal, dt); if (bike.thud) { thud(bike.thud, bike.last?.kind); if (bike.last?.kind === 'person') say('Careful!', 1200); else if (bike.last?.kind === 'barrier') say('Road closed here. Turn around', 1800); bike.thud = 0; } if (bike.land) { thud(bike.land * .5); bike.land = 0; } const rv = bike.rev || bike.v < -.05; if (rv !== rvOn) { rvOn = rv; $('bB').textContent = rv ? 'Reverse' : 'Brake'; }
+  if (bike.wheelieTime > 1 && wl < 1) { wl = 1; say('Wheelie!'); } if (bike.wheelieTime > 4 && wl < 2) { wl = 2; say('Great balance!'); } if (!bike.wheelieTime) { if (wl && bike.bestWheelie > 1) say(`Wheelie ${bike.bestWheelie.toFixed(1)} s`); wl = 0; bike.bestWheelie = 0; }
+  if (raw < .5) { acc += raw; cnt++; } if (cnt >= 45) { stats.fps = cnt / acc; if (S.showFps) $('fps').textContent = `${Math.round(stats.fps)} fps`; if (S.auto) { const mx = Math.min(devicePixelRatio || 1, 1.75); let s = S.scale; if (stats.fps < 36) s *= .88; else if (stats.fps > 54 && s < mx) s *= 1.05; s = Math.min(mx, Math.max(.6, s)); if (Math.abs(s - S.scale) > .02) { S.scale = s; resize(); } if (stats.fps < 31 && s < .8) lodK = Math.max(.5, lodK - .15); } acc = cnt = 0; }
 }
-function begin() { $('start').hidden = true; $('hud').hidden = false; running = true; last = performance.now(); if (!DEV) { requestAnimationFrame(frame); say('Pedal dabaye rakho', 2600); } }
+function begin() { $('start').hidden = true; $('hud').hidden = false; running = true; last = performance.now(); if (!DEV) { requestAnimationFrame(frame); say('Hold Pedal to ride', 2600); } }
 const goFull = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } } catch { /* the page still works without it */ } };
 $('go').addEventListener('click', () => { startAudio(); goFull(); begin(); bell(); });
 $('full').addEventListener('click', goFull); $('cog').addEventListener('click', () => { $('panel').hidden = !$('panel').hidden; });
 document.addEventListener('visibilitychange', () => { mute(document.hidden); last = performance.now(); });
 addEventListener('resize', layout); layout();
-window.game = { S, stats, apply, keys, get bike() { return bike; }, get crowd() { return crowd; }, cam: () => cam, scene: () => scene, advance(sec, fps = 30) { for (let i = 0; i < sec * fps; i++) step(1 / fps); draw(); }, draw, resize, setSize(w, h, k) { S.scale = k; layout(); } };
-init().catch((e) => { console.error(e); $('err').textContent = 'Load nahi hua: ' + e.message + '. Internet check karke page dobara kholo.'; });
+window.game = { S, stats, apply, keys, get bike() { return bike; }, get crowd() { return crowd; }, get world() { return world; }, cam: () => cam, scene: () => scene, step, advance(sec, fps = 30) { for (let i = 0; i < sec * fps; i++) step(1 / fps); draw(); }, draw, resize, setSize(w, h, k) { S.scale = k; layout(); } };
+init().catch((e) => { console.error(e); $('err').textContent = 'Could not load: ' + e.message + '. Check your internet and open the page again.'; });
