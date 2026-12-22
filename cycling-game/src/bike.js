@@ -22,7 +22,7 @@ export class Bike {
       o.traverse((c) => { if (!c.isMesh) return; const nm0 = c.material.name; let m = mats[nm0] || mats.plastic; if (!c.geometry.attributes.color && m.vertexColors) { m = plain[c.material.name] ||= (() => { const q = m.clone(); q.vertexColors = false; return bake(q, 'dyn', { tint: false, key: 'bkp' }); })(); } c.material = m; c.castShadow = !/basket/.test(nm0); c.receiveShadow = c.material !== mats.screen; });
     }
     const H = { glove: M({ color: 0x151516, roughness: .62, normalMap: lt, normalScale: new THREE.Vector2(1.6, 1.6) }, { key: 'g', albedo: 'diffuseColor.rgb *= .75 + .5*texture2D(uNoise, vNormalMapUv*.7).r;' }), skin: M({ color: 0xc98f6d, roughness: .5 }), sleeve: M({ color: 0x141416, roughness: .92, normalMap: nm, normalScale: new THREE.Vector2(1.2, 1.2) }, { key: 's' }) };
-    const hands = A.hands.getObjectByName('hands'); hands.traverse((c) => { if (c.isMesh) { c.userData.glove = c.material.name === 'glove'; c.userData.sleeve = c.material.name === 'sleeve'; c.material = H[c.material.name]; c.castShadow = true; c.receiveShadow = true; } });
+    this.sleeve = H.sleeve; const hands = A.hands.getObjectByName('hands'); hands.traverse((c) => { if (c.isMesh) { c.userData.glove = c.material.name === 'glove'; c.userData.sleeve = c.material.name === 'sleeve'; c.material = H[c.material.name]; c.castShadow = true; c.receiveShadow = true; } });
     // the steering group turns about the head tube
     this.steer = new THREE.Group(); this.steer.position.set(0, .7, -.55); this.parts.steer.position.set(0, -.7, .55); hands.position.set(0, -.7, .55); this.parts.wheelF.position.sub(this.steer.position); this.hands = hands;
     this.steer.add(this.parts.steer, hands, this.parts.wheelF); this.body.add(this.steer);

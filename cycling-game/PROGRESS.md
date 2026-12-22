@@ -25,6 +25,10 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 11. **Samundar me sheher ki parchhai** bina doosri baar poora sheher banaye (phone par halka).
 12. **Metro police se chhupne ki jagah:** zameen ke neeche police ko pata nahi chalta tum kahan ho.
 13. **Trains asli time-table par chalti hain:** poori line par ek saath lagbhag 26 train, har station par har 45 second me ek. Board par sahi second dikhte hain. Aakhri station par train ghoom kar wapas aati hai.
+14. **Phone se apni gaadi mangwana:** khareedi hui gaadi "Bring it here" dabane par paas ki sadak par aa jaati hai.
+15. **Kapde pehen kar dekhna:** dukaan me rang chunte hi player par dikhta hai, paisa baad me.
+16. **Gaadi se hi kaam shuru:** taxi, ambulance ya fire truck me baitho to "Job" button aata hai.
+17. **Baat karte waqt camera dono ko dikhata hai,** aur kahani ke aakhir me samundar par aatishbaazi.
 
 ### Checklist
 
@@ -44,8 +48,8 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 4 | Log wapas ladte hain, health bar, khoon nahi | [x] |
 | 4 | 1-5 star, police paidal aur gaadi me, chhupna; hospital aur police station par wapas | [x] |
 | 5 | Metro: seedhi, gate, platform, board, announcement, train me baithna aur utarna | [x] |
-| 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [ ] |
-| 6 | Phone (map, missions), menu, pause, settings, auto-save | [ ] |
+| 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [x] |
+| 6 | Phone (map, missions), menu, pause, settings, auto-save | [x] |
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [ ] |
 | 8 | Poora test aur phone ke liye halka karna | [ ] |
 
@@ -78,7 +82,19 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - `src/main.js`: `under()` neeche jaate hi sheher ko draw karna band karta hai (layer 1), isliye metro phone par halki hai (30-70 draw calls).
 - Test: `node tools/metro.cjs 200 1 "Beach"` (apne aap ghoomta, chadhta, baithta, utarta hai).
 
+### Part 6 kahan hai (code)
+
+- `src/tasks.js`: sab kuch data me: kahani ke 6 adhyay (Mira, Mr. Bell, Dev, Asha, Rook aur khoya hua sunehra lamp), 10 kaam, gaadiyon aur kapdon ke daam, dukaanein, 20 sunehre lattu. Naya kaam jodna ho to yahin jodo.
+- `src/game.js`: class `Game`: paisa, `start(task)`, har step ka `on_<naam>` aur `do_<naam>` (go, talk, have, fight, lose, crates, metro, race, fare, patient, fire, end), save/load (`localStorage`, key `kesar-bay-1`), roshni ke gol nishaan, lattu, gaadi mangwana (`bring`, `call`).
+- `src/route.js`: sadkon par sabse chhota rasta (GPS), kinaare rukne ki jagah (`curb`), koi bhi jagah (`some`).
+- `src/ui.js`: upar ki line aur timer, baatcheet, phone (Map, Jobs, My vehicles, Settings), gaadi aur kapdon ki dukaan. Phone khulne par game rukta hai.
+- `src/law.js` `steer()`: police aur race ki gaadiyan ek hi tarah chalti hain. `src/hero.js` `wear`: hoodie, jeans, T-shirt, joote ka rang shader me badalta hai.
+- Test: `node tools/phone.cjs OUTDIR land|port` (baat, map, slider, save, Continue asli touch se).
+
 ### Jo bhaari hai (saaf baat)
+
+- **Save sirf isi phone aur isi browser me rehta hai.** Browser ka data mitane par save bhi mit jayega. Kahani ka adhyay beech me chhoda to woh adhyay shuru se hoga.
+- **Taxi ka sawaari ya mareez gaadi ke andar baitha nahi dikhta,** paas aakar gaadi me chala jata hai. Police aur race me ek saath 3 se zyada race gaadiyan nahi hain.
 
 - **Metro ke log train me chadhte-utarte nahi.** Kuch log platform par khade rehte hain aur kuch train me baithe hote hain. Awaaz wali announcement phone ki apni awaaz se hoti hai; jis phone me woh nahi hai wahan sirf likha dikhega.
 

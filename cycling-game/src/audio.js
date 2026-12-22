@@ -1,10 +1,10 @@
 // Everything synthesised: wind, tyres on cobbles, freewheel clicks, bell, distant city.
-let C, N = {};
+let C, N = {}, LV = .7;
 const noise = (s, brown) => { const b = C.createBuffer(1, C.sampleRate * s, C.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = brown ? (l + .02 * w) / 1.02 : w; d[i] = brown ? l * 3.2 : w; } const n = C.createBufferSource(); n.buffer = b; n.loop = true; return n; };
 const chain = (src, type, f, q, g) => { const F = C.createBiquadFilter(); F.type = type; F.frequency.value = f; F.Q.value = q; const G = C.createGain(); G.gain.value = g; src.connect(F).connect(G).connect(N.out); src.start(); return { F, G }; };
 export function startAudio() {
   if (C) { C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  C = new A(); N.out = C.createGain(); N.out.gain.value = .7; N.out.connect(C.destination);
+  C = new A(); N.out = C.createGain(); N.out.gain.value = LV; N.out.connect(C.destination);
   N.city = chain(noise(4, true), 'lowpass', 420, .3, .10); N.wind = chain(noise(3, false), 'bandpass', 500, .5, 0); N.tyre = chain(noise(2, true), 'bandpass', 130, .8, 0);
 }
 // engine: two detuned saws through a low-pass that opens with the throttle
@@ -15,7 +15,7 @@ export function engine(on, rpm = 0, load = 0, big = 0) {
 export const horn = () => { for (const f of [392, 494]) blip(f, .5, .07, 'square'); };
 export const door = () => { blip(110, .12, .3); setTimeout(() => blip(70, .10, .35), 60); };
 let foot = 0; export function steps(ph) { const n = Math.floor(ph / Math.PI); if (n !== foot) { foot = n; if (C) blip(150 + Math.random() * 40, .05, .05, 'triangle'); } }
-export const mute = (m) => { if (C) N.out.gain.setTargetAtTime(m ? 0 : .7, C.currentTime, .05); };
+export const mute = (m) => { if (C) N.out.gain.setTargetAtTime(m ? 0 : LV, C.currentTime, .05); };
 let acc = 0;
 export function tickAudio(v, pedalling, dt) {
   if (!C) return; const t = C.currentTime, k = v / 9; N.wind.G.gain.setTargetAtTime(.05 * k * k, t, .1); N.wind.F.frequency.setTargetAtTime(380 + 700 * k, t, .1); N.tyre.G.gain.setTargetAtTime(Math.min(.55, .5 * k), t, .08);
@@ -46,3 +46,9 @@ export function rumble(k, v = 0) { if (!C) return; if (!N.rail) { if (!k) return
 export const chime = (open) => { blip(open ? 784 : 988, .5, .09); setTimeout(() => blip(open ? 988 : 784, .7, .09), 260); };
 export const beep = () => { blip(1480, .09, .10); setTimeout(() => blip(1976, .12, .10), 90); };
 export function speak(t) { try { const s = window.speechSynthesis; if (!C || !s || N.quiet) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; u.volume = .8; s.speak(u); } catch { /* the caption is there anyway */ } }
+
+// the game's own sounds: a count-down beep, a passing rocket, water on fire; and how loud everything is
+export const tick = (hi) => blip(hi ? 1318 : 880, hi ? .5 : .16, .14, 'triangle');
+export const hiss = () => { if (C) burst(0, 'highpass', 2400, .6, .06, .4); };
+export const boom = () => { if (!C) return; burst(0, 'lowpass', 260, .6, .5, 1.1); burst(.10, 'highpass', 3000, .6, .05, .8); };
+export function volume(v, voice = true) { LV = .7 * v; N.quiet = !voice; if (C) N.out.gain.setTargetAtTime(LV, C.currentTime, .05); }

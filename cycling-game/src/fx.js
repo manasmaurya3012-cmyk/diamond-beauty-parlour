@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { shared, FOG } from './materials.js';
 import { Build } from './build.js';
 import { Pool } from './pools.js';
-const N = 300, R = Math.random;
+const N = 800, R = Math.random;
 export class Puffs {
   constructor(scene) {
     const p = this.p = new Float32Array(N * 3), c = this.c = new Float32Array(N * 4), s = this.s = new Float32Array(N * 2), g = this.g = new THREE.BufferGeometry(); this.L = []; for (const [n, a, k] of [['position', p, 3], ['a', c, 4], ['s', s, 2]]) g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage));

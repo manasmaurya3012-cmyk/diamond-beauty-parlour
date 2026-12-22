@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Golden Hour Ride</title>
-<meta name="claude:search" content="An open city game for phones in Three.js. Start on foot beside a parked bike, walk with a touch joystick, ride the bike with first-person hands on the handlebar, or get into any car, bus, truck, police car or ambulance and drive it with chase or inside camera. Also motorbike, scooter, boat and helicopter. Crashes leave dents, broken glass and smoke, and a garage repairs them. Swim, climb over railings, sit on benches, punch, kick, block and dodge, with a one to five star police chase, arrest and hospital. Walk down into a metro with eleven stations, ticket gates and running trains, take a seat and get off anywhere. A New York style city with avenues, traffic lights, traffic, crowds, a glass tower with a spire, a wedge shaped corner building, a marble arch in a paved square, autumn trees, a rolling sea and a minimap. Day and night with stars, moon and lit windows, rain, fog and snow. Realistic 3D bike and car simulator.">
+<meta name="claude:search" content="An open city game for phones in Three.js. Start on foot beside a parked bike, walk with a touch joystick, ride the bike with first-person hands on the handlebar, or get into any car, bus, truck, police car or ambulance and drive it with chase or inside camera. Also motorbike, scooter, boat and helicopter. Crashes leave dents, broken glass and smoke, and a garage repairs them. Swim, climb over railings, sit on benches, punch, kick, block and dodge, with a one to five star police chase, arrest and hospital. Walk down into a metro with eleven stations, ticket gates and running trains, take a seat and get off anywhere. A New York style city with avenues, traffic lights, traffic, crowds, a glass tower with a spire, a wedge shaped corner building, a marble arch in a paved square, autumn trees, a rolling sea and a minimap. Missions with a story, delivery, taxi, ambulance, firefighting and races, money, a showroom, clothes, a phone with a map and auto-save. Day and night with stars, moon and lit windows, rain, fog and snow. Realistic 3D bike and car simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a1511">
@@ -22,12 +22,16 @@
     <div id="red"></div>
     <div id="touch"></div>
     <div id="bars"></div>
-    <div id="vital"><div id="hp" role="meter" aria-label="Health"><i></i></div><div id="stars" aria-label="Wanted level"></div><div id="grab"></div></div>
+    <div id="vital"><div id="hp" role="meter" aria-label="Health"><i></i></div><div id="stars" aria-label="Wanted level"></div><div id="grab"></div><div id="cash"><span>$0</span></div></div>
+    <div id="goal" hidden><span></span><b></b></div>
+    <div id="title"><b></b><span></span></div><div id="big"></div>
     <div id="stick"><i></i></div>
     <canvas id="map" width="240" height="240" aria-label="Map"></canvas>
     <button id="view" aria-label="Change camera">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-    <button id="act" hidden></button>
+    <button id="phone" aria-label="Phone: map, jobs, vehicles">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></button>
+    <button id="act" hidden></button><button id="job" hidden>Start job</button>
     <button id="jump">Jump</button>
     <button class="f" id="punch">Punch</button><button class="f" id="kick">Kick</button><button class="f" id="block">Block</button><button class="f" id="duck">Dodge</button>
     <div class="pad" id="padL">
@@ -40,13 +44,15 @@
       <button class="b p" id="bP">Pedal</button>
     </div>
     <div id="panel"></div>
+    <div id="talk" hidden><b></b><p></p><small>Tap to go on</small><button id="skip">Skip</button></div>
+    <div id="over" hidden></div>
     <div id="fade"><b></b><span></span></div>
   </div>
   <div id="start">
     <div id="card">
       <h1>Golden Hour Ride</h1>
-      <p>A big city by the sea, day and night. Walk around, ride a bike or motorbike, drive anything on the road, sail a boat, fly a helicopter, or swim. Behave, or the police will come.</p>
-      <button id="go" disabled><span id="bar"></span><span id="golab">Loading 0%</span></button>
+      <p>A big city by the sea, day and night. Walk around, ride a bike or motorbike, drive anything on the road, sail a boat, fly a helicopter, or swim. Earn money with deliveries, taxi rides, rescues and races, and find the lost lamp of Lantern Pier.</p>
+      <button id="go" disabled><span id="bar"></span><span id="golab">Loading 0%</span></button><button id="fresh" hidden>New game</button>
       <p id="err" role="alert"></p>
     </div>
   </div>

@@ -15,6 +15,7 @@ Run locally: `python3 -m http.server 8123` in this folder, then open `http://loc
 - Walking, running and jumping: `tools/mocap.py` moves CMU motion capture onto the player's skeleton (`assets/moves.json`), `src/moves.js` blends it and locks the feet to the ground. `tools/feet.cjs` measures foot slip.
 - `tools/walls.cjs` stands next to walls all over the map and checks that neither the camera nor the player gets into one. `tools/walltex.py` makes the wall materials.
 - Metro: `src/line.js` has the stations, the track and the timetable; `src/metro.js` builds stations, tunnels and trains and carries the player. Test: `tools/metro.cjs`.
+- Game: `src/tasks.js` holds the story, jobs, prices and shops as data; `src/game.js` plays them, keeps the money and saves to localStorage; `src/route.js` finds the way; `src/ui.js` is the HUD text, phone, shops and conversations. Test: `tools/phone.cjs`.
 - `src/walk.js`, `src/bike.js`, `src/cars.js` are the three ways to move (`cars.js` also has traffic and lights), `src/people.js` the crowd.
 - `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
 - `tools/hero.sh` rebuilds the player, `tools/sizes.sh` refreshes the loading bar's file sizes, `tools/face.cjs`, `tools/wallsheet.cjs` and `tools/record.cjs` take pictures of the face, every kind of wall, and a walk, run and jump film.

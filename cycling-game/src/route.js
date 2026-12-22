@@ -1,0 +1,17 @@
+// The way there: shortest path over the street plan, for the map, the couriers and the racers. Plan metres, x east, y north.
+export class Roads {
+  constructor(P) { this.P = P; this.adj = P.nodes.map(() => []); P.edges.forEach((e, i) => { const a = P.nodes[e.a], b = P.nodes[e.b], l = Math.hypot(a.x - b.x, a.y - b.y), k = l * (e.quiet ? 1.5 : e.w < 4.9 ? 1.2 : 1); this.adj[e.a].push([e.b, k, i]); this.adj[e.b].push([e.a, k, i]); }); }
+  // nearest point on a street: { e, u, x, y, d }
+  near(x, y, ok) { let r = null; this.P.edges.forEach((e, i) => { if (ok && !ok(e)) return; const a = this.P.nodes[e.a], b = this.P.nodes[e.b], dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l)), X = a.x + dx * u, Y = a.y + dy * u, d = Math.hypot(X - x, Y - y); if (!r || d < r.d) r = { e: i, u, x: X, y: Y, d }; }); return r; }
+  path(x0, y0, x1, y1, ok) {
+    const N = this.P.nodes, a = this.near(x0, y0, ok), b = this.near(x1, y1, ok); if (!a || !b) return { pts: [[x0, y0], [x1, y1]], len: Math.hypot(x1 - x0, y1 - y0) }; const E = this.P.edges, done = (p) => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return { pts: p, len: l }; };
+    if (a.e === b.e) return done([[a.x, a.y], [b.x, b.y], [x1, y1]]); const D = new Float64Array(N.length).fill(1e9), F = new Int32Array(N.length).fill(-1), S = new Uint8Array(N.length), ea = E[a.e], eb = E[b.e]; for (const n of [ea.a, ea.b]) D[n] = Math.hypot(N[n].x - a.x, N[n].y - a.y);
+    for (;;) { let i = -1, m = 1e9; for (let k = 0; k < N.length; k++) if (!S[k] && D[k] < m) { m = D[k]; i = k; } if (i < 0 || S[eb.a] && S[eb.b]) break; S[i] = 1; for (const [j, c, e] of this.adj[i]) { if (ok && !ok(E[e])) continue; if (m + c < D[j]) { D[j] = m + c; F[j] = i; } } }
+    const cost = (n) => D[n] + Math.hypot(N[n].x - b.x, N[n].y - b.y); let n = cost(eb.a) < cost(eb.b) ? eb.a : eb.b; const p = [[x1, y1], [b.x, b.y]]; while (n >= 0) { p.push([N[n].x, N[n].y]); n = F[n]; } p.push([a.x, a.y]); return done(p.reverse());
+  }
+  // a place to stop beside the nearest street with cars: { x, y, yaw } in the right-hand lane, and (px, py) on the pavement there
+  curb(x, y) { const r = this.near(x, y, CAR), e = this.P.edges[r.e], a = this.P.nodes[e.a], b = this.P.nodes[e.b], l = Math.hypot(b.x - a.x, b.y - a.y), u = Math.max(Math.min(.5, 16 / l), Math.min(1 - Math.min(.5, 16 / l), r.u)); let dx = (b.x - a.x) / l, dy = (b.y - a.y) / l; const X = a.x + (b.x - a.x) * u, Y = a.y + (b.y - a.y) * u; if ((x - X) * dy - (y - Y) * dx < 0) { dx = -dx; dy = -dy; } const v = e.w >= 5.5 ? e.w - 3.4 : e.w * .45, w = e.w + 1.5; return { x: X + dy * v, y: Y - dx * v, yaw: Math.atan2(-dx, dy), px: X + dy * w, py: Y - dx * w, w: e.w }; }
+  // a random stop between two distances from here
+  some(x, y, d0, d1) { const P = this.P; for (let k = 0; k < 400; k++) { const e = P.edges[Math.random() * P.edges.length | 0]; if (!CAR(e) || e.deck) continue; const a = P.nodes[e.a], b = P.nodes[e.b], u = .3 + Math.random() * .4, X = a.x + (b.x - a.x) * u, Y = a.y + (b.y - a.y) * u, d = Math.hypot(X - x, Y - y); if (d < d0 || d > d1 || Math.hypot(b.x - a.x, b.y - a.y) < 45) continue; const s = Math.random() < .5 ? 1 : -1; return this.curb(X + (e.v ? s * 9 : 0), Y + (e.v ? 0 : s * 9)); } return this.curb(x + d0, y); }
+}
+export const CAR = (e) => !e.quiet && e.w >= 4.9;
