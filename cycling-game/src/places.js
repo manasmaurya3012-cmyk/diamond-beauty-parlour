@@ -146,7 +146,7 @@ export class Places {
     const g = new Build(); for (const s of L) { const N = NORM[s.f], v = s.f === 'e' || s.f === 'w', x = s.x - N[0] * .18, y = s.y - N[1] * .18; g.col([.05, .05, .055], .6).box(x - (v ? .16 : s.w / 2 + .2), s.z - .2, -y - (v ? s.w / 2 + .2 : .16), x + (v ? .16 : s.w / 2 + .2), s.z + s.h + .2, -y + (v ? s.w / 2 + .2 : .16)); const hue = [[1.6, .5, .4], [.4, .8, 1.7], [1.7, .9, .3], [1.3, .9, .7], [1.1, .4, 1.5], [1.2, 1.3, 1.2], [.5, 1.3, 1.1], [1.5, 1.3, .5]][s.n % 8], k = Math.min(.62, s.w * s.h / 330); this.LL.push([s.x + N[0] * 6, s.y + N[1] * 6, hue[0] * k, hue[1] * k, hue[2] * k, 20]); } this.put(g, null, 600);
   }
   update(dt, cam, night) {
-    this.t += dt; const x = cam.position.x, z = cam.position.z; for (const [m, d] of this.near) { const s = m.geometry.boundingSphere, c = m === this.wheel ? this.wheelAt : s.center; m.visible = Math.hypot(c.x - x, c.z - z) - s.radius < d && !shared.uUnder.value; }
+    this.t += dt; const x = cam.position.x, z = cam.position.z; for (const [m, d] of this.near) { const s = m.geometry.boundingSphere, c = m === this.wheel ? this.wheelAt : s.center; m.visible = Math.hypot(c.x - x, c.z - z) - s.radius < d; }
     if (this.wheel.visible) { this.wheel.rotation.z = -this.t * .06; this.wheel.updateMatrix(); this.cabs.begin(); const M4 = new THREE.Matrix4(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU - this.t * .06; M4.makeTranslation(this.wheelAt.x + Math.cos(a) * this.wR, this.wheelAt.y + Math.sin(a) * this.wR, this.wheelAt.z); this.cabs.put(M4.elements, 0, 0, 0, 0, 0); } this.cabs.end(); } else { this.cabs.begin(); this.cabs.end(); }
   }
 }

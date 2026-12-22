@@ -40,3 +40,9 @@ export function splash(k = 1) { if (!C) return; burst(0, 'lowpass', 900, .5, .7 
 export function blow(k) { if (!C) return; if (k === 'swing') burst(0, 'bandpass', 900, .8, .10, .14); else if (k === 'blocked') { burst(0, 'lowpass', 700, .7, .35, .10); blip(140, .08, .12); } else if (k === 'zap') { for (let i = 0; i < 9; i++) burst(i * .045, 'highpass', 2600, 1, .22, .03); } else { burst(0, 'lowpass', k === 'kick' ? 420 : 620, .9, .8, .13); blip(k === 'kick' ? 68 : 92, .14, .30); burst(0, 'bandpass', 1900, .8, .14, .04); } }
 export const paddle = () => { if (C) burst(0, 'bandpass', 700, .5, .14, .35); };
 export const jingle = (up = 1) => { [523, 659, 784, 1047].forEach((f, i, a) => setTimeout(() => blip(up ? f : a[3 - i] * .5, .22, .10, 'triangle'), i * 95)); };
+
+// the metro: rolling noise that follows the speed, the two notes of the doors, the gate, and a voice where the phone has one
+export function rumble(k, v = 0) { if (!C) return; if (!N.rail) { if (!k) return; N.rail = chain(noise(4, true), 'lowpass', 160, .5, 0); N.hum = chain(noise(3, false), 'bandpass', 620, 2.2, 0); } const t = C.currentTime, s = Math.min(1, v / 22); N.rail.G.gain.setTargetAtTime(k * (.10 + .55 * s), t, .15); N.rail.F.frequency.setTargetAtTime(90 + 260 * s, t, .2); N.hum.G.gain.setTargetAtTime(k * s * .05, t, .2); N.hum.F.frequency.setTargetAtTime(320 + 640 * s, t, .2); N.city?.G.gain.setTargetAtTime(k ? .012 : .10, t, .5); }
+export const chime = (open) => { blip(open ? 784 : 988, .5, .09); setTimeout(() => blip(open ? 988 : 784, .7, .09), 260); };
+export const beep = () => { blip(1480, .09, .10); setTimeout(() => blip(1976, .12, .10), 90); };
+export function speak(t) { try { const s = window.speechSynthesis; if (!C || !s || N.quiet) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; u.volume = .8; s.speak(u); } catch { /* the caption is there anyway */ } }

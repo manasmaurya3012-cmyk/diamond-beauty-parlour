@@ -23,6 +23,8 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 9. **Gawah (witness):** koi dekhega tabhi police ko phone jaata hai. Sunsaan jagah par police nahi aati.
 10. **4 star par police ka helicopter,** jo upar se peecha karta hai. Chhat ya pul ke neeche chhupo.
 11. **Samundar me sheher ki parchhai** bina doosri baar poora sheher banaye (phone par halka).
+12. **Metro police se chhupne ki jagah:** zameen ke neeche police ko pata nahi chalta tum kahan ho.
+13. **Trains asli time-table par chalti hain:** poori line par ek saath lagbhag 26 train, har station par har 45 second me ek. Board par sahi second dikhte hain. Aakhri station par train ghoom kar wapas aati hai.
 
 ### Checklist
 
@@ -41,7 +43,7 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 4 | Tairna, baithna, mukka, laat, block, dodge | [x] |
 | 4 | Log wapas ladte hain, health bar, khoon nahi | [x] |
 | 4 | 1-5 star, police paidal aur gaadi me, chhupna; hospital aur police station par wapas | [x] |
-| 5 | Metro: seedhi, gate, platform, board, announcement, train me baithna aur utarna | [ ] |
+| 5 | Metro: seedhi, gate, platform, board, announcement, train me baithna aur utarna | [x] |
 | 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [ ] |
 | 6 | Phone (map, missions), menu, pause, settings, auto-save | [ ] |
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [ ] |
@@ -69,7 +71,16 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - `src/main.js`: `out()` aur `wake()` (hospital ya police station par wapas), `hud()` (health, star, sar ke upar bar), `steal()` (gaadi chheenna).
 - Keys: J mukka, K laat, L block, I dodge, Space jump.
 
+### Part 5 kahan hai (code)
+
+- `src/line.js`: 11 station, patri ka raasta, time-table (`when`). `stations(P)` sadak me seedhi ki jagah banata hai. `src/metro.js`: station, tunnel aur train ki shakal, unki roshni, gate, daravaze, sawari, announcement, zameen ke neeche ka camera.
+- Player train me ho to `me.cabin` bhara hota hai; tab physics ki jagah `Metro.inside()` chalta hai. Bahar `Metro.outside()` train ko thos rakhta hai.
+- `src/main.js`: `under()` neeche jaate hi sheher ko draw karna band karta hai (layer 1), isliye metro phone par halki hai (30-70 draw calls).
+- Test: `node tools/metro.cjs 200 1 "Beach"` (apne aap ghoomta, chadhta, baithta, utarta hai).
+
 ### Jo bhaari hai (saaf baat)
+
+- **Metro ke log train me chadhte-utarte nahi.** Kuch log platform par khade rehte hain aur kuch train me baithe hote hain. Awaaz wali announcement phone ki apni awaaz se hoti hai; jis phone me woh nahi hai wahan sirf likha dikhega.
 
 - **Bandook nahi hai.** Ladai sirf haath-pair se hai; police 4 star par taser chalati hai.
 - **Ek waqt me zyada se zyada 7 police wale aur 5 police gaadiyan.** Isse zyada phone par bhaari padega. Paani par police ki naav nahi hai, wahan sirf helicopter peecha karta hai.

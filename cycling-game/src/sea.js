@@ -24,7 +24,7 @@ export class Sea {
       fragmentShader: `varying vec3 vWp; varying float vH; ${SW} uniform sampler2D uNoise, uCity; uniform vec4 uCityBox, uL[${n}], uWake[4]; uniform float uFogK, uNight, uEnvK, uUnder; uniform vec3 uFogCol, uFogSun, uSunDir, uSunC, uAmbK; ${SKYGL}
         float box(vec2 p, vec4 b){ vec2 c = (b.xy + b.zw)*.5, h = (b.zw - b.xy)*.5, q = abs(p - c) - h; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
         float h21(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
-        void main(){ vec2 p = vWp.xz, m = vec2(p.x, -p.y); float land = 1e5; for (int i = 0; i < ${n}; i++) land = min(land, box(m, uL[i])); if (land < -1.5 || uUnder > .5) discard;
+        void main(){ vec2 p = vWp.xz, m = vec2(p.x, -p.y); float land = 1e5; for (int i = 0; i < ${n}; i++) land = min(land, box(m, uL[i])); if (land < -1.5) discard;
           vec3 V = vWp - cameraPosition; float d = length(V); V /= d; float t = uTime, sw = swell(p)*uSea*shoreK(p); vec2 g = vec2(0.); for (int i = 0; i < 5; i++) { float l = 6.2832/WV[i].z; g += WV[i].xy*WV[i].z*WV[i].w*cos(WV[i].z*dot(WV[i].xy, p) - WW[i]*t)*(1. - smoothstep(l*30., l*90., d)); } g *= sw;
           vec2 e = vec2(.6, 0.); 
           #define N1(q) (texture2D(uNoise, (q)*.043 + vec2(t*.011, -t*.008)).r + texture2D(uNoise, (q).yx*.017 - vec2(t*.006, t*.004)).r*1.4)
@@ -46,5 +46,5 @@ export class Sea {
           float al = 1.; if (depth < .10) { al = smoothstep(.0, .10, depth); } gl_FragColor = vec4(c, 1.); if (al < .5 && fn < .5) discard; ${FOG} }` }));
     this.mesh.frustumCulled = false; this.mesh.position.y = SEA; this.mesh.renderOrder = 0; scene.add(this.mesh);
   }
-  update(cam) { const m = this.mesh; m.position.x = cam.position.x; m.position.z = cam.position.z; m.visible = !shared.uUnder.value; }
+  update(cam) { const m = this.mesh; m.position.x = cam.position.x; m.position.z = cam.position.z;  }
 }

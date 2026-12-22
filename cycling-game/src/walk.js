@@ -11,8 +11,10 @@ const UP = new THREE.Vector3(0, 1, 0), sm = (a, b, x) => { x = Math.max(0, Math.
 export class Walker {
   constructor(hero, world) { this.hero = hero; this.mesh = hero.mesh; this.world = world; this.kind = 'player'; this.r = .28; this.shape = BODY; this.seq = null; Object.assign(this, { x: 0, z: 0, yaw: 0, cy: 0, el: .10, v: 0, y: 0, h: 0, vx: 0, vz: 0, air: null, off: .38 }); this.q = new THREE.Quaternion(); this.o = new THREE.Vector3(); }
   get ph() { return this.hero.ph * Math.PI * 2; } get moving() { return this.v > .3; }
-  put(x, z, yaw, y) { this.x = x; this.z = z; this.yaw = this.cy = yaw; this.vx = this.vz = this.v = this.h = 0; this.air = null; this.seq = null; this.off = .38; this.el = .10; this.y = this.gy = this.world.height(x, z, y); this.swim = this.gy < SEA - 1.15 ? .01 : 0; if (this.swim) this.y = this.gy = SEA; this.w = this.av = this.wind = 0; this.hero.ghost(false); this.mesh.visible = true; this.hero.fade = 0; this.hero.m.reset(); this.pose(.001); }
-  jump() { if (this.seq?.k === 'sit') { this.stand(); return; } if (this.seq || this.air !== null || this.wind > 0 || this.hero.m.jump?.s === 'wind' || this.fight?.busy) return; const l = this.ledge(); if (l) { this.vault(l); return; } if (this.swim) return; this.wind = this.hero.m.leap(this.v); }
+  // the height of the water here: none in the metro
+  get lv() { return this.cabin || this.gy < SEA && this.metro?.dry(this.x, this.z) ? -99 : SEA; }
+  put(x, z, yaw, y) { this.cabin = null; this.sat = 0; this.x = x; this.z = z; this.yaw = this.cy = yaw; this.vx = this.vz = this.v = this.h = 0; this.air = null; this.seq = null; this.off = .38; this.el = .10; this.y = this.gy = this.world.height(x, z, y); this.swim = this.gy < this.lv - 1.15 ? .01 : 0; if (this.swim) this.y = this.gy = SEA; this.w = this.av = this.wind = 0; this.hero.ghost(false); this.mesh.visible = true; this.hero.fade = 0; this.hero.m.reset(); this.pose(.001); }
+  jump() { if (this.seq?.k === 'sit') { this.stand(); return; } if (this.seq || this.air !== null || this.cabin || this.wind > 0 || this.hero.m.jump?.s === 'wind' || this.fight?.busy) return; const l = this.ledge(); if (l) { this.vault(l); return; } if (this.swim) return; this.wind = this.hero.m.leap(this.v); }
   // v: speed along the facing
   pose(dt, look = 0) {
     const h = this.hero, acc = (this.v - (this.pv ?? this.v)) / Math.max(dt, .008); this.pv = this.v; h.walk(dt, this.v, { air: this.air === null ? null : 1 - (this.air + 3.25) / 6.5, turn: this.w || 0, acc, look }); h.m.plant(dt, this.x, this.z, this.yaw + Math.PI, h.mesh.scale.x, this.vx, this.vz, this.w || 0); this.fight?.over(h);
@@ -22,7 +24,7 @@ export class Walker {
   update(dt, look) {
     const looked = Math.abs(look.x) + Math.abs(look.y) > 1e-4; this.hold = looked ? .9 : Math.max(0, (this.hold || 0) - dt); this.cy -= look.x; this.el = Math.max(-.55, Math.min(1.1, this.el + look.y)); look.x = look.y = 0; if (this.seq) return this.play(dt); if (this.swim) return this.stroke(dt);
     if (this.fight?.busy) { const F = this.fight; this.fp && (this.cy += wrap(this.yaw - this.cy) * Math.min(1, dt * 6)); F.move(dt); const x0 = this.x, z0 = this.z; this.move(dt); const g = Math.hypot(this.x - x0, this.z - z0) / dt; this.v = ease(this.v, F.dodge ? 0 : Math.min(1.2, g), 12, dt); this.w = 0; this.ground(dt); this.pose(dt); return; }
-    const m = Math.min(1, Math.hypot(stick.x, stick.y)), dip = Math.max(0, Math.min(1, (SEA - this.gy) / 1.1)), slow = (1 - .55 * dip) * (this.fight?.bw > .3 ? .45 : 1) * (this.tired || 1), want = slow * (m < .10 ? 0 : m < .85 ? .55 + (m - .10) * 1.5 : 1.7 + (m - .85) / .15 * 2.2), a = Math.atan2(-stick.x, -stick.y) + this.cy, air = this.air !== null; let v = this.v0 || 0, d = 0, near = 0;
+    const m = Math.min(1, Math.hypot(stick.x, stick.y)), dip = Math.max(0, Math.min(1, (this.lv - this.gy) / 1.1)), slow = (1 - .55 * dip) * (this.fight?.bw > .3 ? .45 : 1) * (this.tired || 1), want = slow * (m < .10 ? 0 : m < .85 ? .55 + (m - .10) * 1.5 : 1.7 + (m - .85) / .15 * 2.2), a = Math.atan2(-stick.x, -stick.y) + this.cy, air = this.air !== null; let v = this.v0 || 0, d = 0, near = 0;
     if (this.fp) {      // through the player's own eyes: face where you look, step any way
       const tx = -Math.sin(a) * want, tz = -Math.cos(a) * want, g = air ? 1 : 7; this.vx = ease(this.vx, tx, g, dt); this.vz = ease(this.vz, tz, g, dt); const w = wrap(this.cy - this.yaw); this.w = w / Math.max(dt, .01) * .5; this.yaw = this.cy; v = Math.hypot(this.vx, this.vz);
     } else {
@@ -36,13 +38,14 @@ export class Walker {
     const x0 = this.x, z0 = this.z; this.move(dt); const got = Math.min(6, Math.hypot(this.x - x0, this.z - z0) / dt); this.v0 = Math.min(v, got + .25 + (v - got) * .6); this.v = ease(this.v, Math.min(v, got), 18, dt);
     this.ground(dt); if (this.seq || this.swim) return; if (dip > .1 && this.v > .5 && Math.random() < dt * 14 * this.v) this.fx?.spray(this.x, SEA, this.z, 1, 1.2, .5); this.pose(dt, near);
   }
+  floor(y) { return this.cabin ? this.y : this.world.height(this.x, this.z, y); }
   // the ground under the feet. Stepping over an edge starts a fall; water deeper than the chest starts a swim
   ground(dt) {
-    const H = this.world.height(this.x, this.z, this.gy + this.h); if (this.air !== null) { if (H !== this.gy) { this.h += this.gy - H; this.gy = H; if (this.h <= 0) { if (this.air < 0) this.touch(); else this.h = 0; } } }
-    else if (H < this.gy - .55 && !(H < SEA - 1.1 && this.gy < SEA - .6)) { this.h = this.gy - H; this.gy = H; this.air = 0; this.hero.m.jump = null; }
-    else this.gy = ease(this.gy, H, 14, dt); this.y = this.gy; if (this.gy < SEA - 1.1 && this.gy + this.h < SEA - 1.0) this.dive();
+    const H = this.floor(this.gy + this.h); if (this.air !== null) { if (H !== this.gy) { this.h += this.gy - H; this.gy = H; if (this.h <= 0) { if (this.air < 0) this.touch(); else this.h = 0; } } }
+    else if (H < this.gy - .55 && !(H < this.lv - 1.1 && this.gy < this.lv - .6)) { this.h = this.gy - H; this.gy = H; this.air = 0; this.hero.m.jump = null; }
+    else this.gy = ease(this.gy, H, 14, dt); this.y = this.gy; if (this.gy < this.lv - 1.1 && this.gy + this.h < this.lv - 1.0) this.dive();
   }
-  touch() { const v = -this.air; this.h = 0; this.air = null; this.landed = true; if (this.gy < SEA - 1.1) return; if (v > 8.2) { this.hurt?.({ vy: -v }); if (v > 9.8 || this.fight?.hp <= 0) this.fall(this.x, this.z, this.yaw, this.vx, this.vz, .1, this.gy, .1); } }
+  touch() { const v = -this.air; this.h = 0; this.air = null; this.landed = true; if (this.gy < this.lv - 1.1) return; if (v > 8.2) { this.hurt?.({ vy: -v }); if (v > 9.8 || this.fight?.hp <= 0) this.fall(this.x, this.z, this.yaw, this.vx, this.vz, .1, this.gy, .1); } }
   dive() { const v = -(this.air ?? 0); this.swim = .01; this.air = null; this.h = 0; this.gy = this.y = SEA; this.hero.blendFrom(.35); this.hero.m.jump = null; this.splash = Math.min(1, .25 + v / 10); this.fx?.spray(this.x, SEA, this.z, 10 + v * 2 | 0, 1.5 + v * .35, .8); this.v0 = this.v = Math.min(1, this.v); this.sk = 0; }
   // swimming: the stick works as on land, slower and with wider turns
   stroke(dt) {
@@ -53,9 +56,10 @@ export class Walker {
   }
   // something low ahead to climb over or onto: a railing, a wall, a kerb of a pier. Gives the spot behind it
   ledge() {
+    if (this.cabin) return null;
     const W = this.world, s = -Math.sin(this.yaw), c = -Math.cos(this.yaw), y0 = this.swim ? SEA : this.gy, at = (d) => [this.x + s * d, this.z + c * d]; let top = null;
     if (!this.swim) { for (let d = .1; d < .85; d += .1) { const [x, z] = at(d), q = W.hit(x, z, .22, this, (o) => o.kind !== 'person'); if (q) { const o = q.s, t = o.hi !== undefined && o.lo < y0 + .9 ? o.hi : o.type === 'car' && o.m < 2.1 && Math.abs(o.v) < .5 ? y0 + 1.45 : o.h; if (t === undefined || t > y0 + 1.75) return null; top = Math.max(top ?? -99, t); } } if (top === null) return null; }
-    for (let d = .5; d < (this.swim ? 3.2 : 3.0); d += .1) { const [x, z] = at(d), H = W.height(x, z, y0 + (this.swim ? 2.5 : 1.2)), wet = H < SEA - 1.2; if (this.swim ? H < SEA + .3 : false) continue; if (W.hit(x, z, .27, { y: wet ? SEA : H }, null)) continue; if (!this.swim && d < .7) continue; if (this.swim && W.hit(x, z, .27, { y: H })) continue; return { x, z, y: wet ? SEA + 1.0 : H, top: Math.max(top ?? H, H), wet, d }; } return null;
+    for (let d = .5; d < (this.swim ? 3.2 : 3.0); d += .1) { const [x, z] = at(d), H = W.height(x, z, y0 + (this.swim ? 2.5 : 1.2)), wet = H < this.lv - 1.2; if (this.swim ? H < SEA + .3 : false) continue; if (W.hit(x, z, .27, { y: wet ? SEA : H }, null)) continue; if (!this.swim && d < .7) continue; if (this.swim && W.hit(x, z, .27, { y: H })) continue; return { x, z, y: wet ? SEA + 1.0 : H, top: Math.max(top ?? H, H), wet, d }; } return null;
   }
   vault(l) { const h = this.hero; h.m.jump = null; this.wind = 0; this.air = null; this.seq = { k: 'vault', b: null, l, t: 0, T: this.swim ? 1.9 : .75 + Math.min(.6, l.d * .18), x: this.x, z: this.z, y: this.swim ? this.wy ?? SEA : this.gy, wet: !!this.swim, A: h.read(), hy: h.mesh.position.y }; this.push = 0; this.vx = this.vz = 0; if (this.swim) this.splash = .3; this.swim = 0; }
   climb(dt) {
@@ -73,7 +77,7 @@ export class Walker {
     this.x = bx - S * f * (1 - b); this.z = bz - C * f * (1 - b); this.yaw = s.yaw; h.place(this.o.set(bx, s.y, bz), this.q.setFromAxisAngle(UP, s.yaw + Math.PI)); h.solve(P); h.apply(dt); this.sat = b; if (q.up && u <= 0) { this.x = bx - S * f; this.z = bz - C * f; this.seq = null; this.sat = 0; h.blendFrom(.15); h.m.reset(); this.v = this.v0 = this.vx = this.vz = 0; this.gx = this.gz = undefined; this.stood = true; }
   }
   move(dt, skip) {
-    const yy = this.y; if (this.air !== null) this.y = this.gy + this.h; const f = skip ? (s) => s !== skip : null, n = Math.max(1, Math.ceil(Math.hypot(this.vx, this.vz) * dt / .08)), x0 = this.x, z0 = this.z; for (let i = 0; i < n; i++) { this.x += this.vx * dt / n; this.z += this.vz * dt / n; if (!this.world.solve(this, BODY, (c) => { const q = this.vx * c.nx + this.vz * c.nz; if (q < 0) { this.vx -= q * c.nx; this.vz -= q * c.nz; if (c.s.kind === 'person') { c.s.shove?.(this, .4, c); this.met = true; } } }, this, f)) { this.x = this.gx ?? x0; this.z = this.gz ?? z0; this.vx = this.vz = 0; break; } this.gx = this.x; this.gz = this.z; } this.y = yy;
+    if (this.cabin) { this.x += this.vx * dt; this.z += this.vz * dt; this.metro.inside(this); return; } const yy = this.y; if (this.air !== null) this.y = this.gy + this.h; const f = skip ? (s) => s !== skip : null, n = Math.max(1, Math.ceil(Math.hypot(this.vx, this.vz) * dt / .08)), x0 = this.x, z0 = this.z; for (let i = 0; i < n; i++) { this.x += this.vx * dt / n; this.z += this.vz * dt / n; if (!this.world.solve(this, BODY, (c) => { const q = this.vx * c.nx + this.vz * c.nz; if (q < 0) { this.vx -= q * c.nx; this.vz -= q * c.nz; if (c.s.kind === 'person') { c.s.shove?.(this, .4, c); this.met = true; } } }, this, f)) { this.x = this.gx ?? x0; this.z = this.gz ?? z0; this.vx = this.vz = 0; break; } this.gx = this.x; this.gz = this.z; } this.y = yy; this.metro?.outside(this);
   }
   // ---- on and off the bike. A point beside the bike: l metres to its left, f forward
   by(b, l, f) { const s = Math.sin(b.yaw), c = Math.cos(b.yaw); return [b.x - c * l - s * f, b.z + s * l - c * f]; }
@@ -84,12 +88,12 @@ export class Walker {
   }
   dismount(b) { let sd = this.clear(b, 1) ? 1 : this.clear(b, -1) ? -1 : 0; if (!sd) return false; b.side = sd; this.seq = { k: 'stop', b, sd, t: 0 }; [this.x, this.z] = [b.x, b.z]; this.cy = b.cy ?? b.yaw; this.off = 0; this.el = .13; return true; }
   // knocked down or thrown off: flies, slides, lies a moment and gets up again
-  fall(x, z, yaw, vx, vz, up = 2.6, y, h0 = .45) { const h = this.hero; h.ghost(false); h.mesh.visible = true; const from = h.shown ? h.read() : null; this.x = x; this.z = z; this.yaw = yaw; this.vx = vx; this.vz = vz; this.w = this.wind = 0; this.air = null; this.h = 0; h.m.jump = null; this.gy = this.y = this.world.height(x, z, y); this.off = .2; this.el = .22; this.seq = { k: 'fall', t: 0, h: h0, vy: up, lie: 0, from, b: null }; this.gx = this.gz = undefined; this.gy0 = this.y; }
+  fall(x, z, yaw, vx, vz, up = 2.6, y, h0 = .45) { const h = this.hero; h.ghost(false); h.mesh.visible = true; const from = h.shown ? h.read() : null; this.x = x; this.z = z; this.yaw = yaw; this.vx = vx; this.vz = vz; this.w = this.wind = 0; this.air = null; this.h = 0; h.m.jump = null; this.gy = this.y = this.floor(y); this.off = .2; this.el = .22; this.seq = { k: 'fall', t: 0, h: h0, vy: up, lie: 0, from, b: null }; this.gx = this.gz = undefined; this.gy0 = this.y; }
   tumble(dt) {
     const q = this.seq, h = this.hero; q.t += dt; const k = Math.min(1, q.t / .22); let T;
     if (!q.lie) { q.vy -= 9.8 * dt; q.h += q.vy * dt; if (q.h <= 0) { q.h = 0; q.lie = .001; this.landed = true; this.hurt?.(q); } }
     else { q.lie += dt; const s = Math.exp(-dt * 4.2); this.vx *= s; this.vz *= s; }
-    this.move(dt); { const H = this.world.height(this.x, this.z, this.gy + q.h); if (H < this.gy - .5) { q.h += this.gy - H; this.gy = H; if (q.lie) { q.lie = 0; q.vy = 0; } } else this.gy = ease(this.gy, H, 14, dt); this.y = this.gy; if (H < SEA - 1.1 && this.gy + q.h < SEA - .6) { this.seq = null; this.air = q.vy; this.dive(); this.done = 'up'; return; } }
+    this.move(dt); { const H = this.floor(this.gy + q.h); if (H < this.gy - .5) { q.h += this.gy - H; this.gy = H; if (q.lie) { q.lie = 0; q.vy = 0; } } else this.gy = ease(this.gy, H, 14, dt); this.y = this.gy; if (H < this.lv - 1.1 && this.gy + q.h < this.lv - .6) { this.seq = null; this.air = q.vy; this.dive(); this.done = 'up'; return; } }
     if (!q.lie) { T = flyTargets(h, 0); if (q.from) T = mixTargets(q.from, T, sm(0, 1, k)); }
     else if (q.lie < .25) T = mixTargets(flyTargets(h, 0), proneTargets(h), sm(0, .22, q.lie)); else if (q.lie < 1.25) T = proneTargets(h);
     else if (q.lie < 2.0) { this.vx = this.vz = 0; T = mixTargets(proneTargets(h), kneelTargets(h), sm(1.25, 2.0, q.lie)); const a = Math.sin(Math.PI * sm(1.25, 2.0, q.lie)); T.hip.y += a * .10; }

@@ -25,7 +25,7 @@ export const CITYLIGHT = `
   // light of the street lamps, shops and screens at a spot
   vec3 lampLight(vec3 p, vec3 n){ return lampAt(p.xz + n.xz*1.2)*uNight*(.64 + .36*max(n.y, 0.))*exp(-max(p.y - 4.5, 0.)*.17)*step(-1., p.y); }
   float castBy(float h, float y){ return smoothstep(h - .5, h + 1.1, y); }
-  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .50 + .50*op; amb = uSkyA * op * (.30 + .70*up) + uGndA * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); if (uUnder > .5 && p.y < -.6) { float q = smoothstep(-.6, -3.2, p.y); amb = mix(amb, vec3(.26, .27, .27)*(.55 + .45*n.y)/max(uAmbK, vec3(.02)), q); sm *= 1. - q; } }`;
+  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .50 + .50*op; amb = uSkyA * op * (.30 + .70*up) + uGndA * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); if (uUnder > .5 && p.y < -.6) { float q = smoothstep(-.6, -3.2, p.y); amb = mix(amb, vec3(.46, .46, .44)*(.58 + .42*n.y)/max(uAmbK, vec3(.02)), q); sm *= 1. - q; } }`;
 export const FOG = `{ float fd = length(vWp - cameraPosition); vec3 fdir = (vWp - cameraPosition)/max(fd,.001); float fk = 1. - exp(-fd*uFogK); vec3 fc = mix(uFogCol, uFogSun, pow(clamp(dot(fdir, uSunDir)*.5+.5,0.,1.), 6.)*.7); gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fk); if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.)) gl_FragColor.rgb = vec3(.06, .05, .04); }`;
 const VERT = {
   lm: 'attribute vec2 uv1; attribute vec4 _tint; varying vec2 vLm;',
