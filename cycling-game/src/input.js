@@ -1,13 +1,18 @@
-// Touch buttons (multi-touch, slides between buttons) + keyboard for a desktop check.
-export const keys = { pedal: 0, brake: 0, left: 0, right: 0, wheelie: 0 };
-const ids = { bP: 'pedal', bB: 'brake', bL: 'left', bR: 'right', bW: 'wheelie' }, live = new Map();
-function sync() { const s = new Set(live.values()); for (const id in ids) { const on = s.has(id) || kb.has(ids[id]); keys[ids[id]] = on ? 1 : 0; document.getElementById(id).classList.toggle('on', on); } }
-const kb = new Set(), map = { ArrowUp: 'pedal', KeyW: 'pedal', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'wheelie' };
-export function initInput() {
-  const pads = document.querySelectorAll('.pad'); const at = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.b')?.id;
-  pads.forEach((p) => p.addEventListener('pointerdown', (e) => { const id = at(e); if (!id) return; e.preventDefault(); live.set(e.pointerId, id); sync(); }));
-  addEventListener('pointermove', (e) => { if (!live.has(e.pointerId)) return; const id = at(e); if (id && ids[id]) { live.set(e.pointerId, id); sync(); } });
-  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (live.delete(e.pointerId)) sync(); });
-  addEventListener('blur', () => { live.clear(); kb.clear(); sync(); }); addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('keydown', (e) => { if (map[e.code]) { kb.add(map[e.code]); sync(); e.preventDefault(); } }); addEventListener('keyup', (e) => { if (map[e.code]) { kb.delete(map[e.code]); sync(); } });
+// Touch: buttons (multi-touch, slides between buttons), a walking stick on the left, swipe to look on the rest of the screen. Keyboard for a desktop check.
+export const keys = { pedal: 0, brake: 0, left: 0, right: 0, wheelie: 0 }, stick = { x: 0, y: 0 }, look = { x: 0, y: 0, on: false }, cfg = { walk: true, sens: 1 };
+const ids = { bP: 'pedal', bB: 'brake', bL: 'left', bR: 'right', bW: 'wheelie' }, live = new Map(), kb = new Set(), map = { ArrowUp: 'pedal', KeyW: 'pedal', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'wheelie' };
+let st = null, sw = null, el, knob;
+function sync() { const s = new Set(live.values()); for (const id in ids) { const on = s.has(id) || (!cfg.walk && kb.has(ids[id])); keys[ids[id]] = on ? 1 : 0; document.getElementById(id).classList.toggle('on', on); } if (cfg.walk && !st) { const f = kb.has('shift') ? 1 : .8; stick.x = (kb.has('right') - kb.has('left')) * f; stick.y = (kb.has('brake') - kb.has('pedal')) * f; } }
+export function release() { live.clear(); st = sw = null; stick.x = stick.y = look.x = look.y = 0; look.on = false; if (el) { el.classList.remove('on'); knob.style.transform = ''; } sync(); }
+export function initInput(on) {
+  const hud = document.getElementById('hud'), stage = document.getElementById('stage'); el = document.getElementById('stick'); knob = el.firstElementChild; const at = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.b')?.id, pos = (e) => stage.classList.contains('turned') ? [e.clientY, innerWidth - e.clientX, innerHeight, innerWidth] : [e.clientX, e.clientY, innerWidth, innerHeight];
+  document.getElementById('touch').addEventListener('pointerdown', (e) => { e.preventDefault(); const [x, y, w] = pos(e); if (cfg.walk && x < w * .42 && !st) { st = { id: e.pointerId, x, y }; el.classList.add('on'); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.bottom = 'auto'; } else if (!sw) { sw = { id: e.pointerId, x, y }; look.on = true; } });
+  hud.addEventListener('pointerdown', (e) => { const id = at(e); if (!ids[id]) return; e.preventDefault(); live.set(e.pointerId, id); sync(); });
+  addEventListener('pointermove', (e) => {
+    if (st?.id === e.pointerId) { const [x, y] = pos(e), R = 52; let dx = (x - st.x) / R, dy = (y - st.y) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } stick.x = dx; stick.y = dy; knob.style.transform = `translate(${dx * 34}px,${dy * 34}px)`; return; }
+    if (sw?.id === e.pointerId) { const [x, y, , h] = pos(e), k = 1.9 / h * cfg.sens; look.x += (x - sw.x) * k; look.y += (y - sw.y) * k; sw.x = x; sw.y = y; return; }
+    if (!live.has(e.pointerId)) return; const id = at(e); if (id && ids[id]) { live.set(e.pointerId, id); sync(); } });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (st?.id === e.pointerId) { st = null; stick.x = stick.y = 0; el.classList.remove('on'); el.style.left = el.style.top = el.style.bottom = ''; knob.style.transform = ''; } if (sw?.id === e.pointerId) { sw = null; look.on = false; } if (live.delete(e.pointerId)) sync(); });
+  addEventListener('blur', () => { kb.clear(); release(); }); addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('keydown', (e) => { if (map[e.code]) { kb.add(map[e.code]); sync(); e.preventDefault(); } else if (e.key === 'Shift') { kb.add('shift'); sync(); } else if (!e.repeat && (e.code === 'KeyE' || e.code === 'Enter')) on.act(); else if (!e.repeat && e.code === 'KeyC') on.view(); }); addEventListener('keyup', (e) => { if (map[e.code]) { kb.delete(map[e.code]); sync(); } else if (e.key === 'Shift') { kb.delete('shift'); sync(); } });
 }

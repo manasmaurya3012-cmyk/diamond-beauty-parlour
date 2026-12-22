@@ -5,7 +5,7 @@ from common import *
 import pickle
 from scipy import ndimage as nd
 D = pickle.load(open(SCRATCH + '/street.pkl', 'rb')); PR = pickle.load(open(SCRATCH + '/props.pkl', 'rb'))
-RES = .08; X0, X1, Y0, Y1 = -32, 32, -34, 330; LO, HI = .36, 1.75
+RES = .08; X0, X1, Y0, Y1 = -58, 58, -34, 368; LO, HI = .36, 1.75
 nx, ny = round((X1 - X0) / RES), round((Y1 - Y0) / RES); occ = np.zeros((nx, ny), bool)
 def paint(T):                                            # T: n,3,3 triangles; sample each one densely, keep samples in the height band
     T = T[(T[:, :, 2].max(1) > LO) & (T[:, :, 2].min(1) < HI)]

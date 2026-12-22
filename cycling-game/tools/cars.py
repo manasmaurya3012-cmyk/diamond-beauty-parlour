@@ -17,7 +17,7 @@ SPEC = dict(
  hatch=dict(L=4.05, W=1.76, wb=2.55, fo=.80, wr=.32, zb=.20, top=[(-2.02, .85), (-1.95, 1.05), (-1.55, 1.36), (-.9, 1.48), (-.1, 1.50), (.4, 1.44), (1.08, 1.02), (1.6, .90), (1.9, .78), (2.02, .62)], belt=[(-2.02, .84), (-1.4, .99), (0, .94), (1.0, .92), (1.75, .80), (2.02, .60)], win=(-1.45, .98), pil=(-.95, -.10), doors=(-.90, -.06, .82), tum=.20),
  van=dict(L=5.3, W=2.00, wb=3.25, fo=.92, wr=.35, zb=.26, top=[(-2.65, 1.86), (-2.55, 2.08), (-2.3, 2.14), (-.5, 2.17), (1.0, 2.12), (1.35, 1.95), (1.95, 1.27), (2.3, 1.12), (2.55, .98), (2.65, .75)], belt=[(-2.65, 1.25), (-1.6, 1.28), (.6, 1.25), (1.5, 1.20), (2.3, 1.0), (2.65, .72)], win=(.62, 1.80), pil=(), doors=(-.95, .52, 1.55), tum=.10),
 )
-def build(kind, taxi=False):
+def build(kind, taxi=False, wheels=True):
     c = SPEC[kind]; L, W = c['L'], c['W']; hl = L / 2; zt, zbelt = crv(c['top']), crv(c['belt'])
     ny = 50; t = np.linspace(-1, 1, ny); ys = hl * np.sign(t) * (1 - (1 - np.abs(t)) ** 1.35) ; ys[0], ys[-1] = -hl, hl
     def hw(y): # plan half width, rounded corners
@@ -71,7 +71,7 @@ def build(kind, taxi=False):
         my = c['win'][1] - (.22 if kind != 'van' else .1); mz = float(zbelt(my)) + .09; mx = s * (hw(my) + .04)
         o = box((.16, .10, .125), (mx + s * .06, my, mz), 'trimP', .032, 3); obs.append(o); obs.append(box((.12, .012, .09), (mx + s * .062, my - .048, mz), 'chrome', .004, 1))
         for d in c['doors'][:2]: obs.append(box((.022, .20, .028), (s * (hw(d + .16) * 1.0 - .004), d + .17, float(zbelt(d)) - .115), 'trimP', .009, 2))
-        for ay in (axF, axR):
+        for ay in (axF, axR) if wheels else ():
             r = c['wr']; x = s * (W / 2 - .125); o = []
             o.append(lathe([(r * .70, -.10), (r * .93, -.105), (r, -.075), (r, .075), (r * .93, .105), (r * .70, .10)], 'tyre', (x, ay, r), 'X', 22))
             o.append(lathe([(r * .70, .100), (r * .66, .092), (r * .64, .02), (.05, .01), (0, .01)] if s > 0 else [(0, -.01), (.05, -.01), (r * .64, -.02), (r * .66, -.092), (r * .70, -.100)], 'dark', (x, ay, r), 'X', 16))

@@ -42,6 +42,7 @@ export class Crowd {
     if (p.pair === 1) { const m = Math.min(Math.abs(o), Math.abs(fit(y - p.dir * .45)[1]), Math.abs(fit(y + p.dir * .3)[1])); y -= p.dir * (Math.abs(p.off) - m) * 4; [x, o] = fit(y); } p.x = x + o; p.z = -y;
   }
   update(dt, me, cam) {
+    if (cam.position.z > 110 || cam.position.z < -430 || Math.abs(cam.position.x) > 90) { if (!this.away) { this.away = true; for (const p of this.list) p.mesh.visible = false; } return; } this.away = false;
     const cx = cam.position.x, cz = cam.position.z, fx = -Math.sin(cam.rotation.y), fz = -Math.cos(cam.rotation.y), near = this.near ||= []; near.length = 0;
     for (const p of this.list) { p.d = Math.hypot(p.x - cx, p.z - cz); p.front = (p.x - cx) * fx + (p.z - cz) * fz; if (p.d < 90) near.push(p); }
     // people hold back for whoever is just ahead of them; a pair keeps one pace
@@ -51,10 +52,10 @@ export class Crowd {
       if (p.wait > 0) { p.wait -= dt; go = 0; }
       // step aside for a bike that is close and coming this way, or standing on the line
       let ax = 0, az = 0; const mx = p.x - me.x, mz = p.z - me.z, md = Math.hypot(mx, mz);
-      if (md < 7) {
-        const s = Math.sin(me.yaw), c = Math.cos(me.yaw), along = -(mx * s + mz * c), side = mx * c - mz * s, sg = side === 0 ? p.side : Math.sign(side), want = .82 - Math.abs(side);
-        const coming = me.v > .4 && along > -.6 && along < 1.4 + me.v * 1.0, back = me.v < -.1 && along < .6 && along > -2.2, block = !p.still && along > -1 && along < 1.4 && (p.z - me.z) * p.dir > -.3 && (p.z - me.z) * p.dir < 2.4;
-        if (want > 0 && (coming || back || block)) { const k = Math.min(1, want * 3) * (coming ? 1.9 : 1.1); ax = c * sg * k; az = -s * sg * k; p.alarm = coming && md < 3 ? 1 : p.alarm || 0; if (md < 1.5 && (coming || back)) { go = 0; p.stop = true; } }
+      if (md < (me.wide ? 9 + Math.abs(me.v) : 7)) {
+        const s = Math.sin(me.yaw), c = Math.cos(me.yaw), along = -(mx * s + mz * c), side = mx * c - mz * s, sg = side === 0 ? p.side : Math.sign(side), want = (me.wide || .82) - Math.abs(side);
+        const coming = me.v > .4 && along > -.6 && along < 1.4 + (me.wide ? me.hz : 0) + me.v * 1.0, back = me.v < -.1 && along < .6 && along > -2.2, block = !p.still && along > -1 && along < 1.4 && (p.z - me.z) * p.dir > -.3 && (p.z - me.z) * p.dir < 2.4;
+        if (want > 0 && (coming || back || block)) { const k = Math.min(1, want * 3) * (coming ? (me.wide ? 2.6 : 1.9) : 1.1); ax = c * sg * k; az = -s * sg * k; p.alarm = coming && md < 3 ? 1 : p.alarm || 0; if (md < 1.5 && (coming || back)) { go = 0; p.stop = true; } }
       }
       p.alarm = Math.max(0, (p.alarm || 0) - dt * 1.5); p.sx = p.sx * Math.exp(-dt * 5); p.sz *= Math.exp(-dt * 5);
       const X0 = p.x, Z0 = p.z; p.sp += (go - p.sp) * Math.min(1, dt * 6);

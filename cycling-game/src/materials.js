@@ -1,27 +1,36 @@
 // Materials: standard PBR + light that was baked in Blender Cycles.
 //  'lm'  : large surfaces, light from the lightmap textures
 //  'vc'  : small parts and props, light stored per vertex
-//  'dyn' : anything that moves, light sampled from a slice of the street 1.1 m above ground
+//  'dyn' : anything that moves or stands in the city. On the baked street its light comes from a slice of the bake, elsewhere from the city light map
+//  City light map (see light.js): how high the shadow of the skyline reaches at a spot, and how open the sky is there
 import * as THREE from 'three';
 
 export const shared = {
   uAmbTex: { value: null }, uSunTex: { value: null }, uGrid: { value: null },
   uAmbR: { value: 1 }, uGridR: { value: 1 }, uGridBox: { value: new THREE.Vector4() },
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
+  uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uSunT: { value: new THREE.Color(.74, .93, 1.20) }, uSkyA: { value: new THREE.Color(.36, .395, .44) }, uGndA: { value: new THREE.Color(.26, .24, .215) },
 };
 
+export const CITYLIGHT = `
+  uniform sampler2D uCity; uniform vec4 uCityBox; uniform vec3 uSkyA, uGndA, uSunT;
+  vec4 cityAt(vec2 p){ return texture2D(uCity, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)); }
+  float castBy(float h, float y){ return smoothstep(h - .5, h + 1.1, y); }
+  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .52 + .48*op; amb = uSkyA * op * (.30 + .70*up) + uGndA * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); }`;
+export const FOG = `{ float fd = length(vWp - cameraPosition); vec3 fdir = (vWp - cameraPosition)/max(fd,.001); float fk = 1. - exp(-fd*uFogK); vec3 fc = mix(uFogCol, uFogSun, pow(clamp(dot(fdir, uSunDir)*.5+.5,0.,1.), 6.)*.7); gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fk); if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.)) gl_FragColor.rgb = vec3(.06, .05, .04); }`;
 const VERT = {
   lm: 'attribute vec2 uv1; attribute vec4 _tint; varying vec2 vLm;',
   vc: 'attribute vec4 _bake; attribute vec4 _tint; varying vec4 vBake;',
-  dyn: '',
+  dyn: '', city: '',
 };
-const VMAIN = { lm: 'vLm = uv1; vTint = _tint.rgb;', vc: 'vBake = _bake; vTint = _tint.rgb;', dyn: 'vTint = vec3(1.);' };
+const VMAIN = { lm: 'vLm = uv1; vTint = _tint.rgb;', vc: 'vBake = _bake; vTint = _tint.rgb;', dyn: 'vTint = vec3(1.);', city: 'vTint = vec3(1.);' };
 const LIGHT = {
-  lm: `vec3 a0 = texture2D(uAmbTex, vLm).rgb; bakedAmb = a0*a0*uAmbR; sunMask = texture2D(uSunTex, vLm).r;`,
-  vc: `bakedAmb = vBake.rgb*vBake.rgb*uAmbR; sunMask = vBake.a;`,
-  dyn: `vec4 g0 = texture2D(uGrid, vec2((vWp.x-uGridBox.x)/(uGridBox.z-uGridBox.x), (-vWp.z-uGridBox.y)/(uGridBox.w-uGridBox.y)));
-        vec3 wn = inverseTransformDirection(normal, viewMatrix);
-        bakedAmb = g0.rgb*g0.rgb*uGridR*(.52+.48*wn.y); sunMask = g0.a;`,
+  lm: `vec3 a0 = texture2D(uAmbTex, vLm).rgb; bakedAmb = a0*a0*uAmbR; sunMask = texture2D(uSunTex, vLm).r * castBy(cityAt(vWp.xz).a, vWp.y + .35);`,
+  vc: `bakedAmb = vBake.rgb*vBake.rgb*uAmbR; sunMask = vBake.a * castBy(cityAt(vWp.xz).a, vWp.y + .35);`,
+  city: `sunTint = uSunT; cityLight(vWp, inverseTransformDirection(normal, viewMatrix), bakedAmb, sunMask);`,
+  dyn: `vec3 wn = inverseTransformDirection(normal, viewMatrix); vec2 ge = min(vec2(vWp.x-uGridBox.x, -vWp.z-uGridBox.y), vec2(uGridBox.z-vWp.x, uGridBox.w+vWp.z)); float gk = clamp(min(ge.x, ge.y)*.5, 0., 1.);
+        sunTint = mix(uSunT, vec3(1.), gk); cityLight(vWp, wn, bakedAmb, sunMask); if (gk > 0.) { vec4 g0 = texture2D(uGrid, vec2((vWp.x-uGridBox.x)/(uGridBox.z-uGridBox.x), (-vWp.z-uGridBox.y)/(uGridBox.w-uGridBox.y)));
+        bakedAmb = mix(bakedAmb, g0.rgb*g0.rgb*uGridR*(.52+.48*wn.y), gk); sunMask = mix(sunMask, g0.a * castBy(cityAt(vWp.xz).a, vWp.y + .35), gk); }`,
 };
 
 export function bake(mat, mode, o = {}) {
@@ -38,20 +47,18 @@ export function bake(mat, mode, o = {}) {
     let f = s.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2D uAmbTex, uSunTex, uGrid, uNoise; uniform float uAmbR, uGridR, uFill, uWet, uTime, uFogK; uniform vec4 uGridBox; uniform vec3 uFogSun, uSunDir, uFogCol;
       varying vec3 vTint; varying vec3 vWp; ${mode === 'lm' ? 'varying vec2 vLm;' : mode === 'vc' ? 'varying vec4 vBake;' : ''}
-      vec3 bakedAmb; float sunMask; float gWet = 0.; ${o.pars || ''}`)
+      ${CITYLIGHT}
+      vec3 bakedAmb; vec3 sunTint = vec3(1.); float sunMask; float gWet = 0.; ${o.pars || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.tint === false ? '' : 'diffuseColor.rgb *= vTint;'}\n${o.albedo || ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${o.metal || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${LIGHT[mode]}\n${o.normal || ''}`);
-    let lb = THREE.ShaderChunk.lights_fragment_begin.replaceAll('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunMask;');
+    let lb = THREE.ShaderChunk.lights_fragment_begin.replaceAll('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunMask * sunTint;');
     let lm = THREE.ShaderChunk.lights_fragment_maps
       .replace('irradiance += getIBLIrradiance( geometryNormal );', '')
       .replace('radiance += iblRadiance;', `radiance += iblRadiance * ${o.occ || 'clamp(dot(bakedAmb, vec3(.33))*2.2 + .12, 0., 1.)'};`);
     f = f.replace('#include <lights_fragment_begin>', lb).replace('#include <lights_fragment_maps>', `irradiance += bakedAmb * vec3(.93,1.,1.11) * PI * uFill;\n${lm}\n${o.post || ''}`)
-      .replace('#include <fog_fragment>', `
-        float fd = length(vWp - cameraPosition); vec3 fdir = (vWp - cameraPosition)/max(fd,.001);
-        float fk = 1. - exp(-fd*uFogK); vec3 fc = mix(uFogCol, uFogSun, pow(clamp(dot(fdir, uSunDir)*.5+.5,0.,1.), 3.));
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fk);`);
+      .replace('#include <fog_fragment>', FOG);
     s.fragmentShader = f;
   };
   mat.customProgramCacheKey = () => mode + (o.key || '');
@@ -63,7 +70,7 @@ const MACRO = `float mn = texture2D(uNoise, vWp.xz*.045).r*.6 + texture2D(uNoise
 const WALLM = `float mn = texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y)*.09).r*.6 + texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y*.35)*.37).r*.4; diffuseColor.rgb *= .72 + .56*mn;
   diffuseColor.rgb *= mix(.72, 1., smoothstep(0., 1.3, vWp.y));`;
 // clear lacquer / window glass: one sharp mirror sample of the street panorama
-export const COAT = (k, f0) => `{ vec3 cv = normalize(vWp - cameraPosition), cn = inverseTransformDirection(normal, viewMatrix); float cf = ${f0} + (1.-${f0})*pow(1.-clamp(dot(-cv,cn),0.,1.),5.); vec3 cr = reflect(cv, cn); vec2 cu = vec2(atan(cr.x,-cr.z)/6.2831853+.5, asin(clamp(cr.y,-1.,1.))/3.14159265+.5); reflectedLight.indirectSpecular += textureLod(uProbe, cu, 0.).rgb * cf * ${k}; }`;
+export const COAT = (k, f0) => `{ vec3 cv = normalize(vWp - cameraPosition), cn = inverseTransformDirection(normal, viewMatrix); float cf = ${f0} + (1.-${f0})*pow(1.-clamp(dot(-cv,cn),0.,1.),5.); vec3 cr = reflect(cv, cn); vec2 cu = vec2(atan(cr.x,-cr.z)/6.2831853+.5, asin(clamp(cr.y,-1.,1.))/3.14159265+.5); vec3 cc = textureLod(uProbe, cu, 0.).rgb; reflectedLight.indirectSpecular += mix(vec3(dot(cc, vec3(.3, .6, .1))), cc, .55) * cf * ${k}; }`;
 export const extras = {
   cobble: { key: 'cob', albedo: MACRO, rough: `float e = smoothstep(2.6, 4.7, abs(vWp.x)); float pn = texture2D(uNoise, vWp.xz*.075+.17).r;
       gWet = clamp(smoothstep(.50, .66, pn + e*.16) * uWet * 1.5, 0., 1.); roughnessFactor = mix(roughnessFactor, .16, gWet*.85); diffuseColor.rgb *= 1. - .48*gWet;`,

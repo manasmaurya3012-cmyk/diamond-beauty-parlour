@@ -27,9 +27,12 @@ sun = np.load(B + 'lm_sun.npy').astype('f4'); al = np.load(B + 'lm_all.npy').ast
 for i in range(len(Q)):
     u0, v0 = uv1[i].min(0); u1, v1 = uv1[i].max(0); x0, x1, y0, y1 = int(u0 * w) - 2, int(u1 * w + 1) + 2, int((1 - v1) * h) - 2, int((1 - v0) * h + 1) + 2; nm[max(y0, 0):y1, max(x0, 0):x1] = max(ndl[i], 0)
 half = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2, -1).mean((1, 3)); amb = np.maximum(al - half(sun), 0); amb = np.minimum(amb, R); sm = mask(sun, nm); webp(enc(amb), 'lm_amb.webp', 92); Image.fromarray((sm * 255 + .5).astype('u1')).save(OUT + 'lm_sun.webp', quality=88, method=6); print('lm_sun', os.path.getsize(OUT + 'lm_sun.webp') // 1024, 'amb mean', amb.mean((0, 1)))
-yc = P[:, :, 1].mean(1)
+yc = P[:, :, 1].mean(1); keep = P[:, :, 1].max(1) <= 361.6      # the city takes over from here
 for m in np.unique(M):
-    for c in np.unique(yc[M == m] // CH): s = (M == m) & (yc // CH == c); G.node(f'lm_{m}_{int(c)}', [G.cprim('lm|' + m, q2t(P[s]), np.repeat(n[s], 6, 0), q2t(U[s]), q2t(uv1[s]), tint=np.repeat(T[s], 6, 0))])
+    for c in np.unique(yc[M == m] // CH):
+        s = (M == m) & (yc // CH == c) & keep
+        if not s.any(): continue
+        G.node(f'lm_{m}_{int(c)}', [G.cprim('lm|' + m, q2t(P[s]), np.repeat(n[s], 6, 0), q2t(U[s]), q2t(uv1[s]), tint=np.repeat(T[s], 6, 0))])
 # ---- small street parts, light per corner
 Q = D['DT']; P = np.array([q[0] for q in Q]); U = np.array([q[1] for q in Q]); T = np.array([q[3] for q in Q], 'f8'); M = np.array([q[2] for q in Q]); n = np.load(B + 'dt_n.npy').astype('f8'); L = np.load(B + 'dt.npy').astype('f8').reshape(-1, 4, 6); amb = np.maximum(L[..., :3] - L[..., 3:], 0); msk = mask(L[..., 3:], (n @ sd)[:, None]); bk = np.concatenate([enc(amb), msk[..., None]], 2)
 yc = P[:, :, 1].mean(1); e1 = np.linalg.norm(P[:, 1] - P[:, 0], axis=1); e2 = np.linalg.norm(P[:, 3] - P[:, 0], axis=1); small = (np.minimum(e1, e2) < .135) & ~np.isin(M, ['win', 'glass', 'sign', 'fabric', 'bulb', 'curb']) & (np.maximum(e1, e2) < 6)
@@ -37,15 +40,18 @@ far = yc > 316
 for m in np.unique(M):
     for c in np.unique(yc[M == m] // CH):
         for sm_ in (False, True):
-            s = (M == m) & (yc // CH == c) & (small == sm_) & ~(far & small)
+            s = (M == m) & (yc // CH == c) & (small == sm_) & ~(far & small) & (P[:, :, 1].min(1) < 361.6)
             if s.any(): G.node(f'vc_{m}_{int(c)}' + ('~95' if sm_ else ''), [G.cprim('vc|' + m, q2t(P[s]), np.repeat(n[s], 6, 0), q2t(U[s]), bake=q2t(bk[s]), tint=np.repeat(T[s], 6, 0))])
 print('street tris', G.tris); t0 = G.tris
 # ---- props
-solid = [o for o in PR if o['mat'] != 'leaf' and o['lod'] != 'lo']; BK = pickle.load(open(B + 'props.pkl', 'rb')); near = {}; grp = {}
+solid = [o for o in PR if o['mat'] != 'leaf' and o['lod'] != 'lo']; BK = pickle.load(open(B + 'props.pkl', 'rb')); far_cut = lambda o: o['lod'] or o['p'][:, 1].mean() > 361.6; near = {}; grp = {}
 def corner(o, b):
     b = b.astype('f8'); key = np.concatenate([np.round(o['p'], 3), np.round(o['n'], 1)], 1).astype('f4'); v = np.ascontiguousarray(key).view(np.dtype((np.void, 24))).ravel(); _, inv = np.unique(v, return_inverse=True); c = np.bincount(inv); b = np.stack([np.bincount(inv, b[:, i]) / c for i in range(6)], 1)[inv]     # one light value per shared corner
     return np.concatenate([enc(np.maximum(b[:, :3] - b[:, 3:], 0)), mask(b[:, 3:], o['n'].astype('f8') @ sd)[:, None]], 1)
-for o, b in zip(solid, BK): assert len(o['p']) == len(b); o['b'] = corner(o, b)
+for o, b in zip(solid, BK):
+    assert len(o['p']) == len(b)
+    if not far_cut(o): o['b'] = corner(o, b)
+PR = [o for o in PR if not far_cut(o) or o['mat'] == 'leaf']; solid = [o for o in solid if not far_cut(o)]     # parked cars are live vehicles
 for o in solid:
     if o['lod'] == 'hi': near.setdefault(o['car'], []).append(o)
 for o in PR:

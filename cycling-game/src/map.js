@@ -1,0 +1,9 @@
+// Small round map, turned so that ahead is up. The whole city is drawn once, then only copied.
+import { LAND, OLDB, COLS, CW, ROWS } from './plan.js';
+export class MiniMap {
+  constructor(cv, P) {
+    const k = this.k = 1, W = this.w = (LAND.x1 - LAND.x0) * k, H = this.h = (LAND.y1 - LAND.y0) * k, o = this.o = document.createElement('canvas'); o.width = W; o.height = H; const c = o.getContext('2d'), X = (x) => (x - LAND.x0) * k, Y = (y) => (LAND.y1 - y) * k, poly = (pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); c.closePath(); c.fill(); }; this.X = X; this.Y = Y;
+    c.fillStyle = '#4b4a49'; c.fillRect(0, 0, W, H); for (const s of P.slabs) poly(s.pts, s.hex ? '#b9aa92' : '#8d8881'); for (const l of P.lawns) poly(l.pts, '#5f7a45'); for (const [x0, y0, x1, y1] of OLDB) poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#c9bca6'); for (const b of P.blds) poly(b.pts, '#c9bca6'); poly(P.wedge.pts, '#f0b35a'); const t = P.tower, r = t.r; poly([[t.x - r, t.y - r], [t.x + r, t.y - r], [t.x + r, t.y + r], [t.x - r, t.y + r]], '#8fc3e8'); poly([[-10, -62], [10, -62], [10, -54], [-10, -54]], '#fff'); void COLS; void CW; void ROWS; this.cv = cv; this.c = cv.getContext('2d'); this.n = 0;
+  }
+  draw(x, z, yaw, dots, span = 120) { if (this.n++ % 3) return; const c = this.c, S = this.cv.width, s = S / span, y = -z; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#2f5468'; c.fillRect(0, 0, S, S); c.translate(S / 2, S * .60); c.scale(s, s); c.rotate(yaw); c.translate(-this.X(x), -this.Y(y)); c.drawImage(this.o, 0, 0); for (const [a, b, col, r] of dots) { c.fillStyle = col; c.beginPath(); c.arc(this.X(a), this.Y(-b), r, 0, 7); c.fill(); } c.restore(); c.setTransform(1, 0, 0, 1, S / 2, S * .60); c.fillStyle = '#fff'; c.strokeStyle = '#0008'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -11); c.lineTo(8, 9); c.lineTo(0, 4); c.lineTo(-8, 9); c.closePath(); c.fill(); c.stroke(); }
+}

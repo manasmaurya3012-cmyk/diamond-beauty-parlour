@@ -1,17 +1,20 @@
 # Golden Hour Ride
 
-First-person cycling game for a phone browser: one 300 m New York style street at golden hour. Plain Three.js page, no build step.
+A phone-browser game in an invented New York style city at golden hour: walk, ride the bike, drive any car. Plain Three.js page, no build step.
 
 Run locally: `python3 -m http.server 8123` in this folder, then open `http://localhost:8123/`.
 
 - `index.html`, `src/` – the game. `vendor/` – three.js and Tweakpane. `assets/` – everything the page loads.
 - `tools/` – how the assets were made, in order: `fetch.py`, `alpha.py`, `tex.py`, `shops.py`, `atlas.py`, `street.py`, `trees.py`, `cars.py`, `props.py`, `bake.py`, `export_world.py`, `pedlod.py`, `pack.sh` (which also turns the models into `*.gltf.json`, because the page host does not serve `.glb`). They need Blender as a Python module (`pip install bpy`) and a scratch folder in `SCRATCH`.
-- `tools/collide.py` turns the real street geometry into `assets/collide.json` (walls, poles, furniture, walking lines). `src/physics.js` is the collision code, `src/level.js` sets up the street with it. `tools/physics.cjs` rides a careless robot around and reports every overlap.
+- `tools/collide.py` turns the real street geometry into `assets/collide.json` (walls, poles, furniture, walking lines). `src/physics.js` is the collision code, `src/level.js` sets up the whole map with it.
+- City: `src/plan.js` lays out blocks, landmarks, roads and street things; `src/city.js` builds it in 380 m tiles; `src/light.js` works out its shade; `src/pools.js` draws repeated things. Its assets come from `tools/arch.py`, `kit.py`, `sky2.py`, `ground.py`, `facades.py`, `drive.py`.
+- `src/walk.js`, `src/bike.js`, `src/cars.js` are the three ways to move (`cars.js` also has traffic and lights), `src/people.js` the crowd.
+- `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
 - `tools/play.cjs` takes phone-sized screenshots, `tools/touch.cjs` plays the page with real touch events (Playwright).
 
-Light: sky, bounce and sun shadows are baked in Blender Cycles (textures for walls and ground, per vertex for small parts). The sun's highlight, the rider's shadow and pedestrians' shadows are live.
+Light: sky, bounce and sun shadows are baked in Blender Cycles (textures for walls and ground, per vertex for small parts). The sun's highlight and shadows close to the player are live. The rest of the city is lit in the shader from a shadow-height map.
 
-Dev address: `index.html?dev&z=60&x=0.7&v=6` starts at a given spot.
+Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tools/see.cjs`).
 
 ## Credits
 
