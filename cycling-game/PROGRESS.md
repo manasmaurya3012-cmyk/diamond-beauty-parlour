@@ -17,7 +17,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 3. **Imarat ki chhat par helicopter utaarna.**
 4. **Khoye hue 20 sunehre lattu (golden tops)** poore sheher me chhupe, har ek par paisa.
 5. **Mausam ka asar:** baarish aur barf me gaadi zyada phisalti hai.
-6. **Roz ka mausam apne aap badle,** par phone se roka bhi ja sake.
+6. **Roz ka mausam apne aap badle.** (Settings se mausam aur time ke button user ke kehne par hata diye gaye.)
 7. **Bheed ka dar:** ladai ya tez gaadi dekh kar log bhaagte hain.
 8. **Chadhna aur koodna (vault):** kam oonchi deewar, railing ya gaadi ke upar se Jump dabakar nikal sakte ho; paani se jetty par bhi chadh sakte ho.
 9. **Gawah (witness):** koi dekhega tabhi police ko phone jaata hai. Sunsaan jagah par police nahi aati.
@@ -42,7 +42,7 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 
 | # | Kaam | Haal |
 |---|---|---|
-| 1 | Din-raat, taare, chaand, jalti khidkiyan, lamp, headlight, time slider | [x] |
+| 1 | Din-raat, taare, chaand, jalti khidkiyan, lamp, headlight; din-raat apne aap | [x] |
 | 1 | Baarish, kohra, barf | [x] |
 | 1 | Asli samundar: lehrein, parchhai, kshitij tak | [x] |
 | 2 | Bada sheher: Times Square jaisa chauraha, nadi, lamba pul, highway, port, beach, pier, railing, naav, panchhi | [x] |
@@ -58,6 +58,13 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 6 | Phone (map, missions), menu, pause, settings, auto-save | [x] |
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [x] |
 | 8 | Poora test aur phone ke liye halka karna (asli phone ki FPS abhi nahi napi) | [~] |
+
+### Din-raat aur mausam (22 Dec 2026 ka badlav)
+
+- Sab `src/sky.js` me. Poora din = 8 asli minute: `pace()` 5:12 se 17:36 tak 4 minute (sunrise ke saath), baaki 4 minute raat (sunset ke saath).
+- Chaand ki apni disha hai (`uMoonD`): `RISE` 18:12 par poorab se, dakshin se hokar, `SET` 6:06 par pashchim me. Sirf ghane badal use chhupate hain (`cover` .80 se .95).
+- Mausam: `Sky.next()` agla mausam aur kitni der chunta hai (naap: saaf 69%, badal 11%, baarish 10%, barf 5%, kohra 5%). Pehle badal aate hain, phir baarish/barf.
+- Test ke liye `game.S.cycle = false` ghadi aur mausam rokta hai, `game.S.hour` aur `game.S.weather` set kar sakte ho. Yeh menu me nahi hain.
 
 ### Part 2 kahan hai (code)
 
