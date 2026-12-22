@@ -26,6 +26,7 @@ export class Post {
         c+=(h(vUv*vec2(1311.,737.)+fract(time)*7.)-.5)*grain; gl_FragColor=vec4(c,1.); }`,
       { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.27 }, grain: { value: .028 }, px: { value: new THREE.Vector2() } });
   }
+  smooth(n) { this.main.samples = n; this.main.dispose(); }      // edge smoothing, fewer samples for weak phones
   size(w, h) { this.main.setSize(w, h); for (let i = 0; i < 3; i++) { const k = 4 << i; const x = Math.max(2, w / k | 0), y = Math.max(2, h / k | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); } }
   pass(m, to) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }
   render(scene, cam) {
