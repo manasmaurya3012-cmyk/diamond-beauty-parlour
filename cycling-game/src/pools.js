@@ -38,7 +38,7 @@ const mat = (x, y, z, yaw, sx = 1, sy = sx, sz = sx) => TM.compose(TP.set(x, z, 
 // ---- everything that stands still in the city
 export class Furniture {
   constructor(scene, P, world, G, M, inst, gz) {
-    this.sets = []; const S = (name, lods, o = {}) => { const s = { name, items: [], lods: lods.map(([geo, m, cap, far, k = {}]) => ({ pools: (Array.isArray(geo) ? geo : [geo]).map((g, i) => new Pool(scene, g, Array.isArray(m) ? m[i] : m, cap, k)), far })), ...o }; this.sets.push(s); return s; };
+    this.scene = scene; this.sets = []; const S = (name, lods, o = {}) => { const s = { name, items: [], lods: lods.map(([geo, m, cap, far, k = {}]) => ({ pools: (Array.isArray(geo) ? geo : [geo]).map((g, i) => new Pool(scene, g, Array.isArray(m) ? m[i] : m, cap, k)), far })), ...o }; this.sets.push(s); return s; };
     const add = (s, x, y, M4, a = 0, b = 0, c = 0, d = 0) => s.items.push({ x, y, m: new Float32Array(M4), a, b, c, d }), pr = (n, i = 0) => { const o = G.kit.getObjectByName(n); return (o.isMesh ? o : o.children[i]).geometry; }, SH = { shadow: true, receive: true };
     const leafDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: G.leaf, alphaTest: .4, side: THREE.DoubleSide }), bark = M.kit, lf = M.leaf;
     const T = [0, 1, 2].map((k) => S('tree' + k, [[[pr('tree' + k, 0), pr('tree' + k, 1)], [bark, lf], 60, 26, SH], [[pr(`tree${k}_mid`, 0), pr(`tree${k}_mid`, 1)], [bark, lf], 260, 95], [[pr(`tree${k}_lo`, 0), pr(`tree${k}_lo`, 1)], [bark, lf], 1300, 420, {}]], { big: 1 })); for (const t of T) { t.lods[0].pools[1].mesh.customDepthMaterial = leafDepth; t.lods[0].pools[1].mesh.receiveShadow = false; }
@@ -52,6 +52,9 @@ export class Furniture {
     const tank = S('tank', [[pr('tank'), M.kit, 40, 130], [pr('tank_lo'), M.kit, 200, 800]], { big: 1 }), fire = S('fire', [[pr('fire'), M.kit, 120, 60], [pr('fire_lo'), M.kit, 700, 230]]);
     for (const [x, y, z, yaw, s] of inst.tank) add(tank, x, y, mat(x, y, z, yaw, s)); for (const [x, y, z, yaw] of inst.fire) add(fire, x, y, mat(x, y, z, yaw)); this.k = 0;
   }
+  // further kinds of things, added after the city is built
+  kind(name, geo, mat, cap, far, k = {}) { const s = { name, items: [], lods: [{ pools: [new Pool(this.scene, geo, mat, cap, k)], far }] }; this.sets.push(s); return s; }
+  item(s, x, y, z, yaw, a = 0, b = 0, c = 0, d = 0) { s.items.push({ x, y, m: new Float32Array(mat(x, y, z, yaw)), a, b, c, d }); }
   // refill when the view has moved or turned enough
   update(cam, k, fly, now) {
     const x = cam.position.x, y = -cam.position.z, yaw = Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]); if (!now && this.px !== undefined && Math.hypot(x - this.px, y - this.py) < 7 && Math.abs(Math.atan2(Math.sin(yaw - this.pyaw), Math.cos(yaw - this.pyaw))) < .22 && k === this.lk) { if (!this.todo?.length) return; } else { this.px = x; this.py = y; this.pyaw = yaw; this.lk = k; this.todo = this.sets.slice(); }

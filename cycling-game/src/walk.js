@@ -9,7 +9,7 @@ const UP = new THREE.Vector3(0, 1, 0), sm = (a, b, x) => { x = Math.max(0, Math.
 export class Walker {
   constructor(hero, world) { this.hero = hero; this.mesh = hero.mesh; this.world = world; this.kind = 'player'; this.r = .28; this.shape = BODY; this.seq = null; Object.assign(this, { x: 0, z: 0, yaw: 0, cy: 0, el: .10, v: 0, y: 0, h: 0, vx: 0, vz: 0, air: null, off: .38 }); this.q = new THREE.Quaternion(); this.o = new THREE.Vector3(); }
   get ph() { return this.hero.ph * Math.PI * 2; } get moving() { return this.v > .3; }
-  put(x, z, yaw) { this.x = x; this.z = z; this.yaw = this.cy = yaw; this.vx = this.vz = this.v = this.h = 0; this.air = null; this.seq = null; this.off = .38; this.el = .10; this.y = this.gy = this.world.height(x, z); this.w = this.av = this.wind = 0; this.hero.ghost(false); this.mesh.visible = true; this.hero.fade = 0; this.hero.m.reset(); this.pose(.001); }
+  put(x, z, yaw, y) { this.x = x; this.z = z; this.yaw = this.cy = yaw; this.vx = this.vz = this.v = this.h = 0; this.air = null; this.seq = null; this.off = .38; this.el = .10; this.y = this.gy = this.world.height(x, z, y); this.w = this.av = this.wind = 0; this.hero.ghost(false); this.mesh.visible = true; this.hero.fade = 0; this.hero.m.reset(); this.pose(.001); }
   jump() { if (this.seq || this.air !== null || this.wind > 0 || this.hero.m.jump?.s === 'wind') return; this.wind = this.hero.m.leap(this.v); }
   // v: speed along the facing
   pose(dt, look = 0) {
@@ -31,7 +31,7 @@ export class Walker {
     if (this.wind > 0) { this.wind -= dt; if (this.wind <= 0) { this.air = 3.25; this.h = 0; this.left = true; } }
     if (this.air !== null) { this.h += this.air * dt - 4.9 * dt * dt; this.air -= 9.8 * dt; if (this.h <= 0 && this.air < 0) { this.h = 0; this.air = null; this.landed = true; } }
     const x0 = this.x, z0 = this.z; this.move(dt); const got = Math.min(6, Math.hypot(this.x - x0, this.z - z0) / dt); this.v0 = Math.min(v, got + .25 + (v - got) * .6); this.v = ease(this.v, Math.min(v, got), 18, dt);
-    this.gy = ease(this.gy, this.world.height(this.x, this.z), 14, dt); this.y = this.gy; this.pose(dt, near);
+    this.gy = ease(this.gy, this.world.height(this.x, this.z, this.gy), 14, dt); this.y = this.gy; this.pose(dt, near);
   }
   move(dt, skip) {
     const f = skip ? (s) => s !== skip : null, n = Math.max(1, Math.ceil(Math.hypot(this.vx, this.vz) * dt / .08)), x0 = this.x, z0 = this.z; for (let i = 0; i < n; i++) { this.x += this.vx * dt / n; this.z += this.vz * dt / n; if (!this.world.solve(this, BODY, (c) => { const q = this.vx * c.nx + this.vz * c.nz; if (q < 0) { this.vx -= q * c.nx; this.vz -= q * c.nz; if (c.s.kind === 'person') { c.s.shove?.(this, .4, c); this.met = true; } } }, this, f)) { this.x = this.gx ?? x0; this.z = this.gz ?? z0; this.vx = this.vz = 0; break; } this.gx = this.x; this.gz = this.z; }
@@ -50,7 +50,7 @@ export class Walker {
     const q = this.seq, b = q.b, h = this.hero; q.t += dt; b.camdt = dt;
     if (q.k === 'go') {
       const [l, f] = q.w[0], [x, z] = this.by(b, l, f), dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz), last = q.w.length === 1, sp = Math.min(1.5, .25 + d * (last ? 2.6 : 5)); this.vx = ease(this.vx, d ? dx / d * sp : 0, 12, dt); this.vz = ease(this.vz, d ? dz / d * sp : 0, 12, dt); const x0 = this.x, z0 = this.z; if (d < sp * dt * 1.2) { this.x = x; this.z = z; } else { this.move(dt, b); } this.v = ease(this.v, Math.max(0, -(Math.sin(this.yaw) * (this.x - x0) + Math.cos(this.yaw) * (this.z - z0)) / dt), 12, dt);
-      const face = last || (q.w.length === 2 && d < .5) ? b.yaw : Math.atan2(-dx, -dz), w = wrap(face - this.yaw), tn = Math.max(-4 * dt, Math.min(4 * dt, w * Math.min(1, dt * 8))); this.w = tn / dt; this.yaw += tn; this.gy = this.y = ease(this.y, this.world.height(this.x, this.z), 14, dt); this.pose(dt);
+      const face = last || (q.w.length === 2 && d < .5) ? b.yaw : Math.atan2(-dx, -dz), w = wrap(face - this.yaw), tn = Math.max(-4 * dt, Math.min(4 * dt, w * Math.min(1, dt * 8))); this.w = tn / dt; this.yaw += tn; this.gy = this.y = ease(this.y, this.world.height(this.x, this.z, this.gy), 14, dt); this.pose(dt);
       if (last ? d < .012 && Math.abs(w) < .03 : d < .10) { if (!last) q.w.shift(); else { this.yaw = b.yaw; this.x = x; this.z = z; this.v = this.vx = this.vz = 0; this.pose(.001); this.w = 0; Object.assign(q, { k: 'on', t: 0, A: this.beside(b, q.sd, true), y: this.y }); b.footSide = b.side = q.sd; b.fd = 1; } } else if (q.t > 6) { this.seq = null; this.failed = true; }
       return;
     }
@@ -61,7 +61,7 @@ export class Walker {
       if (u >= 1) { if (q.k === 'on') { this.seq = null; this.done = 'on'; } else { h.blendFrom(.2); Object.assign(q, { k: 'away', t: 0 }); h.m.reset(); this.w = this.v = this.v0 = 0; this.done = 'off'; } } return;
     }
     // step clear of the bike before the stick takes over
-    const [x, z] = this.by(b, q.sd * .98, .05), dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz), sp = Math.min(.9, .2 + d * 4, q.t * 5); if (d < .015 || q.t > 1.5) { this.seq = null; this.vx = this.vz = 0; } else { this.vx = dx / d * sp; this.vz = dz / d * sp; this.x += dx / d * Math.min(d, sp * dt); this.z += dz / d * Math.min(d, sp * dt); } this.v = 0; this.gy = this.y = ease(this.y, this.world.height(this.x, this.z), 14, dt); this.pose(dt);
+    const [x, z] = this.by(b, q.sd * .98, .05), dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz), sp = Math.min(.9, .2 + d * 4, q.t * 5); if (d < .015 || q.t > 1.5) { this.seq = null; this.vx = this.vz = 0; } else { this.vx = dx / d * sp; this.vz = dz / d * sp; this.x += dx / d * Math.min(d, sp * dt); this.z += dz / d * Math.min(d, sp * dt); } this.v = 0; this.gy = this.y = ease(this.y, this.world.height(this.x, this.z, this.gy), 14, dt); this.pose(dt);
   }
   camera(cam, inside, S) {
     this.fp = !!inside;    if (inside && !this.seq) { this.hero.ghost(true); const k = Math.min(1, this.v / 1.4) * S.bob; cam.position.set(this.x + Math.cos(this.cy) * Math.sin(this.ph) * .014 * k, this.y + this.h + 1.64 + Math.cos(this.ph * 2) * .014 * k, this.z); cam.rotation.set(-this.el, this.cy, 0, 'YXZ'); cam.fov = S.fov + 6; return; }

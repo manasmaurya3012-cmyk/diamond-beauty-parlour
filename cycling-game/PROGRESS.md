@@ -30,9 +30,9 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 1 | Din-raat, taare, chaand, jalti khidkiyan, lamp, headlight, time slider | [x] |
 | 1 | Baarish, kohra, barf | [x] |
 | 1 | Asli samundar: lehrein, parchhai, kshitij tak | [x] |
-| 2 | Bada sheher: Times Square jaisa chauraha, nadi, lamba pul, highway, port, beach, pier, railing, naav, panchhi | [ ] |
-| 2 | Police station, hospital, fire station, petrol pump, garage, showroom, bank, school, stadium, airport, parking, bazaar | [ ] |
-| 2 | Tukdon me loading (chunk), door ki cheezein halki | [ ] |
+| 2 | Bada sheher: Times Square jaisa chauraha, nadi, lamba pul, highway, port, beach, pier, railing, naav, panchhi | [x] |
+| 2 | Police station, hospital, fire station, petrol pump, garage, showroom, bank, school, stadium, airport, parking, bazaar | [x] |
+| 2 | Tukdon me loading (chunk), door ki cheezein halki | [x] |
 | 3 | Motorbike, scooter, bus, truck, police car, ambulance, naav, helicopter | [ ] |
 | 3 | Dent, toota kaanch aur light, girta bumper, dhuan; cycle mudna aur rider girna; garage repair | [ ] |
 | 4 | Tairna, baithna, mukka, laat, block, dodge | [ ] |
@@ -44,8 +44,16 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [ ] |
 | 8 | Poora test aur phone ke liye halka karna | [ ] |
 
+### Part 2 kahan hai (code)
+
+- `src/far.js`: naye ilaakon ka data (East bank, airport, pul, beach, khaas imaratein). `src/places.js`: unki shakal (pul, pier, port, stadium, airport, boards). `src/harbour.js`: ferry, naav, gull, kabootar. `src/cells.js`: chunk loading. `src/build.js`: modelling ke chhote auzaar.
+- `src/physics.js` ab oonchai samajhta hai: pul ke upar aur neeche alag, chhat par khade ho sakte ho. Metro bhi isi par banegi.
+- Test: `node tools/world.cjs` (dono pul gaadi se, pier, jetty, beach paidal).
+
 ### Jo bhaari hai (saaf baat)
 
+- **Sheher ka naksha 3.1 km x 1.8 km hai:** beech ka island, East bank, airport. Uttar, aur sabse door ke kinare sirf dikhte hain; wahan ja nahi sakte. Poora asli New York phone par nahi chalega.
+- **Imaraton ke andar abhi nahi ja sakte** (hospital, bank, school, stadium ke bahar tak; stadium ka maidan khula hai).
 - **Suraj ki disha poore din ek hi rehti hai.** Roshni ka rang, tezi aur aasman badalta hai, par parchhai ghoomti nahi. Purani gali ki roshni Blender me pehle se bani hai aur hilti dhoop phone ke liye bahut bhaari hai.
 - **Player ki nayi photo nahi mili.** Is message ki chaaron photo sheher ki thin. Player pehle wali photo se bana hua hi hai.
 

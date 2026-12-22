@@ -47,7 +47,7 @@ export class Bike {
     c.strokeStyle = '#eef4ff'; c.lineWidth = 6; c.strokeRect(366, 50, 84, 40); c.fillRect(450, 60, 9, 20); c.fillRect(375, 59, 24, 22); c.fillRect(405, 59, 24, 22); for (let i = 0; i < 16; i++) { c.fillStyle = i < Math.round(v / 9.5 * 16) ? '#eef4ff' : '#2a313b'; c.fillRect(48 + i * 26.4, 258, 19, 20); } if (back) { c.fillStyle = '#ffb257'; c.textAlign = 'left'; c.font = '700 96px Roboto,Arial,sans-serif'; c.fillText('R', 48, 120); } this.scr.needsUpdate = true;
   }
   // height the axles ride at: a wheel starts to climb a kerb before its centre reaches it
-  ride() { const s = Math.sin(this.yaw), c = Math.cos(this.yaw), h = this.world.height, f = .93, r = -.19; return [h(this.x - s * f, this.z - c * f), h(this.x - s * r, this.z - c * r)]; }
+  ride() { const s = Math.sin(this.yaw), c = Math.cos(this.yaw), W = this.world, y = this.y ?? undefined, f = .93, r = -.19; return [W.height(this.x - s * f, this.z - c * f, y), W.height(this.x - s * r, this.z - c * r, y)]; }
   update(dt) {
     const k = keys; this.t += dt; const g = 9.81, up = this.w > .06, sp = Math.abs(this.v);
     // ---- legs and brakes build up and let go, they are not switches

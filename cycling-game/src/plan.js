@@ -1,6 +1,7 @@
 // The city as data: streets, blocks, buildings, trees, lamps, parked cars. No graphics in here, so the map, the physics and the tools all read the same plan.
 // Metres. x = east, y = north (three.js z is -y). The hand-built brick street keeps its place on x = 0, y -26..361.
 import { FAC } from './facades.js';
+import * as FAR from './far.js';
 export const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const LAND = { x0: -592, y0: -426, x1: 477, y1: 987 }, SEA = -2.4, KERB = .15;
 const L = Object.fromEntries(FAC.map((f, i) => [f.name, i])), fh = (l) => FAC[l].th / FAC[l].ny, B = { shops0: 0, shops1: 1, shops2: 2, plate: 3, lobby: 4, house: 5, rustic: 6, service: 7 };
@@ -15,7 +16,7 @@ export const OLDB = [];   // footprints of the hand-built houses: x0, y0, x1, y1
 
 export function plan() {
   const R = rng(77), pick = (a) => a[R() * a.length | 0], U = (a, b) => a + R() * (b - a);
-  const P = { slabs: [], lawns: [], hex: [], blds: [], trees: [], lamps: [], signals: [], props: [], cars: [], marks: [], blocks: [], nodes: [], edges: [], stands: [], people: [] };
+  const P = { lands: [{ ...LAND, gaps: [['e', 533.4, 548.6, 1], ['w', 533.4, 548.6, 1], ['s', FAR.SAND.x0, FAR.SAND.x1, 2], ...FAR.JETTY.map(([x]) => ['s', x - 1.6, x + 1.6, 1])] }, { ...FAR.EAST, gaps: [['w', 533.4, 548.6, 1]] }, { ...FAR.WEST, gaps: [['e', 533.4, 548.6, 1]] }], marksB: [], slabs: [], lawns: [], hex: [], blds: [], trees: [], lamps: [], signals: [], props: [], cars: [], marks: [], blocks: [], nodes: [], edges: [], stands: [], people: [] };
   const slab = (pts, o = {}) => P.slabs.push({ pts, ...o }), rc = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
   // rounded kerb corners
   const round = (x0, y0, x1, y1, r = 3) => { const o = []; for (const [cx, cy, a] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]]) for (let k = 0; k < 4; k++) { const t = (a + k * 30) * Math.PI / 180; o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return o; };
@@ -47,6 +48,7 @@ export function plan() {
   const link = (a, b, w, o) => { if (a === undefined || b === undefined) return; const e = P.edges.length; P.edges.push({ a, b, w, ...o }); P.nodes[a].out.push(e); P.nodes[b].out.push(e); };
   COLS.forEach((_, i) => { for (let j = 0; j < ROWS.length - 1; j++) { if (i === 5 && j === 2) continue; let k = j + 1; if (!has(i, j)) continue; while (k < ROWS.length && !has(i, k)) k++; link(id[i + ',' + j], id[i + ',' + k], hw(i, (ROWS[j] + ROWS[k]) / 2), { v: 1, quiet: i === 5 && j >= 3 && j < 6 }); } });
   ROWS.forEach((_, j) => { for (let i = 0; i < COLS.length - 1; i++) if (has(i, j) && has(i + 1, j)) link(id[i + ',' + j], id[i + 1 + ',' + j], RH[j], { v: 0 }); });
+  const H = { id, node: (n) => { n.out = []; P.nodes.push(n); return P.nodes.length - 1; }, link, claim, block, bld, tall, rc, slab, round, pick, U, R }; FAR.roads(P, H); FAR.lots(P, H);
 
   // ---------------- blocks
   const inset = 4;
@@ -99,8 +101,9 @@ export function plan() {
   { const pts = [[-108.5, 547.5], [-29.5, 547.5], [-28.4, 549.5], [wk(633) - 13.2, 633], [wk(633) - 15, 635], [-108.5, 635]]; slab(pts); P.blocks.push({ x0: -108.5, y0: 547.5, x1: -28, y1: 635, walk: false }); const q = (y) => wk(y) - 17.6; const pr = (y0, y1, style, fl, base) => bld({ pts: [[-104.5 + 22, y0], [q(y0), y0], [q(y1), y1], [-104.5 + 22, y1]], style, base, tiers: [{ z0: 0, h: tall(style, fl) }], cornice: 1.2, e: [y0 < 552 ? 1 : 0, 1, y1 > 630 ? 1 : 0, 0] }); pr(551.5, 578, 'limestone', 11, 'plate'); pr(578, 604, 'tawny', 13, 'shops0'); pr(604, 631, 'pale', 10, 'shops2'); rowOf(-104.5, 551.5, -82.5, 631, 'w', Z.flat, [1, 1]); }
   blockAt(14.5, 547.5, 108.5, 635, (a, b, c, d) => ring(a, b, c, d, Z.flat), { iw: 7.5 });
   // --- promenade round the island
-  const D = LAND; slab(rc(D.x0, D.y0, -563, D.y1), { sea: 1 }); slab(rc(453, D.y0, D.x1, D.y1), { sea: 1 }); slab(rc(-563, D.y0, 453, -402), { sea: 1 }); slab(rc(-563, 963, 453, D.y1), { sea: 1 });
+  const D = LAND; slab(rc(D.x0, D.y0, -563, 534.5), { sea: 1 }); slab(rc(D.x0, 547.5, -563, D.y1), { sea: 1 }); slab(rc(453, D.y0, D.x1, 534.5), { sea: 1 }); slab(rc(453, 547.5, D.x1, D.y1), { sea: 1 }); slab(rc(-563, D.y0, 453, -402), { sea: 1 }); slab(rc(-563, 963, 453, D.y1), { sea: 1 });
   for (let y = D.y0 + 20; y < D.y1 - 10; y += 21) for (const [x, k] of [[-580, 1], [466, -1]]) { P.trees.push([x + 4 * k, y, R() * 3 | 0, U(.8, 1.2), R()]); P.lamps.push([x + 9 * k, y + 10]); if (R() < .6) P.props.push(['bench', x - 6 * k, y + 5, k * Math.PI / 2]); } for (let x = -540; x < 440; x += 21) for (const [y, k] of [[-416, 1], [976, -1]]) { P.trees.push([x, y + 3 * k, R() * 3 | 0, U(.8, 1.2), R()]); P.lamps.push([x + 10, y + 9 * k]); if (R() < .6) P.props.push(['bench', x + 5, y - 5 * k, k > 0 ? 0 : Math.PI]); }
+  Object.assign(H, { blockAt, ring, rowOf, towers, park, Z }); FAR.build(P, H); P.marks.push(...P.marksB);
 
   // ---------------- paint, signals, kerbside things
   const q = (x0, y0, x1, y1, c) => P.marks.push([[x0, y0], [x1, y0], [x1, y1], [x0, y1], c]), line = (a, b, w, c) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d * w / 2, ny = (b[0] - a[0]) / d * w / 2; P.marks.push([[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny], c]); };
@@ -112,7 +115,7 @@ export function plan() {
       if (dy) { if (main && dy > 0) continue; const w = main ? 4.8 : n.a, cx = main ? 0 : n.x, y = n.y + dy * (n.b + (main ? -1 : 1.2)), x0 = cx - w + .4; for (let x = x0; x < cx + w - .5; x += 1.1) q(x, Math.min(y, y + dy * 3), x + .55, Math.max(y, y + dy * 3), 0); if (!main) q(dy > 0 ? cx - w + .3 : cx + .1, y + dy * 4.2 - .2, dy > 0 ? cx - .1 : cx + w - .3, y + dy * 4.2 + .2, 0); }
       else { const h = n.b, x = n.x + dx * (n.a + 1.2); for (let y = n.y - h + .4; y < n.y + h - .5; y += 1.1) q(Math.min(x, x + dx * 3), y, Math.max(x, x + dx * 3), y + .55, 0); q(x + dx * 4.2 - .2, dx > 0 ? n.y + .1 : n.y - h + .3, x + dx * 4.2 + .2, dx > 0 ? n.y + h - .3 : n.y - .1, 0); }
     }
-    if (n.i > 0 && n.i < COLS.length - 1 && n.j > 0 && n.j < ROWS.length - 1 && !main && !(n.i === 5 && n.j === 3)) { n.light = (n.i * 7 + n.j * 3) % 5 / 5; for (const [dx, dy] of dirs) P.signals.push({ x: n.x - dx * (n.a + 1.1) + dy * -(n.a + 1.1) * -1 * (dx ? 0 : 1) * -1, y: n.y - dy * (n.b + 1.1), dx, dy, n: k }); }
+    if (n.i >= 20 ? n.sig : n.i > 0 && n.i < COLS.length - 1 && n.j > 0 && n.j < ROWS.length - 1 && !main && !(n.i === 5 && n.j === 3)) { n.light = (n.i * 7 + n.j * 3) % 5 / 5; for (const [dx, dy] of dirs) P.signals.push({ x: n.x - dx * (n.a + 1.1) + dy * -(n.a + 1.1) * -1 * (dx ? 0 : 1) * -1, y: n.y - dy * (n.b + 1.1), dx, dy, n: k }); }
   });
   // signal poles: far right corner seen from each approach, arm reaching over the road
   P.signals = P.signals.map((s) => { const n = P.nodes[s.n], fx = -s.dx, fy = -s.dy, rx = fy, ry = -fx; return { x: n.x + fx * (n.a + .9) + rx * (n.a + .9), y: n.y + fy * (n.b + .9) + ry * (n.b + .9), yaw: Math.atan2(-fx, fy), axis: s.dy ? 1 : 0, ph: n.light, arm: Math.min(8, (s.dy ? n.a : n.b) + 1) }; });
@@ -123,7 +126,7 @@ export function plan() {
   // main avenue: green cycle lane and lane lines like the photo
   for (let y = 384; y < 398; y += 3.2) P.marks.push([[-.9, y], [1.3, y], [1.3, y + 1.6], [-.9, y + 1.6], 2]); q(-.9, 398, 1.3, 532, 2); for (const x of [-1.05, 1.45]) dash([x, 384], [x, 532], .14, 0, 1.4, 1.6); q(-.9, 562, 1.3, 632, 2); for (const x of [-4.8, 5.2, 9.6]) dash([x, 404], [x, 530], .13, 0); for (const x of [-4.8, 5.2, 9.6]) dash([x, 564], [x, 630], .13, 0); line([-2.3, 370.5], [-9.7, 387], .24, 0); line([-4.3, 371.6], [-9.6, 383], .24, 0); line([-9.6, 383], [-17, 391], .24, 0); line([-26.6, 430], [-17, 391], .24, 0); line([-37.4, 388], [-24, 372], .22, 0); line([-31.8, 400], [-29.6, 384], .2, 0); dash([-32, 404], [-32, 530], .13, 0); for (let k = 0; k < 18; k++) q(-8.1 + k * 1.24, 535.5, -7.5 + k * 1.24, 539, 0); for (const [x, y] of [[-20, 379], [-7.9, 383], [.2, 420], [.2, 480]]) P.marks.push([[x - .9, y], [x + .9, y], [x + .9, y + 2.2], [x - .9, y + 2.2], 3]);
   for (const e of P.edges) {
-    const a = P.nodes[e.a], b = P.nodes[e.b]; if (e.quiet || (a.i === 5 && b.i === 5 && a.y === 372)) continue; const old = !e.v && (a.j === 4 || a.j === 5) && Math.min(Math.abs(a.x), Math.abs(b.x)) < 1;
+    const a = P.nodes[e.a], b = P.nodes[e.b]; if (e.quiet || e.deck || (a.i === 5 && b.i === 5 && a.y === 372)) continue; const old = !e.v && (a.j === 4 || a.j === 5) && Math.min(Math.abs(a.x), Math.abs(b.x)) < 1;
     const p = e.v ? [(a.x + b.x) / 2, a.y + a.b + 6] : [a.x + a.a + 6, a.y], r = e.v ? [(a.x + b.x) / 2, b.y - b.b - 6] : [b.x - b.a - 6, a.y]; for (const o of [-.12, .12]) line(e.v ? [p[0] + o, p[1]] : [p[0], p[1] + o], e.v ? [r[0] + o, r[1]] : [r[0], r[1] + o], .1, 1); if (e.w > 6) for (const s of [-1, 1]) dash(e.v ? [p[0] + s * (e.w - 2.3), p[1]] : [p[0], p[1] + s * (e.w - 2.3)], e.v ? [r[0] + s * (e.w - 2.3), r[1]] : [r[0], r[1] + s * (e.w - 2.3)], .1, 0, 1.2, 4.5);
     // parked cars, trees, lamps, bins on both kerbs
     const len = e.v ? r[1] - p[1] : r[0] - p[0], at = (t, s, d) => e.v ? [p[0] + s * d, p[1] + t] : [p[0] + t, p[1] - s * d];
@@ -137,12 +140,12 @@ export function plan() {
   for (const [x, y, a] of [[4.6, -99, 2], [5.4, -98.6, 5], [6.6, -103.5, .3], [7.5, -101, 3], [8.6, -104.4, .1], [3.2, -92, 3], [9.4, -98, 1], [6.2, -93, 3.4], [-4.2, -94, 3], [-6, -90, .4], [-7.5, -91, 5], [10.6, -94, 2.2]]) P.stands.push([x, y, a]);
   P.stands = P.stands.filter(([x, y], i) => Math.hypot(x - P.arch.x, y - P.arch.y) > 13 && !P.lamps.some((l) => Math.hypot(l[0] - x, l[1] - y) < .7) && !P.stands.slice(0, i).some((q) => Math.hypot(q[0] - x, q[1] - y) < .8));
   // nothing may stand in a road mouth, on a drive-in or in front of the arch
-  const g = ground(P), up = (x, y) => g(x, y) > .1; P.trees = P.trees.filter(([x, y, , , , st]) => up(x, y) && !(st && Math.abs(x) < 17 && y > -60 && y < -36)); P.lamps = P.lamps.filter(([x, y]) => up(x, y) && !(Math.abs(x) < 9 && y > -60 && y < -36)); P.props = P.props.filter(([, x, y]) => up(x, y)); P.stands = P.stands.filter(([x, y]) => up(x, y));
-  P.cars = P.cars.filter(([x, y, yaw]) => { const s = Math.sin(yaw), c = Math.cos(yaw); return ![[-2.5, -.8], [2.5, -.8], [-2.5, .8], [2.5, .8], [0, 0]].some(([f, d]) => g(x - s * f + c * d, y + c * f + s * d) > .02) && !P.nodes.some((n) => Math.abs(n.x - x) < n.a + 6 && Math.abs(n.y - y) < n.b + 6); });
+  const g = ground(P), up = (x, y) => g(x, y) > .1 && !P.clear.some((c) => Math.hypot(c[0] - x, c[1] - y) < c[2]); P.trees = P.trees.filter(([x, y, , , , st]) => up(x, y) && !(st && Math.abs(x) < 17 && y > -60 && y < -36)); P.lamps = P.lamps.filter(([x, y]) => up(x, y) && !(Math.abs(x) < 9 && y > -60 && y < -36)); P.props = P.props.filter(([, x, y]) => up(x, y)); P.stands = P.stands.filter(([x, y]) => up(x, y));
+  P.cars = P.cars.filter(([x, y, yaw]) => { const s = Math.sin(yaw), c = Math.cos(yaw); return ![[-2.5, -.8], [2.5, -.8], [-2.5, .8], [2.5, .8], [0, 0]].some(([f, d]) => g(x - s * f + c * d, y + c * f + s * d) > .02) && !P.nodes.some((n) => Math.abs(n.x - x) < n.a + 6 && Math.abs(n.y - y) < n.b + 6); }); P.cars.push(...P.lot.map(([x, y, yaw, k, s]) => [x, y, yaw, k, s, 1]));
   return P;
 }
 // ground height; the kerb is a short ramp so wheels can climb it
 export function ground(P) {
-  const C = 16, G = new Map(), key = (a, b) => a * 4099 + b; for (const s of P.slabs) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of s.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } s.box = [x0, y0, x1, y1]; for (let a = Math.floor(x0 / C); a <= Math.floor(x1 / C); a++) for (let b = Math.floor(y0 / C); b <= Math.floor(y1 / C); b++) { const k = key(a, b); let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
-  return (x, y) => { let m = 0; for (const s of G.get(key(Math.floor(x / C), Math.floor(y / C))) || []) { const b = s.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; let d = 9; const p = s.pts; for (let i = 0; i < p.length && d > 0; i++) { const q = p[(i + 1) % p.length], ex = q[0] - p[i][0], ey = q[1] - p[i][1], l = Math.hypot(ex, ey) || 1; d = Math.min(d, ((y - p[i][1]) * ex - (x - p[i][0]) * ey) / l); } if (d > 0) { d = Math.min(1, d / .3); m = Math.max(m, KERB * d * d * (3 - 2 * d)); } } return m; };
+  const LD = P.lands, SD = FAR.SAND, C = 16, G = new Map(), key = (a, b) => a * 4099 + b; for (const s of P.slabs) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of s.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } s.box = [x0, y0, x1, y1]; for (let a = Math.floor(x0 / C); a <= Math.floor(x1 / C); a++) for (let b = Math.floor(y0 / C); b <= Math.floor(y1 / C); b++) { const k = key(a, b); let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
+  return (x, y) => { if (!LD.some((l) => x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1)) return y <= SD.y1 && y > SD.y0 && x > SD.x0 && x < SD.x1 ? Math.min(.10, (y - SD.y1) * SD.d + .10) : -9; let m = 0; for (const s of G.get(key(Math.floor(x / C), Math.floor(y / C))) || []) { const b = s.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; let d = 9; const p = s.pts; for (let i = 0; i < p.length && d > 0; i++) { const q = p[(i + 1) % p.length], ex = q[0] - p[i][0], ey = q[1] - p[i][1], l = Math.hypot(ex, ey) || 1; d = Math.min(d, ((y - p[i][1]) * ex - (x - p[i][0]) * ey) / l); } if (d > 0) { d = Math.min(1, d / .3); m = Math.max(m, KERB * d * d * (3 - 2 * d)); } } return m; };
 }

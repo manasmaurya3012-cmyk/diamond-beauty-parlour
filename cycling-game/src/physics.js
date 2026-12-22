@@ -1,13 +1,22 @@
-// Flat-ground physics: fixed boxes and circles in a grid, plus moving bodies (people, vehicles). Movers are sets of circles that get pushed out of whatever they touch.
+// Physics in layers: fixed boxes and circles in a grid, plus moving bodies (people, vehicles). Movers are sets of circles that get pushed out of whatever they touch.
+// A shape may say from which height to which it reaches (lo, hi) or how tall it is (h); a body on a bridge, on a roof or below the street only meets what is at its own height.
+// The ground is a base height plus decks: { x0, z0, x1, z1, at(x, z) }, such as bridges, stairs, platforms and roofs. low: only for somebody who is already down there.
 export const G = 9.81;
 const CELL = 4, key = (i, j) => i * 100003 + j;
 export class World {
-  constructor() { this.grid = new Map(); this.bodies = []; this.height = () => 0; }
+  constructor() { this.grid = new Map(); this.bodies = []; this.base = () => 0; this.dg = new Map(); this.pits = []; }
+  deck(d) { const D = 16; for (let i = Math.floor(d.x0 / D); i <= Math.floor(d.x1 / D); i++) for (let j = Math.floor(d.z0 / D); j <= Math.floor(d.z1 / D); j++) { const k = key(i, j); let c = this.dg.get(k); if (!c) this.dg.set(k, c = []); c.push(d); } return d; }
+  // height of whatever carries somebody whose feet are at y; without y the topmost open surface
+  height(x, z, y) {
+    const c = this.dg.get(key(Math.floor(x / 16), Math.floor(z / 16))); if (!c) return this.base(x, z); let b = this.base(x, z), best = -1e9, low = 1e9; const st = (y ?? 1e6) + .62;
+    for (const d of c) { if (x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; if (d.pit) { if (y !== undefined) b = -1e9; continue; } if (d.low && y === undefined || d.top && (y === undefined || y < d.h - 1.2)) continue; const h = d.at ? d.at(x, z) : d.h; if (h === undefined) continue; if (h <= st) best = Math.max(best, h); else low = Math.min(low, h); }
+    if (b <= st && (y === undefined || y > -1.4 || b < -1.4)) best = Math.max(best, b); return best > -1e8 ? best : low < 1e8 ? low : Math.max(b, -40);
+  }
   put(s, x0, z0, x1, z1) { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = key(i, j); let c = this.grid.get(k); if (!c) this.grid.set(k, c = []); c.push(s); } }
-  rect(x0, z0, x1, z1, kind = 'wall') { this.put({ x0, z0, x1, z1, kind }, x0, z0, x1, z1); }
+  rect(x0, z0, x1, z1, kind = 'wall', o) { this.put({ x0, z0, x1, z1, kind, ...o }, x0, z0, x1, z1); }
   // convex outline [[x, z]...] in any order of turning
-  poly(pts, kind = 'wall') { let a = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }); if (a < 0) pts = pts.slice().reverse(); const E = pts.map((p, i) => { const q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0], p[1], (q[0] - p[0]) / l, (q[1] - p[1]) / l, l]; }), X = pts.map((p) => p[0]), Z = pts.map((p) => p[1]); this.put({ E, kind }, Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)); }
-  circle(x, z, r, kind = 'pole') { this.put({ x, z, r, kind }, x - r, z - r, x + r, z + r); }
+  poly(pts, kind = 'wall', o) { let a = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }); if (a < 0) pts = pts.slice().reverse(); const E = pts.map((p, i) => { const q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0], p[1], (q[0] - p[0]) / l, (q[1] - p[1]) / l, l]; }), X = pts.map((p) => p[0]), Z = pts.map((p) => p[1]); this.put({ E, kind, ...o }, Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)); }
+  circle(x, z, r, kind = 'pole', o) { this.put({ x, z, r, kind, ...o }, x - r, z - r, x + r, z + r); }
   // body: { x, z, yaw, hx, hz, round, kind } is a rounded box, { x, z, r, kind } a circle. add/remove at any time, move freely
   add(b) { this.bodies.push(b); return b; }
   remove(b) { const i = this.bodies.indexOf(b); if (i >= 0) this.bodies.splice(i, 1); }
@@ -25,10 +34,11 @@ export class World {
     if (qx <= 0 && qz <= 0) { if (qx > qz) { o.nx = sx; o.nz = 0; return qx; } o.nx = 0; o.nz = sz; return qz; }
     const a = Math.max(qx, 0), b = Math.max(qz, 0), d = Math.hypot(a, b); o.nx = a / d * sx; o.nz = b / d * sz; return d;
   }
+  meets(s, y) { if (y == null) return s.lo === undefined || (s.lo < 1 && s.hi > .2); if (s.lo !== undefined) return y + 1.7 > s.lo && y < s.hi - .12; if (y < -2.7) return false; return s.h === undefined || y < s.h - .35; }
   each(x, z, r, skip, fn) {
-    const i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) fn(s); }
-    for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7) fn(b);
+    const y = skip ? skip.y : this.qy, i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) if (this.meets(s, y)) fn(s); }
+    for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && (y == null || Math.abs((b.y || 0) - y) < 2.3)) fn(b);
   }
   // deepest overlap of a circle, or null
   hit(x, z, r, skip, filter) { let best = null; const o = {}; this.each(x, z, r, skip, (s) => { if (filter && !filter(s)) return; const g = this.gap(s, x, z, r, o); if (g < 0 && (!best || g < best.g)) best = { g, nx: o.nx, nz: o.nz, s }; }); return best; }
