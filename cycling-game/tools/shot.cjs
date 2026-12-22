@@ -1,0 +1,3 @@
+// usage: node shot.cjs out.png "/path?query" [w h]
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const a=process.argv.slice(2);for(let i=0;i+1<a.length;i+=2){const p=await b.newPage({viewport:{width:1200,height:675}});p.on('console',m=>m.text().includes('Driver')||console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://127.0.0.1:8123'+a[i+1]);await p.waitForFunction('window.done',{timeout:60000}).catch(()=>console.log('timeout'));await p.screenshot({path:a[i]});await p.close()}await b.close()})();

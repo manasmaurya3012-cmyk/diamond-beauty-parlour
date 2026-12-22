@@ -1,0 +1,32 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#1a1511;overflow:hidden;overscroll-behavior:none;touch-action:none;font:500 16px/1.35 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;color:#fff6ea}
+#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;transform-origin:0 0;overflow:hidden}
+/* phone held upright: the whole game is turned, so rotation lock does not matter */
+#stage.turned{width:100vh;width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100vw)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:2px solid #ffd9a0;outline-offset:3px}
+#hud{position:absolute;inset:0;pointer-events:none;--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--b:max(16px,env(safe-area-inset-bottom))}
+#hud button,#panel{pointer-events:auto}
+#top{position:absolute;top:14px;left:0;right:0;text-align:center;text-shadow:0 1px 6px #000a}
+#dist{font-variant-numeric:tabular-nums;font-size:15px;opacity:.92}
+#msg{display:block;font-size:20px;font-weight:600;margin-top:4px;opacity:0;transition:opacity .35s}
+#msg.on{opacity:1}
+#cog,#full{position:absolute;top:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#1c140d59}
+#cog{right:var(--r)}#full{right:calc(var(--r) + 54px)}
+.pad{position:absolute;bottom:var(--b);display:flex;gap:14px;align-items:flex-end}
+#padL{left:var(--l)}#padR{right:var(--r)}
+#bW{position:absolute;right:11px;bottom:106px}
+.b{width:74px;height:74px;border-radius:50%;background:#1c140d47;box-shadow:inset 0 0 0 1.5px #fff3;display:grid;place-items:center;font-weight:600;font-size:15px;text-shadow:0 1px 3px #0008}
+.b.s{width:70px;height:70px;font-size:14px}.b.p{width:92px;height:92px;font-size:18px;background:#d98a2f7a}
+.b.on{background:#fff3e08c;color:#2a1c0e;text-shadow:none;transform:scale(.95)}.b.p.on{background:#ffb04fe0}
+#panel{position:absolute;top:64px;right:var(--r);width:270px;max-height:calc(100% - 78px);overflow:auto;touch-action:pan-y;z-index:3}
+#start{position:absolute;inset:0;background:#1a1511 center/cover no-repeat url(../assets/cover.jpg);display:flex;align-items:flex-end}
+#card{padding:0 max(32px,env(safe-area-inset-left)) max(26px,env(safe-area-inset-bottom));width:100%;background:linear-gradient(transparent,#140d07d9 60%);padding-top:90px}
+#card h1{margin:0;font:700 clamp(32px,7vh,52px)/1.05 "Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:-.01em}
+#card p{margin:6px 0 14px;max-width:46ch}
+#go{position:relative;overflow:hidden;min-width:230px;height:54px;padding:0 28px;border-radius:27px;background:#3a2a1b;font-weight:700;font-size:18px}
+#go:not(:disabled){background:#e2932f;color:#1d1206}
+#bar{position:absolute;inset:0 auto 0 0;width:0;background:#9a6426}#go:not(:disabled) #bar{display:none}
+#golab{position:relative}#err{color:#ffb9a0;margin:10px 0 0!important}#err:empty{display:none}
+[hidden]{display:none!important}

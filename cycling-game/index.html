@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>Golden Hour Ride</title>
+<meta name="claude:search" content="A first-person cycling game for phones. The rider sees gloved hands on a handlebar with a digital speedometer and rides 300 metres down a cobbled New York style street at golden hour, past brick buildings, shop fronts, parked cars, autumn trees and pedestrians. Touch buttons pedal, brake, steer and do a wheelie. Realistic 3D bike simulator in Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1511">
+<link rel="stylesheet" href="./src/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","tweakpane":"./vendor/tweakpane.min.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud" hidden>
+    <div id="top"><span id="dist"></span><span id="msg" role="status"></span></div>
+    <button id="cog" aria-label="Settings panel kholo">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    <button id="full" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div class="pad" id="padL">
+      <button class="b" id="bL" aria-label="Left"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <button class="b" id="bR" aria-label="Right"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    </div>
+    <div class="pad" id="padR">
+      <button class="b s" id="bW">Wheelie</button>
+      <button class="b s" id="bB">Brake</button>
+      <button class="b p" id="bP">Pedal</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+  <div id="start">
+    <div id="card">
+      <h1>Golden Hour Ride</h1>
+      <p>Shaam ki dhoop, 300 metre ki galli, aur aapki cycle. Pedal dabaye rakho.</p>
+      <button id="go" disabled><span id="bar"></span><span id="golab">Load ho raha hai 0%</span></button>
+      <p id="err" role="alert"></p>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
