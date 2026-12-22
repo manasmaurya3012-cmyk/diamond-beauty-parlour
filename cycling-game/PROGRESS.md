@@ -1,10 +1,55 @@
 # Golden Hour Ride: progress
 
-Last update: 22 December 2026. Branch: `claude/keen-ptolemy-cjha1q` (pehle ka kaam `claude/bold-maxwell-8vdcna` par tha, woh sab isme hai)
+Last update: 22 December 2026. Branch: `claude/keen-ptolemy-cjha1q`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
-## Ho gaya
+## Bada upgrade: open-world action game
+
+**Backup:** upgrade se pehle ka poora game commit `6d4e3a8` me hai (GitHub par). Wapas jaana ho: `git checkout 6d4e3a8 -- cycling-game`. Artifact link par bhi purana version history me hai.
+
+**Tareeka:** ek-ek hissa banta hai, screenshot se test hota hai, commit aur push hota hai, phir link update hota hai.
+
+### Mere apne ideas (pehle yahan likhe, phir banenge)
+
+1. **Raasta dikhane wali line (GPS):** phone ke map par jagah chuno, minimap par sadkon se hoke raasta dikhe.
+2. **Railing tod kar paani me girna:** tez gaadi railing tod sakti hai, gaadi doobti hai, player tair kar nikalta hai.
+3. **Imarat ki chhat par helicopter utaarna.**
+4. **Khoye hue 20 sunehre lattu (golden tops)** poore sheher me chhupe, har ek par paisa.
+5. **Mausam ka asar:** baarish aur barf me gaadi zyada phisalti hai.
+6. **Roz ka mausam apne aap badle,** par phone se roka bhi ja sake.
+7. **Bheed ka dar:** ladai ya tez gaadi dekh kar log bhaagte hain.
+8. **Samundar me sheher ki parchhai** bina doosri baar poora sheher banaye (phone par halka).
+
+### Checklist
+
+Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
+
+| # | Kaam | Haal |
+|---|---|---|
+| 1 | Din-raat, taare, chaand, jalti khidkiyan, lamp, headlight, time slider | [x] |
+| 1 | Baarish, kohra, barf | [x] |
+| 1 | Asli samundar: lehrein, parchhai, kshitij tak | [x] |
+| 2 | Bada sheher: Times Square jaisa chauraha, nadi, lamba pul, highway, port, beach, pier, railing, naav, panchhi | [ ] |
+| 2 | Police station, hospital, fire station, petrol pump, garage, showroom, bank, school, stadium, airport, parking, bazaar | [ ] |
+| 2 | Tukdon me loading (chunk), door ki cheezein halki | [ ] |
+| 3 | Motorbike, scooter, bus, truck, police car, ambulance, naav, helicopter | [ ] |
+| 3 | Dent, toota kaanch aur light, girta bumper, dhuan; cycle mudna aur rider girna; garage repair | [ ] |
+| 4 | Tairna, baithna, mukka, laat, block, dodge | [ ] |
+| 4 | Log wapas ladte hain, health bar, khoon nahi | [ ] |
+| 4 | 1-5 star, police paidal aur gaadi me, chhupna; hospital aur police station par wapas | [ ] |
+| 5 | Metro: seedhi, gate, platform, board, announcement, train me baithna aur utarna | [ ] |
+| 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [ ] |
+| 6 | Phone (map, missions), menu, pause, settings, auto-save | [ ] |
+| 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [ ] |
+| 8 | Poora test aur phone ke liye halka karna | [ ] |
+
+### Jo bhaari hai (saaf baat)
+
+- **Suraj ki disha poore din ek hi rehti hai.** Roshni ka rang, tezi aur aasman badalta hai, par parchhai ghoomti nahi. Purani gali ki roshni Blender me pehle se bani hai aur hilti dhoop phone ke liye bahut bhaari hai.
+- **Player ki nayi photo nahi mili.** Is message ki chaaron photo sheher ki thin. Player pehle wali photo se bana hua hi hai.
+
+## Upgrade se pehle ka kaam
 
 | Kaam | Commit |
 |---|---|
@@ -17,7 +62,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 | Purane gharon ki pichhli deewarein, narm eyebrows, muh ke paas ka nishaan theek | `5bea934` |
 | Credits aur notes | `fe5fb34` |
 | Footpath ke kaale dhabbe gaye, parked gaadiyan ab kaali nahi dikhtin, traffic aapas me nahi takraata | `aa3ea97` |
-| Door ki gaadiyan halki, kamzor phone par game khud halka hota hai, baalon ki chamak aur side fade | isi ke baad wala commit |
+| Door ki gaadiyan halki, kamzor phone par game khud halka hota hai, baalon ki chamak aur side fade | `6d4e3a8` |
 
 ## Aakhri test ke nateeje
 

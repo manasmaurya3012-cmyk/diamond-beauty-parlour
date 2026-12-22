@@ -17,3 +17,10 @@ export function cityLight(P, OLDB, sd, L, res = 1.4) {       // sd: direction to
   for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) { const x = (i + .5) / c - .5, y = (j + .5) / c - .5; out[k * 4] = hf(sA[k]); out[k * 4 + 1] = hf(bi(mean, x, y)); out[k * 4 + 2] = hf(bi(op, x, y)); out[k * 4 + 3] = hf(sN[k]); }
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; const at = (x, y) => { const i = Math.max(0, Math.min(W - 1, (x - L.x0) / res | 0)), j = Math.max(0, Math.min(H - 1, (y - L.y0) / res | 0)); return [sA[j * W + i], bi(op, (i + .5) / c - .5, (j + .5) / c - .5)]; }; return { at, tex: t, box: [L.x0, L.y0, L.x0 + W * res, L.y0 + H * res] };
 }
+// Where the lamps, shop windows and big screens throw their light at night: one coloured picture of the city from above. l: [x, y, r, g, b, reach]
+export function lampMap(list, box, res = 1.5) {
+  const [x0, y0, x1, y1] = box, W = Math.ceil((x1 - x0) / res), H = Math.ceil((y1 - y0) / res), a = new Float32Array(W * H * 3);
+  for (const [x, y, r, g, b, R] of list) { const i0 = Math.max(0, Math.floor((x - R - x0) / res)), i1 = Math.min(W - 1, Math.ceil((x + R - x0) / res)), j0 = Math.max(0, Math.floor((y - R - y0) / res)), j1 = Math.min(H - 1, Math.ceil((y + R - y0) / res)), h2 = (R * .33) ** 2; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const dx = x0 + (i + .5) * res - x, dy = y0 + (j + .5) * res - y, d2 = dx * dx + dy * dy, q = d2 / (R * R); if (q >= 1) continue; const k = (1 - q) * (1 - q) * h2 / (h2 + d2), c = (j * W + i) * 3; a[c] += r * k; a[c + 1] += g * k; a[c + 2] += b * k; } }
+  const o = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { for (let k = 0; k < 3; k++) o[i * 4 + k] = Math.min(255, Math.sqrt(a[i * 3 + k] / 3) * 255); o[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(o, W, H, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}

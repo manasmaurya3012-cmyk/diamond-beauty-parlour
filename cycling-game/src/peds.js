@@ -18,7 +18,7 @@ export function gait(b, ph, amp, idle) {      // ph in radians, amp 0..1.2; +x r
 export class Crowd {
   constructor(scene, nodes, lows, texs, stands, world, ways) {
     this.list = []; let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const K = nodes.length; let n = 0;
-    const hue = [0xffffff, 0xc9d0dc, 0xe0c9b4]; const mats = texs.map((t) => hue.map((c) => bake(new THREE.MeshStandardMaterial({ map: t, color: c, roughness: .82, alphaTest: .45, side: THREE.DoubleSide }), 'dyn', { tint: false, key: 'ped' })));
+    const hue = [0xffffff, 0xc9d0dc, 0xe0c9b4]; const mats = texs.map((t) => hue.map((c) => bake(new THREE.MeshStandardMaterial({ map: t, color: c, roughness: .82, alphaTest: .45, side: THREE.DoubleSide }), 'dyn', { sky: false, tint: false, key: 'ped' })));
     const put = (o) => { const k = (n * 3 + (n / K | 0)) % K, { mesh, bones } = makeSkinned(nodes[k], mats[k][(n / K | 0) % 3]); n++; mesh.scale.setScalar(.95 + rnd() * .08); mesh.receiveShadow = false; scene.add(mesh); const l = lows[k], far = (l.isMesh ? l : l.children.find((c) => c.isMesh)).geometry; this.list.push({ mesh, b: bones, hi: mesh.geometry, lo: far, ph: rnd() * 6.28, t: rnd() * 50, ...o }); };
     // each pavement has one measured walking line; people keep a place on it and never share a spot
     this.world = world; this.ways = this.fine(ways); const L = this.len = 300, Y0 = this.y0 = -8;

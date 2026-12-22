@@ -1,6 +1,7 @@
 // Every car: parked, in traffic or driven by the player. One list, one way of drawing, one way of colliding.
 import * as THREE from 'three';
-import { Pool } from './pools.js';
+import { Pool, beamPool } from './pools.js';
+import { shared } from './materials.js';
 import { keys } from './input.js';
 import { Spring, ease, wrap } from './physics.js';
 import { rng } from './plan.js';
@@ -16,7 +17,7 @@ export class Cars {
     for (const [x, y, k, t] of street) add(k, x, y, 0, t); for (const [x, y, yaw, k, s] of P.cars) add(KIND[k], x, y, yaw + (s * 7919 % 1 - .5) * .035, k === 4 ? [1, 1, 1] : COL[s * COL.length | 0]); this.add = add;
     const geo = (n) => { const o = G.cars.getObjectByName(n); return (o.isMesh ? o : o.children[0]).geometry; }; for (const n of KIND) for (const q of ['', '_lo']) { const u = geo(n + q).attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, 1 - u.getY(i)); }   // atlases are uploaded bottom-up
     this.hi = {}; this.lo = {}; this.far = {}; for (const n of KIND) { this.hi[n] = new Pool(scene, geo(n), mats[n], 14, { shadow: true, receive: true }); this.lo[n] = new Pool(scene, withWheels(geo(n + '_lo'), spec[n]), mats[n], 60); this.far[n] = new Pool(scene, withWheels(geo(n + '_lo'), spec[n], G.far[n]), mats[n], 150); }
-    this.wheel = new Pool(scene, geo('wheel'), kit, 24, { shadow: true, receive: true }); this.wheelLo = new Pool(scene, geo('wheel_lo'), kit, 200, { shadow: true });
+    this.wheel = new Pool(scene, geo('wheel'), kit, 24, { shadow: true, receive: true }); this.beam = beamPool(scene, 40); this.wheelLo = new Pool(scene, geo('wheel_lo'), kit, 200, { shadow: true });
     // cabins, shown one at a time around the driver
     this.cab = new THREE.Group(); this.cab.visible = false; this.cab.matrixAutoUpdate = false; scene.add(this.cab); this.cabs = {}; const solo = (n) => { const g = geo(n).clone(); g.setAttribute('_k', g.attributes.color); g.deleteAttribute('color'); g.setAttribute('_i', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); const m = new THREE.Mesh(g, G.solo); m.receiveShadow = true; m.frustumCulled = false; return m; };
     for (const n of ['sedan', 'suv', 'hatch', 'van']) { const m = this.cabs[n] = solo('cabin_' + n); m.visible = false; this.cab.add(m); } this.cabs.sedan_taxi = this.cabs.sedan; this.wheelG = new THREE.Group(); this.wheelT = new THREE.Group(); this.wheelT.add(solo('steering')); this.wheelH = new THREE.Group(); this.wheelG.add(this.wheelT, this.wheelH); this.grip(G.hands); this.cab.add(this.wheelG);
@@ -108,14 +109,20 @@ export class Cars {
     // parked cars become solid only near the player
     for (const c of this.list) { if (c.state) continue; const q = Math.abs(c.x - (me?.x ?? cx)) < 30 && Math.abs(c.z - (me?.z ?? -cy)) < 30; if (q !== !!c.on) { c.on = q; if (q) this.world.add(c); else this.world.remove(c); } }
   }
+  // head and tail lamps after dark, and what the headlamps throw on the road. M holds the body's place
+  lights(c, d) {
+    const s = c.s, g = this.glow, X = s.W / 2 - .28, h = s.lh || .68, w = c.lamp || [1, .92, .74]; for (const q of [-1, 1]) { if (!(c.dead & (q < 0 ? 1 : 2))) { V.set(q * X, h, -s.L / 2 - .02).applyMatrix4(M); g.put(V.x, V.y, V.z, w[0] * 2.2, w[1] * 2.2, w[2] * 2.2, .55); } if (!(c.dead & (q < 0 ? 4 : 8))) { V.set(q * X, h + .14, s.L / 2 + .03).applyMatrix4(M); const b = c.brakeOn ? 2.4 : .9; g.put(V.x, V.y, V.z, b, .06, .03, c.brakeOn ? .5 : .32); } }
+    if (d < 120) { M2.makeTranslation(0, .035, -s.L / 2 - .3).premultiply(M); this.beam.put(M2.elements, 0, w[0], w[1], w[2], 1); }
+  }
   draw(cam, inside, lod, far) {
-    for (const n of KIND) { this.hi[n].begin(); this.lo[n].begin(); this.far[n].begin(); } this.wheel.begin(); this.wheelLo.begin(); const cx = cam.position.x, cz = cam.position.z, e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], hl = Math.hypot(fx, fz) || 1; const F = 230 * far;
+    for (const n of KIND) { this.hi[n].begin(); this.lo[n].begin(); this.far[n].begin(); } this.wheel.begin(); this.wheelLo.begin(); this.beam.begin(); const dark = shared.uNight.value > .12, cx = cam.position.x, cz = cam.position.z, e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], hl = Math.hypot(fx, fz) || 1; const F = 230 * far;
     for (const c of this.list) {
       const dx = c.x - cx, dz = c.z - cz; if (dx > F || dx < -F || dz > F || dz < -F) continue; const d = Math.hypot(dx, dz); if (d > F || (d > 9 && (dx * fx + dz * fz) / hl < d * .25 - 3)) continue; if (c.y === null) this.settle(c, 0); this.matrix(c); const me = c === this.me, t = c.tint, br = c.brakeOn ? 1 : 0, near = me || d < 17 * lod; (near ? this.hi : d < 48 * lod ? this.lo : this.far)[c.kind2].put(M.elements, 0, t[0], t[1], t[2], br);
       if (near) { const s = c.s, w = me || d < 9 ? this.wheel : this.wheelLo; for (const f of [s.axF, s.axR]) for (const q of [-1, 1]) { E.set(c.spin, (f > 0 ? c.steer : 0), 0, 'YXZ'); Q2.setFromEuler(E); if (q < 0) Q2.multiply(FLIP); M2.compose(V.set(q * s.x, s.wr, -f), Q2, S.setScalar(s.wr / .335)).premultiply(M); w.put(M2.elements, 0, 0, 0, 0, 0); } }
+      if (dark && c.state && !c.off) this.lights(c, d);
       if (d < 70 * lod) { M2.compose(V.set(c.x, c.y + .014, c.z), Q.setFromEuler(E.set(c.pitch, c.yaw, c.roll, 'YXZ')), S.set(c.hx + .28, 1, c.hz + .28)); this.blob.put(M2.elements, 0, .80, 0, 0, 0); }
     }
-    for (const n of KIND) { this.hi[n].end(); this.lo[n].end(); this.far[n].end(); } this.wheel.end(); this.wheelLo.end();
+    for (const n of KIND) { this.hi[n].end(); this.lo[n].end(); this.far[n].end(); } this.wheel.end(); this.wheelLo.end(); this.beam.end();
   }
 }
 const SOLID = (s) => s.kind !== 'person';
