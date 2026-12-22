@@ -59,6 +59,17 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [x] |
 | 8 | Poora test aur phone ke liye halka karna (asli phone ki FPS abhi nahi napi) | [~] |
 
+### Nayi buildings (sample block, 22 Dec 2026)
+
+**Halat:** sirf EK block naya hai (x -218..-121, y 310..534: Lantern Lane + pathar ka tower) aur glass spire. Baaki sheher purana hai. **User ki "OK" ke baad hi** poore sheher par lagana hai, LOD ke saath, 30+ fps.
+
+- `src/arch.js`: naksha banane ka kit (`Arch`: `wall`, `win`, `escape`, `roof`, `top`) aur ek hi shader: dhansi khidki ke peeche kamra (`roomAt`), sheeshe me aasman aur saamne ki imaratein (`cityMirror`), raat ki roshni. `K` = satah ki kism.
+- `src/houses.js`: `STYLE` (15 tarah ke ghar), `shop()` (andar ka kamra asli shape me), `house()`, `tower()`, `spire()`, `Houses` (door 1 saada, 70 m ke andar poora).
+- `src/lane.js`: block ka data. `src/light.js`: is block par sirf apne ghar parchhai daalte hain, warna dhoop kabhi nahi pahunchti.
+- `tools/signs.py` -> `assets/city/signs.webp` (sab naam banaye hue hain).
+- Naap: poora block paas se 5.5 lakh, door se 2.1 lakh triangle; gali me kul 10.7 lakh (purani gali 11.2 lakh). Ek cell banane me 30-75 ms, tower 146 ms: poore sheher se pehle ise tukdon me banana hai.
+- Wapas jaana ho to: git tag `backup-before-buildings` (sirf is container me), commit `git log` me "Automatic 8 minute day".
+
 ### Din-raat aur mausam (22 Dec 2026 ka badlav)
 
 - Sab `src/sky.js` me. Poora din = 8 asli minute: `pace()` 5:12 se 17:36 tak 4 minute (sunrise ke saath), baaki 4 minute raat (sunset ke saath).

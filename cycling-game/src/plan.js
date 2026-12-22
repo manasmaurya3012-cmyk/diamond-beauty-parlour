@@ -3,6 +3,7 @@
 import { stations } from './line.js';
 import { FAC } from './facades.js';
 import * as FAR from './far.js';
+import { lane } from './lane.js';
 export const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const LAND = { x0: -592, y0: -426, x1: 477, y1: 987 }, SEA = -2.4, KERB = .15;
 const L = Object.fromEntries(FAC.map((f, i) => [f.name, i])), fh = (l) => FAC[l].th / FAC[l].ny, B = { shops0: 0, shops1: 1, shops2: 2, plate: 3, lobby: 4, house: 5, rustic: 6, service: 7 };
@@ -141,6 +142,7 @@ export function plan() {
   for (const [x, y, a] of [[4.6, -99, 2], [5.4, -98.6, 5], [6.6, -103.5, .3], [7.5, -101, 3], [8.6, -104.4, .1], [3.2, -92, 3], [9.4, -98, 1], [6.2, -93, 3.4], [-4.2, -94, 3], [-6, -90, .4], [-7.5, -91, 5], [10.6, -94, 2.2]]) P.stands.push([x, y, a]);
   P.stands = P.stands.filter(([x, y], i) => Math.hypot(x - P.arch.x, y - P.arch.y) > 13 && !P.lamps.some((l) => Math.hypot(l[0] - x, l[1] - y) < .7) && !P.stands.slice(0, i).some((q) => Math.hypot(q[0] - x, q[1] - y) < .8));
   stations(P); { const inn = (r, x, y, e = 0) => x > r[0] - e && x < r[2] + e && y > r[1] - e && y < r[3] + e, no = (x, y) => !P.wells.some((w) => inn(w.r, x, y, .7) || inn(w.pad, x, y, 1.5)); P.marks = P.marks.filter((m) => { const x = (m[0][0] + m[2][0]) / 2, y = (m[0][1] + m[2][1]) / 2; return !P.wells.some((w) => inn(w.r, x, y, .1)); }); P.trees = P.trees.filter(([x, y]) => no(x, y)); P.lamps = P.lamps.filter(([x, y]) => no(x, y)); P.props = P.props.filter(([, x, y]) => no(x, y)); P.stands = P.stands.filter(([x, y]) => no(x, y)); }
+  lane(P);
   // nothing may stand in a road mouth, on a drive-in or in front of the arch
   const g = ground(P), up = (x, y) => g(x, y) > .1 && !P.clear.some((c) => Math.hypot(c[0] - x, c[1] - y) < c[2]); P.trees = P.trees.filter(([x, y, , , , st]) => up(x, y) && !(st && Math.abs(x) < 17 && y > -60 && y < -36)); P.lamps = P.lamps.filter(([x, y]) => up(x, y) && !(Math.abs(x) < 9 && y > -60 && y < -36)); P.props = P.props.filter(([, x, y]) => up(x, y)); P.stands = P.stands.filter(([x, y]) => up(x, y));
   P.cars = P.cars.filter(([x, y, yaw]) => { const s = Math.sin(yaw), c = Math.cos(yaw); return ![[-2.5, -.8], [2.5, -.8], [-2.5, .8], [2.5, .8], [0, 0]].some(([f, d]) => g(x - s * f + c * d, y + c * f + s * d) > .02) && !P.nodes.some((n) => Math.abs(n.x - x) < n.a + 6 && Math.abs(n.y - y) < n.b + 6); }); P.cars.push(...P.lot.map(([x, y, yaw, k, s]) => [x, y, yaw, k, s, 1]));

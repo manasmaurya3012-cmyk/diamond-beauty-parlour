@@ -3,7 +3,7 @@
 const C = 170;
 export class DetailCells {
   constructor(city, Geo) {
-    this.city = city; this.Geo = Geo; this.map = new Map(); for (const b of city.P.blds) { const x = b.pts.reduce((a, p) => a + p[0], 0) / b.pts.length, y = b.pts.reduce((a, p) => a + p[1], 0) / b.pts.length, k = Math.floor(x / C) + ',' + Math.floor(y / C); let c = this.map.get(k); if (!c) this.map.set(k, c = { L: [], x: (Math.floor(x / C) + .5) * C, y: (Math.floor(y / C) + .5) * C, hi: null }); c.L.push(b); }
+    this.city = city; this.Geo = Geo; this.map = new Map(); for (const b of city.P.blds) { if (b.arch) continue; const x = b.pts.reduce((a, p) => a + p[0], 0) / b.pts.length, y = b.pts.reduce((a, p) => a + p[1], 0) / b.pts.length, k = Math.floor(x / C) + ',' + Math.floor(y / C); let c = this.map.get(k); if (!c) this.map.set(k, c = { L: [], x: (Math.floor(x / C) + .5) * C, y: (Math.floor(y / C) + .5) * C, hi: null }); c.L.push(b); }
     this.list = [...this.map.values()]; for (const c of this.list) { c.lo = this.make(c, false); city.root.add(c.lo); }
   }
   make(c, D) { const g = new this.Geo(); for (const b of c.L) this.city.house(g, b, D); return g.mesh(this.city.M.fac); }

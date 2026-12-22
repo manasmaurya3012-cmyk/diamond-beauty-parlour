@@ -93,7 +93,7 @@ export class City {
   build(world) {
     const map = new Map(), R = rng(5); for (const b of this.P.blds) { const h = b.tiers[0].h; if (b.rect) world.rect(b.pts[0][0], -b.pts[2][1], b.pts[2][0], -b.pts[0][1], 'wall', { h }); else world.poly(b.pts.map(([x, y]) => [x, -y]), 'wall', { h }); this.roofs(world, b); }
     this.cells = new DetailCells(this, Geo);
-    this.backs(map, R); this.wedge(this.tileOf(map, -15, 590), world); this.glassTower(this.tileOf(map, this.P.tower.x, this.P.tower.y), world); this.farCity(map);
+    this.backs(map, R); this.wedge(this.tileOf(map, -15, 590), world); { const { x, y, r } = this.P.tower; world.rect(x - r, -y - r, x + r, -y + r, 'wall'); } this.farCity(map);
     for (const g of map.values()) { const m = g.mesh(this.M.fac); this.root.add(m); this.tiles.push(m); }
   }
   // backs, ends and yard sides of the hand-built street houses: brick with windows, back doors and a stone coping
@@ -127,16 +127,6 @@ export class City {
     }
     g.flat(pts, top + 3.6, [.2, .19, .18], GRAVEL); W.h = top + 3.7;
   }
-  // ---------- the tall tower: square foot, eight long triangles, glass, mast
-  glassTower(g, world) {
-    const { x, y, r, base, top, tip } = this.P.tower, L = 8, F = FAC[L], c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * r, y + b * r]), m = c.map((p, i) => { const q = c[(i + 1) % 4], k = .985; return [x + ((p[0] + q[0]) / 2 - x) * k, y + ((p[1] + q[1]) / 2 - y) * k]; }); world.rect(x - r, -y - r, x + r, -y + r, 'wall');
-    for (let i = 0; i < 4; i++) { this.wall(g, c[i], c[(i + 1) % 4], 0, 9, 24 + 4, [1.2, 1.25, 1.3], .5); this.wall(g, c[i], c[(i + 1) % 4], 9, base, L, [1.5, 1.6, 1.7], .5, 1, 0); }
-    const tri = (A, B, C, tint) => { const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n), N = n.map((q) => q / l), tx = [-N[1], N[0]], tl = Math.hypot(...tx), uv = (p) => [((p[0] - x) * tx[0] + (p[1] - y) * tx[1]) / tl / F.tw, p[2] / F.th]; const k = g.p.length / 3; for (const p of [A, B, C]) { g.p.push(p[0], p[2], -p[1]); g.n.push(N[0] * 127, N[2] * 127, -N[1] * 127, 0); g.t.push(...uv(p)); g.c.push(...tint.map((q) => Math.min(255, Math.sqrt(q / 2) * 255)), 128); g.l.push(L); } g.i.push(k, k + 1, k + 2); };
-    for (let i = 0; i < 4; i++) { const p = [...c[i], base], q = [...c[(i + 1) % 4], base], u = [...m[i], top], v = [...m[(i + 1) % 4], top]; tri(p, q, u, [1.85, 1.95, 2]); tri(q, v, u, [.24, .40, .68]); }
-    g.flat(m, top, [.25, .26, .28], GRAVEL); for (let i = 0; i < 4; i++) this.mould(g, m[i], m[(i + 1) % 4], [[0, top - 3], [.3, top - 3], [.3, top + 1.5], [0, top + 1.5]], [.5, .54, .58], 42);
-    const ring = (r0, r1, z0, z1, n, col) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, mid = (a + b) / 2; g.quad([x + r0 * Math.cos(a), y + r0 * Math.sin(a), z0], [x + r0 * Math.cos(b), y + r0 * Math.sin(b), z0], [x + r1 * Math.cos(b), y + r1 * Math.sin(b), z1], [x + r1 * Math.cos(a), y + r1 * Math.sin(a), z1], [Math.cos(mid), Math.sin(mid), 0], [[0, 0], [1, 0], [1, 1], [0, 1]], col, 42); } };
-    ring(12, 12, top, top + 6, 24, [.42, .45, .48]); ring(13.5, 13.5, top + 6, top + 8, 24, [.55, .57, .6]); ring(2.6, 1.7, top + 6, top + 50, 10, [.62, .64, .66]); ring(1.7, .9, top + 50, tip - 22, 8, [.66, .68, .7]); ring(.9, .15, tip - 22, tip, 6, [.7, .72, .74]); for (let k = 0; k < 7; k++) ring(3.1 - k * .3, 3.1 - k * .3, top + 14 + k * 11, top + 15.2 + k * 11, 10, [.5, .52, .55]); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; g.quad([x + 13 * Math.cos(a), y + 13 * Math.sin(a), top + 7], [x + 13 * Math.cos(a) + .3, y + 13 * Math.sin(a), top + 7], [x + 1.5 * Math.cos(a) + .1, y + 1.5 * Math.sin(a), top + 62], [x + 1.5 * Math.cos(a), y + 1.5 * Math.sin(a), top + 62], [Math.cos(a), Math.sin(a), .1], [[0, 0], [1, 0], [1, 1], [0, 1]], [.5, .52, .55], 42); }
-  }
   // ---------- beyond the water: only boxes, never reachable
   farCity(map) {
     for (const [x0, y0, x1, y1] of FARLAND) this.tileOf(map, x0 > 0 ? 2300 : y0 > 1000 ? 380 : -2300, y0 > 1000 ? 1900 : 900).flat([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], -.2, [.20, .21, .17], 41);
@@ -162,5 +152,5 @@ export class City {
     const mk = new Map(), C = [[.62, .61, .58], [.62, .40, .06], [.045, .30, .15], [.62, .61, .58], [.27, .26, .235]]; for (const m of P.marks) { const g = this.tileOf(mk, ...m[0]), k = m[4]; if (k === 3) { this.bikeSign(g, m); continue; } g.quad([...m[0], .008], [...m[1], .008], [...m[2], .008], [...m[3], .008], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], C[k], 0, k === 2 ? 1 : 0); } for (const g of mk.values()) add(g, M.mark, 240).renderOrder = 1;
   }
   bikeSign(g, m) { const [x, y] = m[0], w = m[1][0] - x, cx = x + w / 2, c = [.62, .61, .58], line = (a, b, t = .07) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * t / 2, ny = (b[0] - a[0]) / l * t / 2, p = (q, s) => [cx + q[0] + nx * s, y + q[1] + ny * s, .012]; g.quad(p(a, -1), p(b, -1), p(b, 1), p(a, 1), [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], c, 0, 0); }; for (const s of [-.48, .48]) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, b = (k + 1) / 12 * 6.283; line([s + .3 * Math.cos(a), .4 + .42 * Math.sin(a)], [s + .3 * Math.cos(b), .4 + .42 * Math.sin(b)]); } for (const [a, b] of [[[-.48, .4], [-.2, 1.05]], [[-.2, 1.05], [.32, 1.05]], [[.32, 1.05], [.48, .4]], [[-.2, 1.05], [.05, .4]], [[.05, .4], [.32, 1.05]], [[-.48, .4], [.05, .4]], [[.32, 1.05], [.28, 1.32]], [[.28, 1.32], [.45, 1.32]], [[-.32, 1.2], [-.08, 1.2]]]) line(a, b); }
-  lod(x, y, quick) { this.cells.update(x, y, quick); for (const [o, d] of this.near) { const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - x, s.center.z + y) - s.radius < d; } }
+  lod(x, y, quick) { this.cells.update(x, y, quick); this.houses.update(x, y, quick); for (const [o, d] of this.near) { const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - x, s.center.z + y) - s.radius < d; } }
 }
