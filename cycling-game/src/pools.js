@@ -1,7 +1,7 @@
 // Things that appear many times (trees, lamps, parked cars ...) are drawn as instances. Only those near the player are sent to the GPU,
 // in up to three levels of detail, so the size of the city does not matter for the frame rate.
 import * as THREE from 'three';
-import { bake, CITYLIGHT, FOG, shared, COAT } from './materials.js';
+import { bake, CITYLIGHT, WALLTEX, FOG, shared, COAT } from './materials.js';
 // decimated models can hold a normal of length zero, which would turn into black specks
 function mend(g) { const n = g.attributes.normal; if (!g.userData.ok) { g.userData.ok = 1; for (let i = 0; i < n.count; i++) if (Math.abs(n.getX(i)) + Math.abs(n.getY(i)) + Math.abs(n.getZ(i)) < .2) n.setXYZ(i, 0, 1, 0); } return g; }
 export class Pool {
@@ -15,8 +15,10 @@ export class Pool {
 }
 const KV = { vpars: 'attribute vec4 _k, _i; varying vec4 vK, vI;', vmain: 'vK = _k; vI = _i;' }, KP = 'varying vec4 vK, vI; uniform sampler2D uProbe; float kM, kR;';
 const KA = 'vec3 kc = vK.rgb*vK.rgb; kM = step(.015, vK.a)*step(vK.a, .5); kR = clamp(kM > .5 ? (vK.a-.02)/.46 : (vK.a-.52)/.46, .04, 1.);';
-export function kitMaterial(env, probe, mode = 'city', lens = false, noise = 0) {
-  return bake(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env }), mode, { key: 'kit' + mode + lens + noise, tint: false, ...KV, pars: KP, uniforms: { uProbe: { value: probe } }, albedo: KA + 'diffuseColor.rgb = kc;' + (noise ? 'float mn = texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y)*.11).r*.6 + texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y*.25)*.45).r*.4; diffuseColor.rgb *= .72 + .56*mn; { vec3 jn = abs(normalize(cross(dFdx(vWp), dFdy(vWp)))); if (jn.y < .5) { vec2 q = vec2(jn.x > jn.z ? vWp.z : vWp.x, vWp.y)/vec2(1.25, .62); q.x += .5*step(1., mod(floor(q.y), 2.)); vec2 w = fwidth(q), d = abs(fract(q) - .5); float j = max(smoothstep(.5 - .012 - w.x*1.2, .5, d.x), smoothstep(.5 - .02 - w.y*1.2, .5, d.y))*(1. - smoothstep(.10, .5, max(w.x, w.y))), t = fract(sin(dot(floor(q), vec2(12.99, 78.23)))*43758.5); diffuseColor.rgb *= (1. - .38*j)*(.93 + .14*t); } }' : '') + (lens ? 'if (kR < .37 && vK.a > .5) diffuseColor.rgb *= .10;' : ''), rough: 'roughnessFactor = kR;', metal: 'metalnessFactor = kM;',
+export function kitMaterial(env, probe, mode = 'city', lens = false, noise = 0) {      // noise: laid with real marble blocks
+  return bake(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: env }), mode, { key: 'kit' + mode + lens + noise, tint: false, ...KV, pars: KP + (noise ? WALLTEX + ' vec3 stT, stB; vec2 stN;' : ''), normal: noise ? 'normal = normalize(normal + (viewMatrix*vec4(stT*stN.x + stB*stN.y, 0.)).xyz);' : '', uniforms: { uProbe: { value: probe } }, albedo: KA + 'diffuseColor.rgb = kc;' + (noise ? `float mn = texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y)*.11).r*.55 + texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y*.22)*.6).r*.45; diffuseColor.rgb *= .66 + .68*mn; vec3 jn = normalize(cross(dFdx(vWp), dFdy(vWp))); if (dot(jn, cameraPosition - vWp) < 0.) jn = -jn;
+      bool lie = abs(jn.y) > .72; stT = lie ? vec3(1., 0., 0.) : normalize(vec3(jn.z, 0., -jn.x)); stB = lie ? vec3(0., 0., 1.) : cross(jn, stT); vec2 wm = abs(jn.z) > abs(jn.x) && !lie ? vec2(vWp.x*sign(jn.z), vWp.y) : lie ? vWp.xz : vec2(-vWp.z*sign(jn.x), vWp.y); float sd = length(vWp - cameraPosition), k5 = 1. - smoothstep(7., 24., sd);
+      wallTex(0., wm*.36 + vec2(.13, .07)); diffuseColor.rgb *= wlC; stN = wlN*1.1; if (k5 > 0.) { wallTex(5., wm*1.4); diffuseColor.rgb *= mix(vec3(1.), wlC*wlC, k5); stN += wlN*.9*k5; } diffuseColor.rgb *= 1. - .30*(1. - smoothstep(0., .5, vWp.y - .15))*mn; kR = .78;` : '') + (lens ? 'if (kR < .37 && vK.a > .5) diffuseColor.rgb *= .10;' : ''), rough: 'roughnessFactor = kR;', metal: 'metalnessFactor = kM;',
     // signal lamps: who is on follows from the clock, the phase of the junction and the direction of travel
     post: lens ? 'if (kR < .37 && vK.a > .5) { float u = fract(uTime/26. + vI.x + (vI.y > .5 ? 0. : .5)); float on = u < .40 ? 2. : u < .46 ? 1. : 0., me = kc.g > kc.r ? 2. : kc.g > kc.r*.2 ? 1. : 0.; if (me == on) totalEmissiveRadiance += (me == 2. ? vec3(.05, 1., .42) : me == 1. ? vec3(1., .45, .04) : vec3(1., .05, .03))*4.5; }' : '' });
 }

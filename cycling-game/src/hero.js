@@ -1,16 +1,13 @@
-// The player's body: a MakeHuman figure moved by a small solver. Walk and run use measured joint curves,
-// feet are kept on the ground, and hands and feet reach their targets (grips, pedals, pavement) with two-bone IK.
+// The player's body: a MakeHuman figure moved by a small solver. Standing, walking, running and jumping come from motion
+// capture (moves.js); on the bike, hands and feet reach their targets (grips, pedals, pavement) with two-bone IK.
 // Everything in here works in the figure's own space: +z is forward, +x is the figure's left, y is up, metres / K.
 import * as THREE from 'three';
 import { bake } from './materials.js';
 import { makeSkinned } from './peds.js';
+import { Moves } from './moves.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), D = Math.PI / 180, X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
 export const K = 1.04;                                   // 1.78 m tall
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-// joint angles in degrees every 10 % of a stride, from heel strike: hip and knee bend, ankle (toes up)
-const WALK = { h: [27, 23, 14, 5, -4, -10, -3, 14, 26, 30], k: [4, 15, 15, 9, 5, 11, 36, 60, 48, 16], a: [1, -5, 2, 6, 10, 4, -14, -6, 1, 3] };
-const RUN = { h: [36, 30, 18, 3, -11, -8, 12, 34, 47, 45], k: [16, 36, 37, 22, 17, 46, 84, 96, 66, 28], a: [5, 16, 20, 5, -20, -18, -6, 2, 6, 7] };
-const curve = (c, t) => { t = (t - Math.floor(t)) * 10; const i = t | 0, f = t - i, p = c[(i + 9) % 10], a = c[i % 10], b = c[(i + 1) % 10], n = c[(i + 2) % 10]; return a + .5 * f * (b - p + f * (2 * p - 5 * a + 4 * b - n + f * (3 * (a - b) + n - p))); };
 const T1 = V(), T2 = V(), T3 = V(), T4 = V(), M = new THREE.Matrix4(), QA = Q(), QB = Q(), QC = Q();
 function basis(d, h, out) { T1.copy(d).negate().normalize(); T2.copy(h).addScaledVector(T1, -h.dot(T1)).normalize(); T3.crossVectors(T2, T1); return out.setFromRotationMatrix(M.makeBasis(T2, T1, T3)); }
 const euler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
@@ -29,10 +26,8 @@ export class Hero {
       const fd = sub(J['fa' + s], J['hand' + s]), kn = sub(E['pin' + s], E['idx' + s]); kn.normalize(); const inv = (d, h) => basis(d, h, Q()).invert();
       this.L[s] = { sx, u: u.length(), f: f.length(), t: t.length(), c: c.length(), ru: inv(u, eh), rf: inv(f, eh), rt: inv(t, X), rc: inv(c, X), rh: inv(fd, kn), kn, fl: fd.length(), ank: J['foot' + s].y, ball: J['toe' + s].z - J['foot' + s].z, tip: E['toeEnd' + s].z - J['foot' + s].z + .035, th: sub(E['tt' + s], J['ta' + s]).normalize() };
     }
-    this.p = new Pose(rig.length); this.p2 = new Pose(rig.length); this.old = new Pose(rig.length); this.fade = 0; this.stride = [this.span(WALK), this.span(RUN)]; this.t = 0; this.ph = 0; this.crouch = 0; this.cv = 0; this.a = 0;
-    this.stand = J.hips.y;
+    this.p = new Pose(rig.length); this.p2 = new Pose(rig.length); this.old = new Pose(rig.length); this.fade = 0; this.m = new Moves(this, T.moves);
   }
-  span(c) { const L = this.L.L, x = (t) => { const h = curve(c.h, t) * D, k = curve(c.k, t) * D; return L.t * Math.sin(h) + L.c * Math.sin(h - k); }; return (x(.08) - x(.48)) / .40 * K; }     // ground covered in one stride
   see(on) { this.mesh.visible = on; } ghost(on) { this.mesh.material = on ? this.shade : this.mats[0]; this.hair.material = on ? this.shade : this.mats[1]; this.hair.castShadow = !on; }
   // ---- body parts
   torso(p, hip, pitch, yaw, roll, neck = 0, look = 0) {   // pitch: total forward lean, yaw: shoulders against hips
@@ -52,32 +47,14 @@ export class Hero {
   }
   gripQ(s, f, k) { return basis(f, k, Q()).multiply(this.L[s].rh); }     // hand turned so the fingers point along f and the knuckles run along k
   foot(p, s, pitch, yaw, toe) { const g = p.g, I = this.I; g[I['foot' + s]].copy(euler(-pitch, yaw, 0)); g[I['toe' + s]].copy(euler(-(toe ?? pitch), yaw, 0)); }
-  leg(p, s, hip, knee, ankle, abd, out = .06) {          // free leg; returns how far below the hips the sole reaches
-    const L = this.L[s], g = p.g, I = this.I, H = V(1, 0, -L.sx * out), dir = (a) => V(L.sx * Math.sin(abd), -Math.cos(a) * Math.cos(abd), Math.sin(a)), d = dir(hip), c = dir(hip - knee); c.x *= .55; c.normalize(); g[I['thigh' + s]].copy(basis(d, H, QC)).multiply(L.rt); g[I['shin' + s]].copy(basis(c, H, QC)).multiply(L.rc);
-    const f = hip - knee + ankle, toe = f < 0 ? f * .25 : f; this.foot(p, s, f, L.sx * .10, toe); T1.copy(this.J['thigh' + s]).sub(this.J.hips).applyQuaternion(g[I.hips]); return T1.y + d.y * L.t + c.y * L.c + this.sole(L, f, toe);
-  }
-  sole(L, f, toe) { const by = -L.ank * Math.cos(f) + L.ball * Math.sin(f); return Math.min(-L.ank * Math.cos(f) - .055 * Math.sin(f), by, by + (L.tip - L.ball) * Math.sin(toe)); }
   legTo(p, s, ank, pitch, yaw, pole, toe) {              // ankle to a point
     const L = this.L[s], g = p.g, I = this.I, a = this.at(p, 'thigh' + s, V()), d = ank.clone().sub(a); let l = d.length(); d.divideScalar(l); l = clamp(l, .15, (L.t + L.c) * .998); const h = pole.clone().cross(d).normalize(), ca = clamp((L.t * L.t + l * l - L.c * L.c) / (2 * L.t * l), -1, 1), t = d.clone().applyAxisAngle(h, -Math.acos(ca)), c = d.clone().multiplyScalar(l).addScaledVector(t, -L.t).normalize();
     g[I['thigh' + s]].copy(basis(t, h, QC)).multiply(L.rt); g[I['shin' + s]].copy(basis(c, h, QC)).multiply(L.rc); this.foot(p, s, pitch, yaw, toe);
   }
   ankleOver(s, ball, pitch, yaw) { const L = this.L[s]; return V(0, L.ank, -L.ball).applyQuaternion(euler(-pitch, yaw, 0)).add(ball); }       // ankle position that puts the ball of the foot (sole) on a point
-  // ---- on foot. v: speed, dt, air: null or vertical speed, turn: lean into bends
-  walk(dt, v, air, turn = 0) {
-    this.t += dt; const p = this.p, I = this.I, t = this.t, a = clamp(v / 1.15), r = sm(2.0, 3.3, v), kw = mix(.82 + .18 * clamp(v / 1.5), 1, r), span = mix(this.stride[0], this.stride[1] * 1.5, r) * (.35 + .65 * a) * mix(clamp(v / 1.5, .75, 1.12), clamp(v / 4, .85, 1.15), r);
-    this.ph = (this.ph + v * dt / Math.max(.45, span)) % 1; const ph = this.ph, amp = a * kw, w2 = Math.cos(4 * Math.PI * (ph - .30)), sw = Math.sin(2 * Math.PI * ph + .3), br = Math.sin(t * 1.55), idle = 1 - a;
-    this.cv += ((air !== null ? .10 : this.want || 0) - this.crouch) * 210 * dt - this.cv * 21 * dt; this.crouch = clamp(this.crouch + this.cv * dt, -.05, 1); const cr = Math.max(0, this.crouch), fl = this.fl = (this.fl || 0) + ((air !== null ? 1 : 0) - (this.fl || 0)) * (1 - Math.exp(-dt * 13)), rise = air === null ? 0 : clamp(air / 3, -1, 1);
-    const sway = idle * Math.sin(t * .42) * .5 + idle * .5, hip = euler(.03 * a + .10 * r + .30 * cr, -Math.sin(2 * Math.PI * ph + .5) * .085 * amp, (Math.cos(2 * Math.PI * ph - .4) * .035 * a - turn * .5) + idle * .018 * sway); p.g[I.hips].copy(hip);
-    this.torso(p, hip, .02 + .06 * a + .12 * r + .55 * cr + .010 * br - .10 * fl * rise, Math.sin(2 * Math.PI * ph + .5) * (.16 + .16 * r) * amp, -idle * .02 * sway - turn * .3, -.02 - .10 * r - .55 * cr + .02 * Math.sin(t * .7), idle * (.16 * Math.sin(t * .31) + .10 * Math.sin(t * .83)) - turn * .6);
-    let low = 0; for (const s of ['L', 'R']) {
-      const o = ph + (s === 'L' ? 0 : .5), f = (n) => mix(curve(WALK[n], o), curve(RUN[n], o) * clamp(v / 4.2, .7, 1.1), r) * D * amp; let h = f('h') + (s === 'L' ? 3 : -1) * D * idle * (1 + sway), k = f('k') + D * idle * (s === 'L' ? 5 + 3 * sway : 2), n = f('a') + D * idle * (s === 'L' ? 2 + 2 * sway : 3);
-      h += cr * 62 * D; k += cr * 108 * D; n += cr * 44 * D; const lead = s === (this.lead || 'L'); h = mix(h, (lead ? 52 : 6) * D + .15 * rise, fl); k = mix(k, (lead ? 74 : 38) * D - .2 * rise, fl); n = mix(n, -(lead ? 8 : 26) * D, fl); const y = this.leg(p, s, h, k, n, (3.0 + .9 * idle + 4 * cr) * D); low = Math.min(low, y);
-      const q = Math.sin(2 * Math.PI * o + .5), lift = fl * (1.0 - .15 * rise); this.arm(p, s, (-(.36 + .24 * r) * q * amp + .06 - .06 * r) - .62 * cr + (lead ? -.55 : .95) * lift, (.17 + .02 * br * idle + .10 * r) + .45 * lift, .22 + a * (.18 - .16 * q) + r * 1.12 + .35 * cr + .75 * lift, .30 + .30 * r, .30 + .40 * r + .25 * lift, .0);
-    }
-    // pelvis height: whichever foot is lowest stands on the ground; running adds the flight between steps
-    p.hip.set((Math.sin(2 * Math.PI * ph + .9) * .020 * a * (1 - r) + .012 * idle * sway) / K, -low + r * .045 * (.5 - .5 * w2) * clamp(v / 4) + .002 * br * idle, .0);
-    if (fl > .01) p.hip.y = mix(p.hip.y, this.stand - .05, fl);
-  }
+  // ---- on foot, from motion capture
+  walk(dt, v, o) { this.m.pose(dt, v, o); }
+  get ph() { return this.m.ph; }
   // ---- fades from whatever was shown before
   blendFrom(sec = .25) { this.old.copy(this.shown || this.p); this.fade = this.fadeT = sec; }
   apply(dt = 0) {

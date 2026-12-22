@@ -1,0 +1,14 @@
+// How far do feet slide while they carry weight? Walks, runs, turns, stops and jumps, and measures both soles in the world every frame.
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: 320, height: 200 } })).newPage(); p.setDefaultTimeout(110000); p.on('pageerror', (e) => console.log('ERR', e.message, e.stack.split('\n')[1])); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 300)));
+  await p.goto('http://127.0.0.1:8123/index.html?dev&scale=.3'); await p.waitForFunction(() => document.getElementById('start').hidden || document.getElementById('err').textContent, null, { polling: 300 });
+  const r = await p.evaluate(() => {
+    const g = window.game, me = g.me, h = me.hero, st = g.stick, V = me.o.constructor; g.S.auto = false; me.put(0, -100, 0); const out = [], fps = 30;
+    const sole = (s) => { const L = h.L[s], q = h.shown.g[h.I['foot' + s]], a = h.at(h.shown, 'foot' + s, new V()); return [[0, -L.ank, -.045], [0, -L.ank, L.ball]].map((o) => new V(...o).applyQuaternion(q).add(a).applyMatrix4(h.mesh.matrixWorld)); };
+    const run = (name, sec, f) => { let old = null, tot = 0, n = 0, worst = 0, lost = 0, low = 0, top = 0, js = 0; const pv = []; for (let i = 0; i < sec * fps; i++) { f(i / fps); me.update(1 / fps, { x: 0, y: 0 }); const now = { L: sole('L'), R: sole('R') }, y = me.y + me.h; top = Math.max(top, me.v); let any = false; for (const s of ['L', 'R']) for (const k of [0, 1]) { const a = now[s][k], H = a.y - y; low = Math.min(low, H); if (H < .012) any = true; if (old && me.air === null) { const o = old[s][k]; if (H < .012 && o.y - old.y < .012) { const d = Math.hypot(a.x - o.x, a.z - o.z) * 100; tot += d; n++; if (d > worst) worst = d; } } } if (!any && me.air === null) lost++; old = { ...now, y }; } out.push(`${name.padEnd(22)} speed ${top.toFixed(1)}  slide mean ${(tot / Math.max(1, n)).toFixed(2)} cm/frame, worst ${worst.toFixed(1)} cm; no foot down ${lost} of ${Math.round(sec * fps)} frames; deepest ${(low * 100).toFixed(1)} cm`); };
+    const S = (x, y) => () => { st.x = x; st.y = y; };
+    run('stand', 3, S(0, 0)); run('start walking', 1, S(0, -.6)); run('walk', 5, S(0, -.6)); run('brisk walk', 4, S(0, -.84)); run('walk in a bend', 5, S(.5, -.5)); run('stop', 1.5, S(0, 0)); run('run', 4, S(0, -1)); run('run in a bend', 3, S(.7, -.7)); run('stop from a run', 2, S(0, 0)); run('turn on the spot', 3, (t) => { st.x = t % 1.5 < .2 ? .25 : 0; st.y = t % 1.5 < .2 ? .1 : 0; }); run('about turn', 3, S(0, .7)); run('stop', 1, S(0, 0));
+    run('jump', 1.8, (t) => { S(0, 0)(); if (!t) me.jump(); }); run('running jump', 3, (t) => { S(0, -1)(); if (Math.abs(t - 1.5) < .01) me.jump(); }); S(0, 0)(); return out;
+  }); console.log(r.join('\n')); await b.close();
+})();

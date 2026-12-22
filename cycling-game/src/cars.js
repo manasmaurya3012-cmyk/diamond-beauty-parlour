@@ -106,11 +106,19 @@ export class Cars {
 const SOLID = (s) => s.kind !== 'person';
 const FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), O = {};
 const fits = (W, c, me) => (me.shape || [[0, 0, .3]]).every(([f, d, r]) => { const s = Math.sin(me.yaw), k = Math.cos(me.yaw); return W.gap(c, me.x - s * f + k * d, me.z - k * f - s * d, r + .12, O) > 0; });
-// camera on a boom behind something; pulled in when a wall is in the way
-export function chase(cam, W, x, y, z, yaw, el, D, skip, r = .25) {
-  const ce = Math.cos(el), ux = Math.sin(yaw) * ce, uy = Math.sin(el), uz = Math.cos(yaw) * ce; let d = .4; while (d < D) { const g = W.room(x + ux * d, z + uz * d, 1.2, skip, WALL) - r; if (g < .02) break; d += Math.max(.12, g); } d = Math.min(d, D); cam.userData.boom = cam.userData.boom === undefined || d < cam.userData.boom ? d : cam.userData.boom + (d - cam.userData.boom) * .08; d = cam.userData.boom; const px = x + ux * d, pz = z + uz * d; cam.position.set(px, Math.max(W.height(px, pz) + .35, y + uy * d + .35), pz); V.set(x, y + .35, z); cam.up.set(0, 1, 0); cam.lookAt(V); cam.rotation.setFromQuaternion(cam.quaternion, 'YXZ');
+// Camera on a boom behind something. It is swept outwards like a ball, so it never enters or crosses a wall, the arch or a van; beside a wall it changes to the open
+// shoulder and keeps half a metre away, and when a wall is right behind the player it rises and looks down over them instead of pressing into the wall.
+export function chase(cam, W, x, y, z, yaw, el, D, skip, r = .25, side = 0) {
+  CH_ = Math.max(W.height(x, z) + .35, y + Math.sin(el) * D + .35); const u = cam.userData, cx = Math.cos(yaw), cz = -Math.sin(yaw), room = (px, pz, m) => W.room(px, pz, m, skip, WALL), a = room(x, z, 1.3); let want = side;
+  if (side || r < .28) { const l = room(x - cx * .55, z - cz * .55, 1.2), q = room(x + cx * .55, z + cz * .55, 1.2); if (Math.min(l, q) < .75) want = q > l ? Math.max(side, .55) : Math.min(l > q + .08 ? -.55 : side, side); }
+  u.off = (u.off ?? want) + (want - (u.off ?? want)) * .09; let o = 0; const sg = Math.sign(u.off); while (o < Math.abs(u.off)) { const g = room(x + cx * sg * (o + .05), z + cz * sg * (o + .05), .6); if (g < Math.min(.45, a) - .01) break; o += .05; } o = Math.min(o, Math.abs(u.off)) * sg; const X = x + cx * o, Z = z + cz * o;
+  const ce = Math.cos(el), ux = Math.sin(yaw) * ce, uy = Math.sin(el), uz = Math.cos(yaw) * ce, c0 = Math.min(r + .22, Math.max(.2, room(X, Z, 1) * .96)); let d = 0; while (d < D) { const m = c0 + (r + .22 - c0) * Math.min(1, d / 1.4), g = room(X + ux * d, Z + uz * d, 1.4) - Math.max(.2, m); if (g < .004) break; d += Math.max(.05, g); }
+  d = Math.min(d, D); u.boom = u.boom === undefined || d < u.boom ? d : u.boom + (d - u.boom) * .08; d = u.boom; const up = Math.max(0, 1 - d / 1.7), bk = o * up * up * .85; let px = X - cx * bk + ux * d, pz = Z - cz * bk + uz * d; const O = POLE_; for (let i = 0; i < 2; i++) W.each(px, pz, .4, skip, (s) => { if (s.kind !== 'pole') return; const g = W.gap(s, px, pz, .3, O); if (g < 0) { const nx = px - O.nx * g, nz = pz - O.nz * g; if (room(nx, nz, .3) > .24) { px = nx; pz = nz; } } });
+  const near = room(px, pz, 1.9); let h = y + uy * d + .35 + up * .62; if (near < 1.9) h = Math.min(h, Math.max(y + .35 + up * .62, W.height(px, pz) + 2.25)); cam.position.set(px, Math.max(W.height(px, pz) + .35, h), pz); const ah = up * 3.2; V.set(X - cx * bk - ux * ah, y + .35 - up * .30 - uy * ah, Z - cz * bk - uz * ah); cam.up.set(0, 1, 0); cam.lookAt(V); cam.rotation.setFromQuaternion(cam.quaternion, 'YXZ');
 }
-const WALL = (s) => s.kind === 'wall';
+const POLE_ = {};
+const WALL = (s) => s.kind === 'wall' || s.kind2 && (TALL[s.kind2] || 1.5) + .25 > CH_ - (s.y || 0);
+const TALL = { van: 2.3, suv: 1.8 }; let CH_ = 0;
 // far version: the body with plain wheels in one mesh
 function withWheels(g, s) {
   const P = [], N = [], K = [], U = [], I = [], p = g.attributes.position, n = g.attributes.normal, k = g.attributes.color, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(k.getX(i), k.getY(i), k.getZ(i), k.getW(i)); U.push(u.getX(i), u.getY(i)); } for (let i = 0; i < g.index.count; i++) I.push(g.index.getX(i));

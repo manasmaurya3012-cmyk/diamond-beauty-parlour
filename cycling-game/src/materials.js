@@ -9,9 +9,12 @@ export const shared = {
   uAmbTex: { value: null }, uSunTex: { value: null }, uGrid: { value: null },
   uAmbR: { value: 1 }, uGridR: { value: 1 }, uGridBox: { value: new THREE.Vector4() },
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
-  uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
+  uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uWl: { value: null }, uWn: { value: null }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
 };
 
+// photographed surfaces, one per layer: 0 marble blocks, 1 cast stone, 2 weathered metal, 3 roofing, 4 canvas, 5 fine grain. Laid on in metres along the wall, so they fit together everywhere
+export const WALLTEX = `uniform mediump sampler2DArray uWl, uWn; vec3 wlC; vec2 wlN; float wlR;
+  void wallTex(float l, vec2 m){ vec2 u = m; wlC = texture(uWl, vec3(u, l)).rgb*2.03; vec4 q = texture(uWn, vec3(u, l)); wlN = q.rg*2. - 1.; wlR = q.b; }`;
 export const CITYLIGHT = `
   uniform sampler2D uCity; uniform vec4 uCityBox; uniform vec3 uSkyA, uGndA, uSunT;
   vec4 cityAt(vec2 p){ return texture2D(uCity, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)); }

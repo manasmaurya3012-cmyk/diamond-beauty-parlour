@@ -1,9 +1,9 @@
 // Builds the city from the plan: facades from texture arrays (one material for every building), ground, water, landmarks and the far skyline.
 import * as THREE from 'three';
-import { bake, COAT, CITYLIGHT, FOG, shared } from './materials.js';
+import { bake, WALLTEX, COAT, CITYLIGHT, FOG, shared } from './materials.js';
 import { FAC } from './facades.js';
 import { LAND, SEA, KERB, rng } from './plan.js';
-const PLAIN = 40, GRAVEL = 41, TILE = 380;
+const PLAIN = 40, GRAVEL = 41, CANVAS = 43, TILE = 380;
 class Geo {      // growing vertex buffers; coordinates come in as x, y (north), z (up)
   constructor() { this.p = []; this.n = []; this.t = []; this.c = []; this.l = []; this.i = []; }
   quad(a, b, c, d, n, uv, col, layer, seed = 0) { const k = this.p.length / 3; for (const v of [a, b, c, d]) this.p.push(v[0], v[2], -v[1]); for (let q = 0; q < 4; q++) { this.n.push(n[0] * 127, n[2] * 127, -n[1] * 127, 0); this.t.push(uv[q][0], uv[q][1]); this.c.push(Math.min(255, Math.sqrt(col[0] / 2) * 255), Math.min(255, Math.sqrt(col[1] / 2) * 255), Math.min(255, Math.sqrt(col[2] / 2) * 255), seed * 255); this.l.push(layer); } this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
@@ -13,10 +13,13 @@ class Geo {      // growing vertex buffers; coordinates come in as x, y (north),
 // ------------------------------------------------------------- materials
 const FACPARS = `
   uniform highp sampler2DArray uFa, uFn, uBa, uBn; uniform sampler2D uProbe; uniform vec4 uF1[16], uF2[16]; varying vec2 vF; varying vec4 vT; varying vec3 vN; flat varying float vL_; vec3 gNw; float gGlass, gRough, gLit, gCoat;
+  ${WALLTEX}
   float h21(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }`;
 const FACALB = `{
   float L = floor(vL_ + .5); vec3 N = normalize(vN), T = vec3(N.z, 0., -N.x), V = cameraPosition - vWp; float dist = length(V); V /= dist; vec3 tint = vT.rgb*vT.rgb*2.; gGlass = 0.; gLit = 0.; gRough = .86; gCoat = 0.; gNw = N; vec2 dx = dFdx(vF), dy = dFdy(vF);
-  if (L >= 40.) { float q = texture2D(uNoise, (abs(N.y) > .5 ? vWp.xz : vec2(vWp.x+vWp.z, vWp.y))*.13).r; diffuseColor.rgb = tint*(.72+.56*q); gRough = L > 41.5 ? .45 : .88; }
+  bool lie = abs(N.y) > .7; vec2 wm = lie ? vWp.xz : vec2(dot(vWp, T), vWp.y); vec3 wT = lie ? vec3(1., 0., 0.) : T, wB = lie ? vec3(0., 0., 1.) : normalize(cross(N, T));
+  if (L >= 40.) { float q = texture2D(uNoise, wm*.13).r; if (L > 42.5) { wallTex(4., wm*2.2); wlC *= wlC*(1. - .28*smoothstep(.46, .49, abs(fract(dot(vWp, T)/.62) - .5))); } else if (L > 41.5) wallTex(2., wm*.34); else if (L > 40.5) wallTex(3., wm*.25); else wallTex(1., wm*.42); diffuseColor.rgb = tint*(.74+.52*q)*wlC; gNw = normalize(N + (wT*wlN.x + wB*wlN.y)*(L > 42.5 ? .5 : .9)); gRough = L > 42.5 ? .9 : L > 41.5 ? .5 : .88;
+    if (L < 40.5) { vec3 c0 = wlC; float k5 = 1. - smoothstep(8., 26., dist); if (k5 > 0.) { wallTex(5., wm*1.3); diffuseColor.rgb *= mix(vec3(1.), wlC*wlC, k5); gNw = normalize(gNw + (wT*wlN.x + wB*wlN.y)*.8*k5); } } }
   else { bool base = L >= 24.; float l = base ? L - 24. : L; vec4 F = base ? vec4(3., 1., .028, .055) : uF1[int(l)], G = base ? vec4(0., 1., 0., 0.) : uF2[int(l)]; vec3 vt = vec3(dot(V, T), V.y, max(dot(V, N), .12)); float near = 1. - smoothstep(70., 150., dist); vec2 uv = vF;
     #define FA(u) (base ? textureGrad(uBa, vec3(u, l), dx, dy) : textureGrad(uFa, vec3(u, l), dx, dy))
     vec4 a = FA(uv); float side = 0.;
@@ -24,6 +27,7 @@ const FACALB = `{
     if (near > 0. && a.a > .25) { vec3 st = vec3(dot(uSunDir, T), uSunDir.y, dot(uSunDir, N)); if (st.z > .02) { float w = FA(uv + st.xy/max(st.z, .15)*F.zw).a; gLit = (1. - smoothstep(.15, .3, w))*near; } }
     vec2 nm = (base ? textureGrad(uBn, vec3(uv, l), dx, dy) : textureGrad(uFn, vec3(uv, l), dx, dy)).rg*2. - 1.; gNw = normalize(T*nm.x*1.2 + vec3(0., 1., 0.)*nm.y*1.2 + N*(1. - side*.6)); gGlass = smoothstep(.6, .9, a.a); vec3 c = a.rgb*mix(tint, vec3(1.), gGlass); if (l == 9. && !base) c *= .24;
     float mn = texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y)*.021).r*.5 + texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y*.3)*.09).r*.5; c *= mix(.74 + .52*mn, 1., gGlass);
+    float k5 = (1. - smoothstep(9., 30., dist))*(1. - gGlass); if (k5 > .01) { wallTex(5., wm*1.15); c *= mix(vec3(1.), wlC*wlC*(.82 + .36*texture2D(uNoise, wm*.7).r), k5); gNw = normalize(gNw + (T*wlN.x + wB*wlN.y)*.9*k5); }      // grain, so a wall still has something to see at arm's length
     if (gGlass > .01 && !base) { vec2 cell = uv*F.xy, id = floor(cell), f = fract(cell); float fz = max(length(dx*F.xy), length(dy*F.xy)), sharp_ = 1. - smoothstep(.16, .5, fz); float r = h21(id + vT.a*91.7), r2 = h21(id*1.7 + vT.a*37.); float hb = r < G.z ? (r2 < .3 ? 1. : r2*.8) : 0., bl = mix(G.z*.45, smoothstep(-.008 - fz*.5, .008 + fz*.5, f.y - (G.y - hb*(G.y - G.x)))*step(.001, hb), sharp_); vec3 room = mix(vec3(.016, .019, .022), vec3(.05, .042, .034), h21(id + 5.3)*step(.6, r2)); vec3 blind = mix(vec3(.34, .30, .235), vec3(.42, .41, .38), r2)*(.88 + .12*sin(f.y*220.)*near); vec3 g = mix(room, blind, bl*step(G.w, 1.5)*(G.w > .5 ? .25 : 1.)); if (G.w > .5) g = c + g*(G.w > 1.5 ? .4 : .10);
       gCoat = G.w > 1.5 ? .20 : G.w > .5 ? .42*clamp(tint.g, .2, 1.) : .085; gRough = mix(gRough, .08, gGlass); c = mix(c, g*mix(vec3(1.), tint, step(.5, G.w)), gGlass); vec2 tl = (vec2(r, r2) - .5)*(G.w > .5 ? .016 : .03)*sharp_; gNw = normalize(mix(gNw, N + T*tl.x + vec3(0., tl.y, 0.), gGlass)); }
     else if (gGlass > .01) { gCoat = .07; gRough = mix(gRough, .08, gGlass); gNw = normalize(mix(gNw, N, gGlass)); }
@@ -88,7 +92,7 @@ export class City {
   }
   awnings(g, a, b, col, R) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 4.5)), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], o = [t[1], -t[0]], at = (s, d, z) => [a[0] + t[0] * s + o[0] * d, a[1] + t[1] * s + o[1] * d, z];
-    for (let k = 0; k < n; k++) { const s0 = k * l / n + .25, s1 = (k + 1) * l / n - .25, z1 = 3.75, z0 = 2.75, d = 1.5, v = .32, u4 = [[0, 0], [1, 0], [1, 1], [0, 1]], nn = [o[0] * .55, o[1] * .55, .83]; g.quad(at(s0, d, z0), at(s1, d, z0), at(s1, .05, z1), at(s0, .05, z1), nn, u4, col, PLAIN); g.quad(at(s1, d, z0 - .01), at(s0, d, z0 - .01), at(s0, .05, z1 - .01), at(s1, .05, z1 - .01), [0, 0, -1], u4, col.map((c) => c * .7), PLAIN); g.quad(at(s0, d, z0 - v), at(s1, d, z0 - v), at(s1, d, z0), at(s0, d, z0), [...o, 0], u4, col, PLAIN); for (const [s, q] of [[s0, -1], [s1, 1]]) { const w = [at(s, .05, z0 - v), at(s, d, z0 - v), at(s, d, z0), at(s, .05, z1)]; g.quad(...(q > 0 ? w : [w[1], w[0], w[3], w[2]]), [t[0] * q, t[1] * q, 0], u4, col, PLAIN); } }
+    for (let k = 0; k < n; k++) { const s0 = k * l / n + .25, s1 = (k + 1) * l / n - .25, z1 = 3.75, z0 = 2.75, d = 1.5, v = .32, u4 = [[0, 0], [1, 0], [1, 1], [0, 1]], nn = [o[0] * .55, o[1] * .55, .83]; g.quad(at(s0, d, z0), at(s1, d, z0), at(s1, .05, z1), at(s0, .05, z1), nn, u4, col, CANVAS); g.quad(at(s1, d, z0 - .01), at(s0, d, z0 - .01), at(s0, .05, z1 - .01), at(s1, .05, z1 - .01), [0, 0, -1], u4, col.map((c) => c * .7), CANVAS); g.quad(at(s0, d, z0 - v), at(s1, d, z0 - v), at(s1, d, z0), at(s0, d, z0), [...o, 0], u4, col, CANVAS); for (const [s, q] of [[s0, -1], [s1, 1]]) { const w = [at(s, .05, z0 - v), at(s, d, z0 - v), at(s, d, z0), at(s, .05, z1)]; g.quad(...(q > 0 ? w : [w[1], w[0], w[3], w[2]]), [t[0] * q, t[1] * q, 0], u4, col, CANVAS); } }
   }
   // ---------- the narrow wedge: stone base, ornamented shaft, arched crown under a deep cornice
   wedge(g, world) {

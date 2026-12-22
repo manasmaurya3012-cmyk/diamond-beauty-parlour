@@ -155,16 +155,35 @@ for i in range(3):
     for a in (0, .73, 1.48, 2.2): t.put((x + a, x + a + .05, .4, 3.5), BR, -.2, .5)
     t.put((x, x + 2.25, 2.7, 2.78), BR, -.2, .5); t.put((x, x + 2.25, 3.44, 3.52), BR, -.2, .5); t.put((x - .02, x + 2.27, 0, .5), (.36, .30, .23), .03)
 t.put((0, 9, 3.85, 4.05), (.56, .46, .34), .16); t.weather(.12, .10); regb('plate', t)
-t = base(); t.put((0, 9, 0, 4.5), (.030, .036, .042), -.2, 1)          # 4: office lobby, glass and steel
-for i in range(6): t.put((i * 1.5 - .05, i * 1.5 + .05, 0, 4.2), (.16, .165, .17), -.06, .5)
-t.put((0, 9, 2.9, 3.0), (.16, .165, .17), -.06, .5); t.put((0, 9, 3.95, 4.5), (.20, .205, .21), .05, 0); t.put((0, 9, 0, .22), (.14, .14, .145), .0, 0); t.put((3.05, 5.95, 0, 2.9), (.10, .085, .06), -.2, 1); regb('lobby', t)
+# 4: office lobby: granite piers, bronze frames, and through the glass a lit hall with a desk, lifts and plants
+def photo(t, f, size, tone, bx, con=1, nk=1):      # a Poly Haven picture on one part of a tile
+    q = SCRATCH + '/ph/tex/' + f; im = lin(np.asarray(Image.open(q + '_diff.jpg').convert('RGB').resize((1024, 1024))).astype('f4') / 255); nr = np.asarray(Image.open(q + '_nor.jpg').convert('RGB').resize((1024, 1024))).astype('f4') / 127.5 - 1; b = t.box(*bx); iy, ix = np.meshgrid(((-t.y / size) % 1 * 1024).astype(int) % 1024, ((t.x / size) % 1 * 1024).astype(int) % 1024, indexing='ij')
+    g = im.mean(2, keepdims=True); g = (g + (im - g) * .4); m = g / g.mean((0, 1)); t.a[b] = (m[iy, ix] ** con * np.array(tone))[b]; t.n[b] = (nr[iy, ix][..., :2] * nk)[b]
+t = base(); t.put((0, 9, 0, 4.5), (.02, .022, .025), -.3, 1); X, Y_ = np.meshgrid(t.x, t.y)
+hall = np.zeros((t.H, t.W, 3), 'f4'); wd = (.88 + .12 * np.sin(X * 2 * np.pi / .09) * np.cos(X * 3.1)) * (.55 + .45 * np.clip((Y_ - .9) / 2.2, 0, 1)); hall[:] = np.array((.30, .175, .085)); hall *= wd[..., None]; hall[(X % .75) < .02] *= .45                 # panelled back wall
+fl = Y_ < 1.05; hall[fl] = (np.array((.33, .30, .26)) * (.35 + .65 * (Y_ / 1.05) ** 1.3)[..., None])[fl]; hall[fl & ((((X - 4.5) / (1.55 - Y_ * .9)) % 1.0) < .015)] *= .7; ce = Y_ > 2.98; hall[ce] = (np.array((.42, .38, .32)) * (1.25 - .35 * (Y_ - 2.98))[..., None])[ce]
+for yy, r in ((3.10, .035), (3.24, .055), (3.46, .085)):
+    for i in range(int(9 / (r * 14)) + 1): d = np.hypot((X - (i + .5) * r * 14), (Y_ - yy) * 2.6); hall[d < r] = (1.5, 1.25, .9); hall += np.exp(-(d / (r * 2.2)) ** 2)[..., None] * np.array((.35, .26, .15))
+for c in (1.0, 2.0): b = (np.abs(X - c) < .40) & (Y_ > 1.02) & (Y_ < 2.55); hall[b] = (np.array((.36, .33, .29)) * (.75 + .35 * np.cos((X - c) * 9))[..., None])[b]; hall[b & (np.abs(X - c) < .008)] = .05; hall[(np.abs(np.abs(X - c) - .43) < .03) & (Y_ > 1.02) & (Y_ < 2.6)] = (.12, .09, .05); d = np.hypot(X - c, Y_ - 2.72); hall[d < .05] = (1.2, .8, .35)      # lifts
+b = (X > 6.4) & (X < 8.5) & (Y_ > .55) & (Y_ < 1.45); hall[b] = (np.array((.46, .43, .38)) * (.75 + .25 * np.sin(X * 5 + Y_ * 9))[..., None])[b]; hall[(X > 6.3) & (X < 8.6) & (Y_ >= 1.45) & (Y_ < 1.53)] = (.10, .07, .045); hall[(X > 6.5) & (X < 8.4) & (Y_ > 1.9) & (Y_ < 2.55)] = (.12, .16, .15)      # desk, picture
+r5 = np.random.default_rng(3)
+for px in (3.55, 5.45, 8.75, .35):       # plants in pots
+    hall[(np.abs(X - px) < .17 - (.75 - Y_) * .08) & (Y_ > .35) & (Y_ < .75)] = (.40, .36, .30)
+    for k in range(70): a = r5.uniform(-1.3, 1.3); l = r5.uniform(.35, 1.0); u = np.clip(((X - px) * np.sin(a) + (Y_ - .75) * np.cos(a)) / l, 0, 1); d = np.hypot(X - px - np.sin(a) * l * u, Y_ - .75 - np.cos(a) * l * u + .18 * u * u); hall[d < .035 * np.sin(np.pi * np.clip(u, .02, .98))] = np.array((.05, .13, .035)) * r5.uniform(.6, 1.7)
+hall *= .62; g = t.m > .9; t.a[g] = hall[g]; BZ = (.095, .072, .048)
+for i in range(4): x = i * 3; photo(t, 'granite_tile', 1.5, (.115, .108, .104), (x - .34, x + .34, 0, 4.5), 1.6, .8); b = t.box(x - .34, x + .34, 0, 4.5); t.h[b] = .10; t.m[b] = 0
+for i in range(3):
+    for a in (.34, 1.02, 1.95, 2.62): t.put((i * 3 + a, i * 3 + a + .055, 0, 3.6), BZ, -.05, .5)
+    t.put((i * 3 + .34, i * 3 + 2.66, 2.62, 2.69), BZ, -.05, .5); t.put((i * 3 + .34, i * 3 + 2.66, 0, .16), BZ, -.02, 0)
+for d0 in (4.02,): [t.put((a, a + .07, .0, 2.62), BZ, -.03, .5) for a in (4.08, 4.46, 4.53, 4.93)]; [t.put((a, a + .03, .85, 1.35), (.62, .52, .34), .02, 0) for a in (4.40, 4.63)]; t.put((4.08, 5.0, 0, .30), BZ, -.03, 0)
+photo(t, 'granite_tile', 1.5, (.15, .142, .135), (0, 9, 3.6, 4.5), 1.6, .8); b = t.box(0, 9, 3.6, 4.5); t.h[b] = .08; t.m[b] = 0; t.put((0, 9, 3.58, 3.66), BZ, .16, 0); t.put((0, 9, 4.36, 4.5), (.30, .27, .23), .2, 0); regb('lobby', t)
 t = base(); t.mat('plaster', 2.25, (.70, .67, .60), .8); t.joints(.45, 0, .03, .02, .75)           # 5: white stone ground floor of a brick house row
 for c in (1.15, 3.45, 7.85): t.window(c - .56, c + .56, 1.25, 3.25, (.78, .76, .70), .05, .5, 1, .18); t.put((c - .72, c + .72, 1.12, 1.25), WHT, .08)
 t.put((5.0, 6.6, 0, 3.9), (.74, .71, .64), .10); t.put((5.22, 6.38, .35, 3.0), (.05, .12, .08), -.25, 0); [t.put((5.32 + k * .5, 5.74 + k * .5, a, b), (.065, .15, .10), -.22, 0) for k in (0, 1) for a, b in ((.5, 1.2), (1.35, 2.3))]; t.put((5.22, 6.38, 2.5, 3.0), (.02, .02, .02), -.27, 1); t.put((5.0, 6.6, 0, .35), (.55, .53, .48), .2); t.put((0, 9, 3.95, 4.3), WHT, .13); t.weather(.08, .12); regb('house', t)
 t = base(); t.mat('stone', 2.25, (.44, .37, .29), 1.1); t.joints(.75, 0, .08, .07, .5)           # 6: rusticated stone with small openings
 for i in range(3): c = i * 3 + 1.5; t.window(c - .75, c + .75, .9, 3.3, (.11, .10, .08), .06, .6, 1, .35); t.put((c - .95, c + .95, 3.3, 3.62), (.50, .43, .34), .11); t.put((c - .95, c + .95, .74, .9), (.50, .43, .34), .13)
 t.put((0, 9, 4.05, 4.4), (.52, .44, .34), .2); t.weather(.16, .16); regb('rustic', t)
-t = base(); t.mat('brick_dark', 1.5, (.19, .09, .066), 1); t.put((.8, 4.2, 0, 3.3), (.19, .20, .20), -.2, 0); [t.put((.8, 4.2, k * .3, k * .3 + .03), (.10, .10, .10), -.23, 0) for k in range(11)]; t.put((.6, 4.4, 3.3, 3.6), (.34, .30, .25), .06); t.put((5.6, 6.7, 0, 2.3), (.10, .16, .13), -.2, 0); t.put((5.5, 6.8, 2.3, 2.5), (.34, .30, .25), .05); t.window(7.4, 8.4, 1.4, 2.6, (.2, .2, .2), .05, 0, 1, .2); t.put((0, 9, 3.9, 4.1), (.34, .30, .25), .08); t.weather(.2, .2); regb('service', t)
+t = base(); t.mat('brick_dark', 1.5, (.19, .09, .066), 1); photo(t, 'painted_metal_shutter', 2.4, (.20, .215, .225), (.8, 4.2, 0, 3.3), 1.5, 1.2); t.h[t.box(.8, 4.2, 0, 3.3)] = -.2; [t.put((x, x + .09, 0, 3.3), (.11, .115, .12), -.16, 0) for x in (.8, 4.11)]; t.put((.8, 4.2, 0, .12), (.10, .105, .11), -.17, 0); t.put((2.42, 2.58, .30, .38), (.35, .33, .28), -.16, 0); t.put((.6, 4.4, 3.3, 3.6), (.34, .30, .25), .06); t.put((5.6, 6.7, 0, 2.3), (.085, .14, .115), -.2, 0); t.put((5.6, 5.68, 0, 2.3), (.06, .10, .08), -.15, 0); t.put((6.62, 6.7, 0, 2.3), (.06, .10, .08), -.15, 0); [t.put((5.80, 6.50, a, b), (.10, .165, .135), -.215, 0) for a, b in ((.35, 1.0), (1.15, 2.05))]; t.put((6.48, 6.54, 1.02, 1.12), (.45, .42, .34), -.12, 0); t.put((5.5, 6.8, 2.3, 2.5), (.34, .30, .25), .05); t.window(7.4, 8.4, 1.4, 2.6, (.2, .2, .2), .05, 0, 1, .2); t.put((0, 9, 3.9, 4.1), (.34, .30, .25), .08); t.weather(.2, .2); regb('service', t)
 def save(R, nm, W, H):
     a = np.concatenate([r['out'][0] for r in R]); n = np.concatenate([r['out'][1] for r in R]); m = np.concatenate([r['out'][2] for r in R]); f = OUT + 'city/' + nm; Image.fromarray((a.clip(0, 1) * 255 + .5).astype('u1')).save(f + '.webp', quality=86, method=6); Image.fromarray((np.concatenate([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, m], 1).clip(0, 1) * 255 + .5).astype('u1')).save(f + 'm.webp', quality=82, method=6); print(nm, len(R), os.path.getsize(f + '.webp') // 1024, os.path.getsize(f + 'm.webp') // 1024, 'KB')
 save(L, 'fa', 512, 512); save(B, 'fb', 1024, 512)
