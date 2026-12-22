@@ -14,7 +14,7 @@ export function Packages() {
     <section id="packages" aria-labelledby="packages-title" className="section">
       <div className="wrap">
         <SectionHead id="packages-title" title={t.packages.title} intro={t.packages.intro} />
-        {/* Five cards: 2+2+1 on tablets; on desktop 3 across, then the top two wider. */}
+        {/* Tablets: pairs, an odd last card full width. Desktop: 3 across, then pairs. */}
         <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-6 lg:gap-6">
           {t.packages.items.map((p, i, all) => {
             const popular = p.id === business.popularPackage;
