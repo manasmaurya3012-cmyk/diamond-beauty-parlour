@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { bake, WALLTEX, COAT, CITYLIGHT, FOG, shared } from './materials.js';
 import { FAC } from './facades.js';
-import { LAND, SEA, KERB, rng } from './plan.js';
+import { LAND, SEA, KERB, rng, OLDB } from './plan.js';
 const PLAIN = 40, GRAVEL = 41, CANVAS = 43, TILE = 380;
 class Geo {      // growing vertex buffers; coordinates come in as x, y (north), z (up)
   constructor() { this.p = []; this.n = []; this.t = []; this.c = []; this.l = []; this.i = []; }
@@ -87,8 +87,21 @@ export class City {
       else { const k = Math.min(w, d); if (k > 9) { const r = k * .16, ox = (R() - .5) * w * .3, oy = (R() - .5) * d * .3, hh = top.h > 60 ? 6 : 3.2; this.box(g, cx + ox - r, cy + oy - r * .8, cx + ox + r, cy + oy + r * .8, top.h, top.h + hh, top.h > 60 ? [.28, .27, .26] : [.24, .15, .11]); } if (b.tank) this.inst.tank.push([cx - w * .24 + R() * 2, cy + d * .22, top.h - .1, R() * 6, .9 + R() * .35]); if (R() < .5) for (let i = 0; i < 3; i++) { const x = cx + (R() - .5) * w * .7, y = cy + (R() - .5) * d * .7; this.box(g, x - .7, y - .9, x + .7, y + .9, top.h, top.h + 1.1, [.36, .36, .35]); } }
       if (b.escape >= 0) { const p = b.pts[b.escape], q = b.pts[(b.escape + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], bay = f.tw / f.nx, nb = Math.round(l / bay), bw = l / nb, s = Math.max(0, Math.floor(nb / 2) - 1) * bw + (bw * 2 - 4.4) / 2; for (let k = 0; k < b.floors; k++) this.inst.fire.push([p[0] + t[0] * s, p[1] + t[1] * s, 4.5 + k * f.th / f.ny + .55, Math.atan2(t[1], t[0]), k === b.floors - 1 ? 1 : 0]); }
     }
-    this.wedge(this.tileOf(map, -15, 590), world); this.glassTower(this.tileOf(map, this.P.tower.x, this.P.tower.y), world); this.farCity(map);
+    this.backs(map, R); this.wedge(this.tileOf(map, -15, 590), world); this.glassTower(this.tileOf(map, this.P.tower.x, this.P.tower.y), world); this.farCity(map);
     for (const g of map.values()) { const m = g.mesh(this.M.fac); this.root.add(m); this.tiles.push(m); }
+  }
+  // backs, ends and yard sides of the hand-built street houses: brick with windows, back doors and a stone coping
+  backs(map, R) {
+    const o = .05, put = (a, b, h) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l * o, -(b[0] - a[0]) / l * o], p = [a[0] + n[0], a[1] + n[1]], q = [b[0] + n[0], b[1] + n[1]], L = [0, 1, 0, 1, 2][R() * 5 | 0], k = .82 + R() * .3, f = FAC[L], g = this.tileOf(map, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      this.wall(g, p, q, 0, 4.5, 24 + (R() < .55 ? 7 : 5), [k, k, k], R()); this.wall(g, p, q, 4.5, h, L, [k, k * (.94 + R() * .08), k * .95], R(), 1, 0); this.mould(g, p, q, [[0, h - .22], [.10, h - .18], [.12, h + .10], [-.25, h + .12]], [.42, .38, .32], PLAIN, 0);
+      if (l > 8 && R() < .5) { const nb = Math.round(l / (f.tw / f.nx)), bw = l / nb, s = Math.max(0, Math.floor(nb / 2) - 1) * bw + (bw * 2 - 4.4) / 2, fl = Math.floor((h - 4.5) / (f.th / f.ny)); if (s > 0) for (let i = 0; i < fl; i++) this.inst.fire.push([p[0] + (q[0] - p[0]) / l * s, p[1] + (q[1] - p[1]) / l * s, 4.5 + i * f.th / f.ny + .55, Math.atan2(q[1] - p[1], q[0] - p[0]), i === fl - 1 ? 1 : 0]); } };
+    const street = (y) => Math.abs(y - 152.5) < 9 || Math.abs(y - 306.5) < 9;
+    for (const [x0, y0, x1, y1, h] of OLDB) {
+      if (Math.abs(x0) < 23 && Math.abs(x1) < 23) {
+        if (x0 > 0) put([x1, y0], [x1, y1], h); else put([x0, y1], [x0, y0], h);
+        for (const [y, up] of [[y0, 0], [y1, 1]]) if (y > -20 && y < 355 && !street(y + (up ? 3 : -3)) && !OLDB.some((b) => b[0] === x0 && Math.abs((up ? b[1] : b[3]) - y) < 2)) put(up ? [x1, y] : [x0, y], up ? [x0, y] : [x1, y], h);
+      } else { if (y0 < 150) put([x0, y0], [x1, y0], h); else put([x1, y1], [x0, y1], h); if (x1 > 54) put([x1, y0], [x1, y1], h); if (x0 < -54) put([x0, y1], [x0, y0], h); }
+    }
   }
   awnings(g, a, b, col, R) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 4.5)), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], o = [t[1], -t[0]], at = (s, d, z) => [a[0] + t[0] * s + o[0] * d, a[1] + t[1] * s + o[1] * d, z];
