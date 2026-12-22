@@ -2,6 +2,8 @@
 
 A phone-browser game in an invented New York style city at golden hour: walk, ride the bike, drive any car. Plain Three.js page, no build step.
 
+What is done and what is left: `PROGRESS.md`.
+
 Run locally: `python3 -m http.server 8123` in this folder, then open `http://localhost:8123/`.
 
 - `index.html`, `src/` – the game. `vendor/` – three.js and Tweakpane. `assets/` – everything the page loads.
@@ -13,6 +15,7 @@ Run locally: `python3 -m http.server 8123` in this folder, then open `http://loc
 - `tools/walls.cjs` stands next to walls all over the map and checks that neither the camera nor the player gets into one. `tools/walltex.py` makes the wall materials.
 - `src/walk.js`, `src/bike.js`, `src/cars.js` are the three ways to move (`cars.js` also has traffic and lights), `src/people.js` the crowd.
 - `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
+- `tools/hero.sh` rebuilds the player, `tools/sizes.sh` refreshes the loading bar's file sizes, `tools/face.cjs`, `tools/wallsheet.cjs` and `tools/record.cjs` take pictures of the face, every kind of wall, and a walk, run and jump film.
 - `tools/clip.cjs` gets on, rides and gets off from every side and measures whether the player ever cuts into the bike.
 - `tools/play.cjs` takes phone-sized screenshots, `tools/touch.cjs` plays the page with real touch events (Playwright).
 
