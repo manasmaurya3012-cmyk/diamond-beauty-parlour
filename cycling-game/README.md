@@ -8,7 +8,9 @@ Run locally: `python3 -m http.server 8123` in this folder, then open `http://loc
 - `tools/` – how the assets were made, in order: `fetch.py`, `alpha.py`, `tex.py`, `shops.py`, `atlas.py`, `street.py`, `trees.py`, `cars.py`, `props.py`, `bake.py`, `export_world.py`, `pedlod.py`, `pack.sh` (which also turns the models into `*.gltf.json`, because the page host does not serve `.glb`). They need Blender as a Python module (`pip install bpy`) and a scratch folder in `SCRATCH`.
 - `tools/collide.py` turns the real street geometry into `assets/collide.json` (walls, poles, furniture, walking lines). `src/physics.js` is the collision code, `src/level.js` sets up the whole map with it.
 - City: `src/plan.js` lays out blocks, landmarks, roads and street things; `src/city.js` builds it in 380 m tiles; `src/light.js` works out its shade; `src/pools.js` draws repeated things. Its assets come from `tools/arch.py`, `kit.py`, `sky2.py`, `ground.py`, `facades.py`, `drive.py`.
-- The player: `tools/hero_man.py`, `hero_cloth.py`, `hero.py`, `hero_tex.py` (run in this order after the first) make a rigged man from MakeHuman CC0 data with a hoodie draped by Blender's cloth solver. `src/hero.js` moves him: walking, running, jumping, hands and feet tied to the bike, getting on and off.
+- The player: `tools/hero_man.py`, `hero_cloth.py`, `hero.py`, `hero_tex.py` (run in this order after the first) make a rigged man from MakeHuman CC0 data with a hoodie draped by Blender's cloth solver. `src/hero.js` moves him: hands and feet tied to the bike, getting on and off. Face sliders are in `tools/hero_face.json`.
+- Walking, running and jumping: `tools/mocap.py` moves CMU motion capture onto the player's skeleton (`assets/moves.json`), `src/moves.js` blends it and locks the feet to the ground. `tools/feet.cjs` measures foot slip.
+- `tools/walls.cjs` stands next to walls all over the map and checks that neither the camera nor the player gets into one. `tools/walltex.py` makes the wall materials.
 - `src/walk.js`, `src/bike.js`, `src/cars.js` are the three ways to move (`cars.js` also has traffic and lights), `src/people.js` the crowd.
 - `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
 - `tools/clip.cjs` gets on, rides and gets off from every side and measures whether the player ever cuts into the bike.
@@ -22,6 +24,7 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 
 - Textures, sky and street furniture: [Poly Haven](https://polyhaven.com), CC0.
 - People: MakeHuman base mesh, clothes and skins, CC0.
+- Walking, running and jumping: motion data from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu) (created with funding from NSF EIA-0196217), in the version converted for Google DeepMind's dm_control (Apache-2.0).
 - Cars, bicycle, hands' pose, buildings, trees, signs: made for this project. All shop and street names are invented.
 - Sign fonts: Playfair Display, Abril Fatface, Josefin Sans, Cormorant Garamond, Oswald, Lobster, Bebas Neue, Alfa Slab One, Cinzel, Pacifico, Barlow Condensed (SIL Open Font License), used as drawn letters only.
 - [three.js](https://threejs.org) and [Tweakpane](https://tweakpane.github.io/docs/), MIT.
