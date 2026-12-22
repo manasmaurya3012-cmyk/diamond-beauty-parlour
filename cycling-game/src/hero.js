@@ -45,14 +45,14 @@ export class Hero {
   at(p, bone, out) {                                     // where a joint is in pose p
     const c = []; for (let i = this.I[bone]; i >= 0; i = this.par[i]) c.push(i); out.copy(p.hip); for (let k = c.length - 1; k > 0; k--) out.add(T4.copy(this.J[this.names[c[k - 1]]]).sub(this.J[this.names[c[k]]]).applyQuaternion(p.g[c[k]])); return out;
   }
-  hand(p, s, curl, q) { const L = this.L[s], g = p.g, I = this.I, h = g[I['hand' + s]]; if (q) h.copy(q); const ax = L.kn, k = L.sx; g[I['fa' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * curl * 1.05)); g[I['fb' + s]].copy(g[I['fa' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * 1.35)); g[I['fc' + s]].copy(g[I['fb' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * .9)); g[I['ta' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * curl * .35)); g[I['tb' + s]].copy(g[I['ta' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * .55)); }
+  hand(p, s, curl, q, th = curl) { const L = this.L[s], g = p.g, I = this.I, h = g[I['hand' + s]]; if (q) h.copy(q); const ax = L.kn, k = L.sx; g[I['fa' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * curl * 1.05)); g[I['fb' + s]].copy(g[I['fa' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * 1.35)); g[I['fc' + s]].copy(g[I['fb' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * .9)); g[I['ta' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * th * .35)); g[I['tb' + s]].copy(g[I['ta' + s]]).multiply(QA.setFromAxisAngle(ax, k * th * .55)); }
   arm(p, s, flex, abd, elbow, twist, curl, wrist = 0) {  // free arm, angles in the chest's frame
     const L = this.L[s], g = p.g, I = this.I, d = V(L.sx * Math.sin(abd), -Math.cos(abd) * Math.cos(flex), Math.sin(flex) * Math.cos(abd)).applyQuaternion(g[I.chest]), h = V(-1, 0, -L.sx * twist).applyQuaternion(g[I.chest]); h.addScaledVector(d, -h.dot(d)).normalize();
     g[I['uarm' + s]].copy(basis(d, h, QC)).multiply(L.ru); const f = d.clone().applyAxisAngle(h, elbow); g[I['farm' + s]].copy(basis(f, h, QC)).multiply(L.rf); g[I['hand' + s]].copy(g[I['farm' + s]]).multiply(euler(wrist, 0, 0)); this.hand(p, s, curl);
   }
-  armTo(p, s, w, q, pole, curl) {                        // wrist to w
+  armTo(p, s, w, q, pole, curl, th) {                        // wrist to w
     const L = this.L[s], g = p.g, I = this.I, a = this.at(p, 'uarm' + s, V()), d = w.clone().sub(a), far = L.u + L.f; let l = d.length(); d.divideScalar(l); l = clamp(l, .12, far * .995);
-    const h = pole.clone().cross(d).normalize(), ca = clamp((L.u * L.u + l * l - L.f * L.f) / (2 * L.u * l), -1, 1), u = d.clone().applyAxisAngle(h, -Math.acos(ca)), e = u.clone().multiplyScalar(L.u), f = d.clone().multiplyScalar(l).sub(e).normalize(); g[I['uarm' + s]].copy(basis(u, h, QC)).multiply(L.ru); g[I['farm' + s]].copy(basis(f, h, QC)).multiply(L.rf); this.hand(p, s, curl, q);
+    const h = pole.clone().cross(d).normalize(), ca = clamp((L.u * L.u + l * l - L.f * L.f) / (2 * L.u * l), -1, 1), u = d.clone().applyAxisAngle(h, -Math.acos(ca)), e = u.clone().multiplyScalar(L.u), f = d.clone().multiplyScalar(l).sub(e).normalize(); g[I['uarm' + s]].copy(basis(u, h, QC)).multiply(L.ru); g[I['farm' + s]].copy(basis(f, h, QC)).multiply(L.rf); this.hand(p, s, curl, q, th);
   }
   gripQ(s, f, k) { return basis(f, k, Q()).multiply(this.L[s].rh); }     // hand turned so the fingers point along f and the knuckles run along k
   foot(p, s, pitch, yaw, toe) { const g = p.g, I = this.I; g[I['foot' + s]].copy(euler(-pitch, yaw, 0)); g[I['toe' + s]].copy(euler(-(toe ?? pitch), yaw, 0)); }
@@ -86,7 +86,7 @@ export class Hero {
   groundFoot(s, x, z) { return { a: V(x / K, this.L[s].ank, z / K), pitch: 0, yaw: this.L[s].sx * .16, pole: V(this.L[s].sx * .12, .1, 1), toe: 0 }; }
   solve(t) {
     const p = this.p; p.hip.copy(t.hip); this.torso(p, euler(...t.hq), t.pitch, t.yaw, t.roll || 0, t.neck, t.look);
-    for (const s of ['L', 'R']) { const f = t.feet[s], h = t.hands[s]; this.legTo(p, s, f.a, f.pitch, f.yaw, f.pole, f.toe); if (h) this.armTo(p, s, h.w, h.q, h.pole, h.curl); }
+    for (const s of ['L', 'R']) { const f = t.feet[s], h = t.hands[s]; this.legTo(p, s, f.a, f.pitch, f.yaw, f.pole, f.toe); if (h) this.armTo(p, s, h.w, h.q, h.pole, h.curl, h.thumb); }
   }
   // what the current pose looks like as targets
   read(p = this.shown || this.p) {

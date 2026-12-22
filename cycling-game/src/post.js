@@ -12,7 +12,7 @@ export class Post {
     this.a = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o)); this.b = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o));
     this.down = mk(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float th; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 d=vec2(i<2?-1.:1., (i==0||i==2)?-1.:1.); c+=min(texture2D(t,vUv+d*px).rgb, vec3(12.)); } c*=.25; float l=max(c.r,max(c.g,c.b)); c*= th>0. ? smoothstep(th*.6, th*1.8, l) : 1.; gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 0 } });
     this.blur = mk(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture2D(t,vUv).rgb*.227; c+=(texture2D(t,vUv+px*1.385).rgb+texture2D(t,vUv-px*1.385).rgb)*.316; c+=(texture2D(t,vUv+px*3.231).rgb+texture2D(t,vUv-px*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
-    this.fin = mk(`varying vec2 vUv; uniform sampler2D t,b0,b1,b2; uniform float bloom,expo,time,speed,vig,sat,con,grain; uniform vec2 px;
+    this.fin = mk(`varying vec2 vUv; uniform sampler2D t,b0,b1,b2; uniform vec3 tone; uniform float bloom,expo,time,speed,vig,sat,con,grain; uniform vec2 px;
       vec3 curve(vec3 x){ // Hable-style shoulder with a soft toe, keeps hue in highlights
         mat3 i=mat3(.842479,.0423283,.0423756,.0784336,.878469,.0784336,.0792237,.0791661,.879143); mat3 o=mat3(1.19688,-.0528969,-.0529716,-.0980209,1.1519,-.0980434,-.0990297,-.0989612,1.15107);
         x=i*x; x=clamp((log2(max(x,1e-6))+12.47393)/16.5,0.,1.); vec3 x2=x*x,x4=x2*x2; x=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232;
@@ -22,9 +22,9 @@ export class Post {
         vec2 ca=d*r2*.006; c=vec3(texture2D(t,vUv+ca).r, texture2D(t,vUv).g, texture2D(t,vUv-ca).b);
         float m=clamp((r2-.16)*speed*1.1,0.,1.); if(m>.02){ vec3 s=c; for(int i=1;i<5;i++) s+=texture2D(t,vUv-d*float(i)*.011*m).rgb; c=s*.2; }
         c+=bloom*(texture2D(b0,vUv).rgb*.5+texture2D(b1,vUv).rgb*.32+texture2D(b2,vUv).rgb*.28);
-        c*=expo*(1.-vig*smoothstep(.12,.62,r2)); c=curve(c); float gl=dot(c,vec3(.2126,.7152,.0722)); c*=mix(vec3(.95,1.,1.09), vec3(1.05,1.,.93), smoothstep(.02,.45,gl)); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+        c*=expo*(1.-vig*smoothstep(.12,.62,r2)); c=curve(c); float gl=dot(c,vec3(.2126,.7152,.0722)); c*=mix(vec3(.95,1.,1.09), vec3(1.05,1.,.93), smoothstep(.02,.45,gl))*tone; c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
         c+=(h(vUv*vec2(1311.,737.)+fract(time)*7.)-.5)*grain; gl_FragColor=vec4(c,1.); }`,
-      { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.27 }, grain: { value: .028 }, px: { value: new THREE.Vector2() } });
+      { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.27 }, grain: { value: .028 }, tone: { value: new THREE.Vector3(1, 1, 1) }, px: { value: new THREE.Vector2() } });
   }
   smooth(n) { this.main.samples = n; this.main.dispose(); }      // edge smoothing, fewer samples for weak phones
   size(w, h) { this.main.setSize(w, h); for (let i = 0; i < 3; i++) { const k = 4 << i; const x = Math.max(2, w / k | 0), y = Math.max(2, h / k | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); } }

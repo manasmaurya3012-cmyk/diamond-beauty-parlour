@@ -33,6 +33,7 @@ export class Build {
   // round pipe along a path
   tube(path, r, n = 7, caps = 1) { const R = []; let s0 = null; path.forEach((p, i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), s = s0 ? s0.clone().addScaledVector(d, -s0.dot(d)) : Math.abs(d.y) > .9 ? V(1, 0, 0) : V().crossVectors(d, V(0, 1, 0)); s.normalize(); s0 = s; const t = V().crossVectors(s, d), rr = Array.isArray(r) ? r[i] : r, o = []; for (let k = 0; k < n; k++) { const q = k / n * 6.2831853, x = Math.cos(q) * rr, y = Math.sin(q) * rr; o.push([p[0] + s.x * x + t.x * y, p[1] + s.y * x + t.y * y, p[2] + s.z * x + t.z * y]); } R.push(o); }); return this.loft(R, { caps }); }
   // turned on the y axis: [[radius, y]...] from bottom to top
+  cyl(x, y, z, r, h, n = 12, r1 = r) { return this.bar([x, y, z], [x, y + h, z], r, r1, n); }
   lathe(prof, n = 16, x = 0, z = 0) { return this.loft(prof.map(([r, y]) => { const o = []; for (let k = 0; k < n; k++) { const q = k / n * 6.2831853; o.push([x + Math.cos(q) * r, y, z + Math.sin(q) * r]); } return o; }), { flip: 1 }); }
   ball(x, y, z, r, n = 12, sy = 1) { const p = []; for (let i = 0; i <= n / 2; i++) { const a = -Math.PI / 2 + i / (n / 2) * Math.PI; p.push([Math.max(.0005, Math.cos(a) * r), y + Math.sin(a) * r * sy]); } return this.lathe(p, n, x, z); }
   // wheel on the x axis

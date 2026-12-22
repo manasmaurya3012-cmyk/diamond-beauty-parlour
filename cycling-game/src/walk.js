@@ -17,7 +17,7 @@ export class Walker {
   jump() { if (this.seq?.k === 'sit') { this.stand(); return; } if (this.seq || this.air !== null || this.cabin || this.wind > 0 || this.hero.m.jump?.s === 'wind' || this.fight?.busy) return; const l = this.ledge(); if (l) { this.vault(l); return; } if (this.swim) return; this.wind = this.hero.m.leap(this.v); }
   // v: speed along the facing
   pose(dt, look = 0) {
-    const h = this.hero, acc = (this.v - (this.pv ?? this.v)) / Math.max(dt, .008); this.pv = this.v; h.walk(dt, this.v, { air: this.air === null ? null : 1 - (this.air + 3.25) / 6.5, turn: this.w || 0, acc, look }); h.m.plant(dt, this.x, this.z, this.yaw + Math.PI, h.mesh.scale.x, this.vx, this.vz, this.w || 0); this.fight?.over(h);
+    const h = this.hero, acc = (this.v - (this.pv ?? this.v)) / Math.max(dt, .008); this.pv = this.v; h.walk(dt, this.v, { air: this.air === null ? null : 1 - (this.air + 3.25) / 6.5, turn: this.w || 0, acc, look }); h.m.plant(dt, this.x, this.z, this.yaw + Math.PI, h.mesh.scale.x, this.vx, this.vz, this.w || 0); this.fight?.over(h); this.life?.over(h);
     h.place(this.o.set(this.x, this.y + this.h, this.z), this.q.setFromAxisAngle(UP, this.yaw + Math.PI)); h.apply(dt);
   }
   // The stick says where to go and how fast. The body turns that way at a human pace and always walks the way it faces, like a real person: big changes of direction slow it down first, and from a standstill it steps round on the spot.

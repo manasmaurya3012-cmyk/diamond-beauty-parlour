@@ -29,6 +29,12 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 15. **Kapde pehen kar dekhna:** dukaan me rang chunte hi player par dikhta hai, paisa baad me.
 16. **Gaadi se hi kaam shuru:** taxi, ambulance ya fire truck me baitho to "Job" button aata hai.
 17. **Baat karte waqt camera dono ko dikhata hai,** aur kahani ke aakhir me samundar par aatishbaazi.
+18. **Khane se taakat:** stall par khana khareedo, player haath me lekar khata hai aur health badhti hai.
+19. **Gaane wale ko paisa do** to log taali bajate hain; unka gaana paas jaane par tez sunai deta hai (asli stereo).
+20. **Kutte ko pyaar karo** to woh thodi der tumhare peeche chalta hai. Billi paas aane par bhaag jaati hai. Kabootar udte hain.
+21. **Radio ke 4 station,** saare gaane game khud banata hai (koi copyright gaana nahi). Gaadi me apne aap chalta hai, paidal phone se.
+22. **Photo mode me asli camera jaisa:** game rukta hai, camera ghumao, zoom, roshni aur rang badlo, photo phone ki gallery (game ke andar) me rahe.
+23. **Baarish ki awaaz aur bijli ke baad garaj,** jitni door bijli utni der baad.
 
 ### Checklist
 
@@ -50,7 +56,7 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 5 | Metro: seedhi, gate, platform, board, announcement, train me baithna aur utarna | [x] |
 | 6 | Paisa, missions (delivery, taxi, ambulance, aag bujhana, race, kahani), gaadi aur kapde khareedna | [x] |
 | 6 | Phone (map, missions), menu, pause, settings, auto-save | [x] |
-| 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [ ] |
+| 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [x] |
 | 8 | Poora test aur phone ke liye halka karna | [ ] |
 
 ### Part 2 kahan hai (code)
@@ -91,6 +97,14 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - `src/law.js` `steer()`: police aur race ki gaadiyan ek hi tarah chalti hain. `src/hero.js` `wear`: hoodie, jeans, T-shirt, joote ka rang shader me badalta hai.
 - Test: `node tools/phone.cjs OUTDIR land|port` (baat, map, slider, save, Continue asli touch se).
 
+### Part 7 kahan hai (code)
+
+- `src/life.js`: khane ke stall (`FOOD`, `ITEM`), gaane wale (`BANDS`), aur khiladi ke haathon ke kaam (`gesture`, `over`: khana, kutte ko sehlana, photo ke pose). `settle()` bheed banne se pehle chalta hai.
+- `src/music.js`: poora sangeet yahin banta hai, koi gaana file nahi hai. `STATIONS` = 4 radio station, `STREET` = sadak wale gaane. `src/audio.js` me baarish, bijli, hawa, lehrein, panchhi, jhingur, kutta, billi.
+- `src/pets.js`: kutte (6 tarah) aur billi (3 tarah), asli baalon jaisi parat, 4 pair ka chalna, patta (leash). Sehlane par kutta saath chalta hai.
+- `src/photo.js`: camera, look, pose, zoom, gallery (IndexedDB, 30 photo). "Save to phone" sirf wahan dikhta hai jahan page `downloads` de.
+- Test: `node tools/life.cjs OUTDIR land|port` (asli touch), `node tools/music.cjs` (gaane ka level).
+
 ### Jo bhaari hai (saaf baat)
 
 - **Save sirf isi phone aur isi browser me rehta hai.** Browser ka data mitane par save bhi mit jayega. Kahani ka adhyay beech me chhoda to woh adhyay shuru se hoga.
@@ -104,6 +118,8 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - **Ek waqt me 10 gaadiyon par hi dent rehte hain.** Usse zyada hone par sabse purani wali phir seedhi ho jaati hai.
 - **Sheher ka naksha 3.1 km x 1.8 km hai:** beech ka island, East bank, airport. Uttar, aur sabse door ke kinare sirf dikhte hain; wahan ja nahi sakte. Poora asli New York phone par nahi chalega.
 - **Imaraton ke andar abhi nahi ja sakte** (hospital, bank, school, stadium ke bahar tak; stadium ka maidan khula hai).
+- **Jaanwar ek waqt me thode hi hote hain** (khiladi ke aas-paas), aur baal sirf 9 metre ke andar dikhte hain. Isse zyada phone par bhaari hai.
+- **Haath ki chaaron ungliyan ek saath mudti hain**, isliye V (peace) nishaan nahi ban sakta; uski jagah thumbs up hai.
 - **Suraj ki disha poore din ek hi rehti hai.** Roshni ka rang, tezi aur aasman badalta hai, par parchhai ghoomti nahi. Purani gali ki roshni Blender me pehle se bani hai aur hilti dhoop phone ke liye bahut bhaari hai.
 - **Player ki nayi photo nahi mili.** Is message ki chaaron photo sheher ki thin. Player pehle wali photo se bana hua hi hai.
 

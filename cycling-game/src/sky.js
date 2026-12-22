@@ -60,6 +60,6 @@ export class Sky {
     this.wet += ((w.rain > .3 ? 1 : 0) - this.wet) * (1 - Math.exp(-dt * (w.rain > .3 ? .22 : .035))); this.white += ((w.snow > .4 ? 1 : 0) - this.white) * (1 - Math.exp(-dt * (w.snow > .4 ? .09 : .06))); shared.uRain.value = this.wet; shared.uSnow.value = this.white; shared.uSea.value = w.sea;
     this.dome.position.copy(cam.position); const f = Math.max(w.rain, w.snow), on = f > .04 && !shared.uUnder.value; this.drops.visible = on; if (on) { this.fg.instanceCount = Math.round(this.n * Math.min(1, f) * (this.lite ? .45 : 1)); this.fu.uSnowy.value = w.snow > w.rain ? 1 : 0; const l = shared.uFogCol.value; this.fu.uC.value.setRGB(l.r * 1.5 + .05, l.g * 1.5 + .05, l.b * 1.5 + .055); this.fu.uVel.value.lerp(vel, Math.min(1, dt * 4)); }
     // lightning, only in rain
-    if (w.rain > .8) { this.next -= dt; if (this.next < 0) { this.next = 9 + Math.random() * 22; this.flash = 1; this.thunder = 1 + Math.random() * 2.5; } } this.flash *= Math.exp(-dt * 7); shared.uFlash.value = this.flash > .02 ? this.flash * (.6 + .4 * Math.sin(this.next * 90)) * .5 : 0;
+    if (w.rain > .8) { this.next -= dt; if (this.next < 0) { this.next = 9 + Math.random() * 22; this.flash = 1; this.thunder = this.thunderAt = .3 + Math.random() * 3; } } this.flash *= Math.exp(-dt * 7); shared.uFlash.value = this.flash > .02 ? this.flash * (.6 + .4 * Math.sin(this.next * 90)) * .5 : 0;
   }
 }

@@ -20,6 +20,7 @@ Run locally: `python3 -m http.server 8123` in this folder, then open `http://loc
 - `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
 - `tools/hero.sh` rebuilds the player, `tools/sizes.sh` refreshes the loading bar's file sizes, `tools/face.cjs`, `tools/wallsheet.cjs` and `tools/record.cjs` take pictures of the face, every kind of wall, and a walk, run and jump film.
 - `tools/clip.cjs` gets on, rides and gets off from every side and measures whether the player ever cuts into the bike.
+- City life: `src/life.js` (food stalls, street musicians, eating, poses), `src/music.js` (all music is generated in the browser, no recordings), `src/pets.js` (dogs and cats), `src/photo.js` (camera and gallery). Tests: `tools/life.cjs`, `tools/music.cjs`.
 - `tools/play.cjs` takes phone-sized screenshots, `tools/touch.cjs` plays the page with real touch events (Playwright).
 
 Light: sky, bounce and sun shadows are baked in Blender Cycles (textures for walls and ground, per vertex for small parts). The sun's highlight and shadows close to the player are live. The rest of the city is lit in the shader from a shadow-height map.
