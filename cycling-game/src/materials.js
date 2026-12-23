@@ -11,7 +11,7 @@ export const shared = {
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
   uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uWl: { value: null }, uWn: { value: null }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
   // set by sky.js: light from the sky against the golden hour, mirror strength, how far the lamps are on, share of lit windows, wet, snowed over, below ground, how rough the sea is
-  uAmbK: { value: new THREE.Color(1, 1, 1) }, uEnvK: { value: 1 }, uNight: { value: 0 }, uLit: { value: .5 }, uRain: { value: 0 }, uSnow: { value: 0 }, uUnder: { value: 0 }, uSea: { value: .55 }, uLamp: { value: null }, uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e6, 0, 0)) },
+  uAmbK: { value: new THREE.Color(1, 1, 1) }, uEnvK: { value: 1 }, uNight: { value: 0 }, uLit: { value: .5 }, uRain: { value: 0 }, uSnow: { value: 0 }, uUnder: { value: 0 }, uSea: { value: .55 }, uLamp: { value: null }, uHp: { value: new THREE.Vector4() }, uHd: { value: new THREE.Vector3(0, -1, 0) }, uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e6, 0, 0)) },
 };
 
 // photographed surfaces, one per layer: 0 marble blocks, 1 cast stone, 2 weathered metal, 3 roofing, 4 canvas, 5 fine grain. Laid on in metres along the wall, so they fit together everywhere
@@ -23,7 +23,9 @@ export const CITYLIGHT = `
   uniform sampler2D uLamp; uniform vec3 uAmbK; uniform float uNight, uUnder;
   vec3 lampAt(vec2 p){ vec3 l = texture2D(uLamp, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)).rgb; return l*l*3.; }
   // light of the street lamps, shops and screens at a spot
-  vec3 lampLight(vec3 p, vec3 n){ return lampAt(p.xz + n.xz*1.2)*uNight*(.64 + .36*max(n.y, 0.))*exp(-max(p.y - 4.5, 0.)*.17)*step(-1., p.y); }
+  // the searchlight of a helicopter: where it hangs and how bright, where it points
+  uniform vec4 uHp; uniform vec3 uHd; vec3 heliLamp(vec3 p, vec3 n){ vec3 d = p - uHp.xyz; float l = length(d); d /= max(l, .1); float c = smoothstep(.9790, .9945, dot(d, uHd)); return c > 0. ? vec3(1., .95, .84)*uHp.w*c*(.15 + .85*max(-dot(d, n), 0.))*min(1.8, 4600./(l*l + 300.)) : vec3(0.); }
+  vec3 lampLight(vec3 p, vec3 n){ return (uHp.w > .01 ? heliLamp(p, n) : vec3(0.)) + lampAt(p.xz + n.xz*1.2)*uNight*(.64 + .36*max(n.y, 0.))*exp(-max(p.y - 4.5, 0.)*.17)*step(-1., p.y); }
   float castBy(float h, float y){ return smoothstep(h - .5, h + 1.1, y); }
   void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .50 + .50*op; amb = uSkyA * op * (.30 + .70*up) + uGndA * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); if (uUnder > .5 && p.y < -.6) { float q = smoothstep(-.6, -3.2, p.y); amb = mix(amb, vec3(.46, .46, .44)*(.58 + .42*n.y)/max(uAmbK, vec3(.02)), q); sm *= 1. - q; } }`;
 export const FOG = `{ float fd = length(vWp - cameraPosition); vec3 fdir = (vWp - cameraPosition)/max(fd,.001); float fk = 1. - exp(-fd*uFogK); vec3 fc = mix(uFogCol, uFogSun, pow(clamp(dot(fdir, uSunDir)*.5+.5,0.,1.), 6.)*.7); gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fk); if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.)) gl_FragColor.rgb = vec3(.06, .05, .04); }`;

@@ -221,3 +221,12 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 6. Pictures: `tools/see.cjs` anywhere, `tools/face.cjs` face, `tools/wallsheet.cjs` every kind of wall, `tools/record.cjs` walk, run and jump film.
 7. After baking light again: `node tools/groundmask.mjs ground.f32 && python3 tools/despeck.py ground.f32` (run it once on the fresh files, not on already cleaned ones). After changing the cars: `node tools/carfar.mjs`. Then `tools/sizes.sh`.
 8. The crowd in `assets/peds.gltf.json` was made before a face-slider bug in `tools/human.py` was fixed. Rebuilding it will change their faces slightly.
+
+## Naya helicopter (23 Dec 2026)
+- Sirf helicopter badla. Free models dekhe: milta-julta model 4.6 lakh faces ka tha aur download ke liye login chahiye tha, isliye Blender me khud banaya: `tools/heli.py` -> `assets/heli.gltf.json` (31k tris), `heli.webp` (peela/kaala), `heli_p.webp` (police), `heli_m.webp` (chamak). Dobara banane par `assets/world.json` ke `sizes` bhi badlo.
+- `src/heli.js`: `HeliKit` (sheesha, cockpit, blur wale blade, screens, searchlight) aur `Heli` (wheels, jhukaav, lights, 75 m ke baad halka model). `src/craft.js` udaan chalata hai; HULL, touch, clear aur controls wahi hain.
+- Rotor dheere shuru hota hai: Up dabane ke ~3.3 s baad uthta hai ("Engine starting…"). Pahiye 15 m se neeche utarte waqt khulte hain.
+- Searchlight sach me zameen/imaratein roshan karti hai (`uHp`, `uHd` in materials.js). Awaaz: `rotor()` in audio.js.
+- Purana bug: airport wala helicopter band terminal ke andar tha; ab bahar apron par (-1200, 510).
+- Marking "KESAR BAY AIR / KB 07" apni hai. Test: `tools/heli2.cjs tower,streets,roofs,walls` – 60/60 chhat landing, 24 udaan me tower ke aar-paar 0.
+- Frame time (software) naya/purana: paas 389/417, udaan 418/414, cockpit 595/527, raat 531/494 ms. Asli phone par fps abhi naapna baaki.
