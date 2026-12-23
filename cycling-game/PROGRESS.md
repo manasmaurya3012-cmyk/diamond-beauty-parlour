@@ -1,6 +1,6 @@
 # Golden Hour Ride: progress
 
-Last update: 22 December 2026. Branch: `claude/keen-ptolemy-cjha1q`
+Last update: 23 December 2026. Branch: `claude/keen-ptolemy-cjha1q`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
@@ -240,3 +240,11 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - `src/motolook.js`: paint, dents, scratches, lamps, chain ki kadiyan, 12 m ke baad 7k tris ka halka model (paas 2 bikes poori). `src/moto.js`: KINDS (look, sound), suspension (`pose3`), stand, `beam` (headlight sadak par), `headless` (first person me apne haath). Nayi bike = nayi `tools/moto_x.py`, MOTOS me naam, KINDS me entry, tasks.js CARS.
 - Awaaz: `motor()` in audio.js, teen engine taiyaar: single (scrambler), four (racer), blown (hyperbike).
 - Frame time (software) naya/purana: peeche se 548–565/533, first person 621–641/514, raat 533–576/548, paanch bikes ke paas 590/492 ms. Asli phone par fps naapna baaki.
+
+## Raat ki roshni imaraton par (23 Dec 2026)
+- Sirf raat badli. Sab nayi roshni `uNight` se guna hoti hai; din ki photo purani jaisi hi (pixel farak 0.00–0.007 / 255, 9, 13 aur 16 baje).
+- Crown: `night(b)` in `src/city.js` har oonchi imarat (56 m se upar sab, 40–56 m me ~45%) ko crown deta hai: patthar/eent = floodlight (kind 1), sheesha = upar ke roshan floor (kind 2), chhat ke kinare ki line (kind 3). Rang warm white, gold, cool blue, safed. Har vertex par 4 byte `_f` (Geo.crown), shader `CROWN`. Door aur paas ka version ek hi code hai. `windows.js` khidki ke frame par bhi wahi roshni daalta hai.
+- Glass spire: `src/arch.js` CURTAIN `sp8` (roshan floor, har 20 floor par patti, chamakte kinare), `g.flood = [z, taakat, 1]` = thandi floodlight, lobby roshan, choti par safed + laal beacon (`warn`).
+- Khidkiyan: poore floor ya lambi line me, alag chamak; door ka average zyada. `uLit` raat me .42 tak hi girta hai (pehle .30), subah 3 baje .24.
+- Purani galti theek: `aT.a` interpolate hokar spire ki khidkiyon me chhote dots banata tha; ab `aSd` gol kiya hua.
+- Frame time (software) nayi/purani: 519–602/543–593, 368–414/435–447, gali 560–661/536–580 ms = naap ke shor ke andar. Triangle aur draw call same.
