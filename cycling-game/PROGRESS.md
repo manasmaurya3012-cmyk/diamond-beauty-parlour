@@ -1,12 +1,12 @@
 # Golden Hour Ride: progress
 
-Last update: 23 December 2026. Branch: `claude/keen-ptolemy-cjha1q`
+Last update: 23 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
 ## ABHI KI HAALAT (sabse pehle yeh padho)
 
-**Branch:** `claude/keen-ptolemy-cjha1q` (sirf isi par push; pull request tabhi jab user kahe). Cars se pehle ka backup: commit `1980fc8`.
+**Branch:** `claude/eager-ride-026df3` (sirf isi par push; pehle ka kaam `claude/keen-ptolemy-cjha1q` par tha, woh sab isme hai; pull request tabhi jab user kahe). Cars se pehle ka backup: commit `1980fc8`.
 
 **Chal raha kaam: sirf cars.** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), **user ke OK ke baad hi baaki 6**. OK abhi nahi mila.
 
@@ -29,10 +29,9 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
   - start wali gali me khadi hai, sheher me kuch parked, aur showroom me 3800 ki.
 
 ### Baaki hai (isi kram me)
-1. Darwaze ke paas sarakte waqt body zyada jhukti hai: `src/enter.js` ka `step` / `xstep` (kadam chhota ya dheema karo).
-2. 3 photo user ko dikhana, OK lena. **Game ka link abhi purana version dikhata hai (Shola usme nahi hai)**; GitHub par naya code hai.
-3. Shola par in cheezon ka alag test abhi nahi hua: garage repair, baarish/paani me, chadhte waqt beech me teleport, showroom se kharidna.
-4. OK ke baad 6 gaadiyan (photos repo me nahi, isliye yahan likha hai):
+1. User se Shola ki OK lena (3 photo dikha di, link par bhi Shola hai). **OK abhi nahi mila.**
+2. Asli phone par fps: bahar aur andar (C) dono. Andar 45 se kam ho to sheeshe halke karo.
+3. OK ke baad 6 gaadiyan (photos repo me nahi, isliye yahan likha hai):
    - **2 Sport coupe, grey-green:** do oonchi khadi grille, patli gusse wali headlight, bonnet vents, kaala splitter aur side fins, kaale mirror aur chhat, silver V-spoke pahiye.
    - **3 Badi safed family SUV:** 7 seat, patli headlight chrome patti wali grille se judi, chrome kinare, roof rails, side steps, 6 double-spoke pahiye.
    - **4 Curvy safed sports car:** lamba bonnet, do ubhaar wali chhat, kaale pillar/mirror/skirt/splitter, aage 3 jaali, peeche ko khinchi headlight, chaudi peeche ki body, 10-spoke do-rang pahiye, laal brake calipers.
@@ -43,7 +42,8 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 ### Pata hui kamiyan (known bugs)
 - **Andar ka view bhaari hai:** software test me frame ~700 ms, purani car ke andar ~460 ms (bahar se dono barabar, ~585). Kharcha zyada tar sheeshon ka hai (har teesre frame par bante hain, Lite me band). Asli phone par fps **nahi** naapa, isliye 45+ abhi pakka nahi.
 - Darwaza test me haath/ghutne ki haddi 1-4 cm darwaze ke tal ko chhooti hai (khulte aur bahar se band karte waqt); photos me aar-paar nahi dikha.
-- Soak test me 4 me se 3 baar (60 s ki sawari) ek dafa chadhna/utarna poora nahi hua (`miss: 1`), wajah nahi dekhi. Phansna 0, NaN 0. Seed 7 me ek baar parked car me 2.8 cm ghusi.
+- Ek baar (seed 7, purana test) parked car me 2.8 cm ghusi.
+- `tools/walls.cjs`: 4 jagah khiladi kisi cheez ko chhuta hai (`body: 4`), 1 jagah camera deewar ke paas; pichhle commit me bhi itna hi tha.
 - Dhoop-chhaon ke kinare par paint par halke dots kabhi dikh sakte hain.
 - Awaazein (engine, darwaza, horn) kaan se nahi suni gayin.
 - Player ka chehra aur baal: saamne ki saaf photo chahiye.
@@ -53,7 +53,9 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - `src/carlook.js`: `LOOKS`, `DRIVES` (chalane ka ehsaas), `CarLook` (paint, sheesha, halke model, dents), `Cockpit` (meter, map, sheeshe). `src/enter.js`: chadhna-utarna. Baaki jod `src/cars.js`, `src/main.js` me.
 - Nayi gaadi: `tools/car_<naam>.py`, `LOOKS` me naam, `DRIVES` me entry, `src/main.js` me load, `src/tasks.js` CARS me.
 - Test: `node tools/soak.cjs shola 60 1`, `tools/walls.cjs`, `tools/traffic.cjs`, `tools/phone.cjs`. `tools/cartest/` me `tools/see.cjs` ke liye JS tukde hain: `helpers.js` pehle, phir `clearance.js` (darwaza aur sharir ki doori) ya `sides.js` (har taraf se chadhna).
-- Hue tests: walls 0, traffic takkar 0, phone land+port ok, har taraf se chadhna-utarna ok.
+- **Theek hua (`src/enter.js`):** (1) darwaze ke paas sarakte waqt jhukaav 18° -> 11° (aam chaal ~15°): `walkTo` ab pairon ko sharir ki raftaar batata hai, shuruaat narm. (2) `board()` ab chalne se pehle raasta jaanchta hai (aage se, peeche se, phir doosra darwaza) aur atakne par ~1 s me chhod deta hai; pehle apni hi khadi cycle se takra kar 17 s atakta tha.
+- Lamba raasta (ghoom kar doosra darwaza, phir seat badalna) ~10.4 s leta hai, isliye `soak.cjs` me chadhne ki had 10 se 15 s ki.
+- Hue tests: 103 parked Shola par 320/321 baar chadhna-utarna (1 baar cycle + tang jagah, 2.8 s me mana); soak seed 1, 2, 107 saaf; garage repair (14 -> 100), baarish/barf ki phisalan, paani me doobna, chadhte-utarte 6 stage par teleport, showroom se kharidna aur phone se bulana ok; traffic takkar 0, phone land+port ok, har taraf se chadhna-utarna ok.
 - Free models: cabin aur khulte darwaze wala theek CC0/CC-BY model bina login nahi mila, isliye Blender me khud banaya. Credit dene layak koi bahar ka car model nahi laga.
 
 ## Bada upgrade: open-world action game
