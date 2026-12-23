@@ -4,10 +4,15 @@ import * as THREE from 'three';
 import { bake, shared, COAT } from './materials.js';
 import { Pool, KV, KA, KP } from './pools.js';
 import { dent, cloned } from './fx.js';
-export const LOOKS = ['shola', 'toofan'];     // models to load; each is also a kind of car
+export const LOOKS = ['shola', 'toofan', 'parbat', 'lehar', 'garjan', 'chattan', 'chandni'];     // models to load; each is also a kind of car
 // a: power, top speed m/s, b: brakes, g: grip, lean, chase distance and height, m: weight in tonnes
 export const DRIVES = { shola: { a: 7.6, top: 62, b: 11, g: 10.2, lean: .62, cd: 5.0, ch: 1.75, m: 1.45, name: 'Retro coupe' },
-  toofan: { a: 7.0, top: 66, b: 10.6, g: 9.8, lean: .75, cd: 5.3, ch: 1.8, m: 1.72, name: 'Sport coupe' } };
+  toofan: { a: 7.0, top: 66, b: 10.6, g: 9.8, lean: .75, cd: 5.3, ch: 1.8, m: 1.72, name: 'Sport coupe' },
+  parbat: { a: 4.9, top: 54, b: 9.2, g: 7.8, lean: 1.35, cd: 6.0, ch: 2.3, m: 2.45, name: 'Family SUV' },
+  lehar: { a: 8.6, top: 71, b: 11.8, g: 11.0, lean: .5, cd: 5.0, ch: 1.7, m: 1.5, name: 'Sports car' },
+  garjan: { a: 8.2, top: 68, b: 10.2, g: 9.2, lean: .9, cd: 5.4, ch: 1.85, m: 1.85, name: 'Muscle car' },
+  chattan: { a: 4.6, top: 47, b: 8.8, g: 7.6, lean: 1.5, cd: 6.0, ch: 2.45, m: 2.3, name: 'Off-road SUV' },
+  chandni: { a: 7.8, top: 73, b: 11.2, g: 10.2, lean: .65, cd: 5.3, ch: 1.75, m: 1.65, name: 'Grand tourer' } };
 const V = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), R = new THREE.Quaternion(), E = new THREE.Euler(), M = new THREE.Matrix4(), N = new THREE.Matrix4(), ONE = new THREE.Vector3(1, 1, 1), FLIP = new THREE.Quaternion().setFromAxisAngle(Y, Math.PI);
 const FULL = 2, NEAR = 10, FIX = ['body', 'inside'], SHELL = ['body', 'doorL', 'doorR', 'glass', 'glassL', 'glassR', 'lo', 'far'];
 const CELL = 'float cell(vec2 p){ vec2 i = floor(p), f = p - i; float a = 9., b = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), q = g + fract(sin(vec2(dot(i + g, vec2(127.1, 311.7)), dot(i + g, vec2(269.5, 183.3))))*43758.5) - f; float d = dot(q, q); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }';

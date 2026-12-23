@@ -8,7 +8,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 
 **Branch:** `claude/eager-ride-026df3` (sirf isi par push; pehle ka kaam `claude/keen-ptolemy-cjha1q` par tha, woh sab isme hai; pull request tabhi jab user kahe). Cars se pehle ka backup: commit `1980fc8`.
 
-**Chal raha kaam: sirf cars.** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), **user ke OK ke baad hi baaki 6**. OK abhi nahi mila.
+**Chal raha kaam: sirf cars.** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), user ke OK ke baad hi baaki 6. **Shola ki OK mil gayi, baaki 6 bhi ban kar game me hain.** Ab user ki raay ka intezaar.
 
 ### User ki pasand
 - Har design apna (original): koi asli brand, naam, logo, number plate ya kisi game ki nakal nahi. User ki photos sirf style ke liye; repo me nahi daalni.
@@ -28,18 +28,28 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
   - Gas, Brake/reverse, steering, headlights (H), indicators (Z / X), Horn; sheesha, paint ki chamak, pahiye, suspension, dents aur toota sheesha;
   - start wali gali me khadi hai, sheher me kuch parked, aur showroom me 3800 ki.
 
+- **Gaadi 2-7** (sab apna design, har ek ka apna cabin, meter, map, sheeshe, khulta darwaza, raat ki lights):
+
+| No. | Naam | Kaisi | Showroom | 0-27 m/s |
+|---|---|---|---|---|
+| 2 | TOOFAN C | grey-green sport coupe, do khadi grille | 4600 | 4.7 s |
+| 3 | PARBAT 7 | badi safed family SUV, 3 row | 4400 | 7.2 s |
+| 4 | LEHAR S | curvy safed sports car, laal cabin | 6200 | 3.8 s |
+| 5 | GARJAN 7 | muscle car, 4 gol lamp, do scoop, kaali patti | 5400 | 4.0 s |
+| 6 | CHATTAN X4 | boxy off-road SUV, matte grey-brown | 4900 | 8.2 s |
+| 7 | CHANDNI GT | silver grand tourer, lamba bonnet, bhoora cabin | 6800 | 4.1 s |
+
+  Har ek sheher me 14-16 jagah parked bhi hai.
+- **Load:** shuruaat me sirf Shola aati hai; baaki 6 (~23 MB) khel shuru hone ke baad ek-ek karke peeche se aati hain (`fetchCars` in `src/main.js`), kharidi hui pehle. Tab tak unki jagah aam sedan khadi rehti hai aur player ke 90 m se door hone par badalti hai (`settleIn` in `src/cars.js`).
+- **Purana bug theek:** chali hui gaadi me dobara baithne par game use naav samajh kar atak sakta tha (`act()` me `target.k`), Shola me bhi tha.
+
 ### Baaki hai (isi kram me)
-1. User se Shola ki OK lena (3 photo dikha di, link par bhi Shola hai). **OK abhi nahi mila.**
+1. User se 6 nayi gaadiyon par raay lena.
 2. Asli phone par fps: bahar aur andar (C) dono. Andar 45 se kam ho to sheeshe halke karo.
-3. OK ke baad 6 gaadiyan (photos repo me nahi, isliye yahan likha hai):
-   - **2 Sport coupe, grey-green:** do oonchi khadi grille, patli gusse wali headlight, bonnet vents, kaala splitter aur side fins, kaale mirror aur chhat, silver V-spoke pahiye.
-   - **3 Badi safed family SUV:** 7 seat, patli headlight chrome patti wali grille se judi, chrome kinare, roof rails, side steps, 6 double-spoke pahiye.
-   - **4 Curvy safed sports car:** lamba bonnet, do ubhaar wali chhat, kaale pillar/mirror/skirt/splitter, aage 3 jaali, peeche ko khinchi headlight, chaudi peeche ki body, 10-spoke do-rang pahiye, laal brake calipers.
-   - **5 Muscle car:** silver-grey, do kaali racing stripes, kaali grille patti me 4 gol lamp, bonnet par do scoop, chaude arch, kaale pahiye, aage lip.
-   - **6 Boxy off-road SUV, matte grey-brown:** seedha sheesha, gol headlight LED ring ke saath, khadi patti wali grille, wings ke upar indicator, side strip, steps, flares, bade halke sunehre pahiye.
-   - **7 Silver grand tourer:** bahut lamba bonnet, chaudi khadi-patti grille, kaali chhat, fender vents, kaale multi-spoke pahiye, peele calipers.
 
 ### Pata hui kamiyan (known bugs)
+- Ek parked Chattan (-188, -294) me ek taraf se chadhna nahi hota ("Something is in the way"); doosri taraf se hota hai.
+- Pehle ~10 s (dheeme net par zyada) nayi gaadiyon ki jagah aam sedan dikhti hai.
 - **Andar ka view bhaari hai:** software test me frame ~700 ms, purani car ke andar ~460 ms (bahar se dono barabar, ~585). Kharcha zyada tar sheeshon ka hai (har teesre frame par bante hain, Lite me band). Asli phone par fps **nahi** naapa, isliye 45+ abhi pakka nahi.
 - Darwaza test me haath/ghutne ki haddi 1-4 cm darwaze ke tal ko chhooti hai (khulte aur bahar se band karte waqt); photos me aar-paar nahi dikha.
 - Ek baar (seed 7, purana test) parked car me 2.8 cm ghusi.
@@ -51,11 +61,13 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 ### Gaadi ka code
 - `tools/car.py` (saanjha) + `tools/car_shola.py` -> `assets/shola.gltf.json` (1.1 lakh tris sab hisse milakar, 3.6 MB). Banana: `cd tools; python -W ignore car.py shola` (Python jisme `bpy` ho, ~8 s), phir `tools/sizes.sh`.
 - `src/carlook.js`: `LOOKS`, `DRIVES` (chalane ka ehsaas), `CarLook` (paint, sheesha, halke model, dents), `Cockpit` (meter, map, sheeshe). `src/enter.js`: chadhna-utarna. Baaki jod `src/cars.js`, `src/main.js` me.
+- Gaadi 2-7 `tools/car_kit.py` (saanjha: shell, chhat, darwaze, seats, cabin, pahiye, lamp) par bani hain; `car.py <naam>` se hi banti hain. Lamp ki roshni ki gehrai kit khud body se naapta hai.
 - Nayi gaadi: `tools/car_<naam>.py`, `LOOKS` me naam, `DRIVES` me entry, `src/main.js` me load, `src/tasks.js` CARS me.
 - Test: `node tools/soak.cjs shola 60 1`, `tools/walls.cjs`, `tools/traffic.cjs`, `tools/phone.cjs`. `tools/cartest/` me `tools/see.cjs` ke liye JS tukde hain: `helpers.js` pehle, phir `clearance.js` (darwaza aur sharir ki doori) ya `sides.js` (har taraf se chadhna).
 - **Theek hua (`src/enter.js`):** (1) darwaze ke paas sarakte waqt jhukaav 18° -> 11° (aam chaal ~15°): `walkTo` ab pairon ko sharir ki raftaar batata hai, shuruaat narm. (2) `board()` ab chalne se pehle raasta jaanchta hai (aage se, peeche se, phir doosra darwaza) aur atakne par ~1 s me chhod deta hai; pehle apni hi khadi cycle se takra kar 17 s atakta tha.
 - Lamba raasta (ghoom kar doosra darwaza, phir seat badalna) ~10.4 s leta hai, isliye `soak.cjs` me chadhne ki had 10 se 15 s ki.
 - Hue tests: 103 parked Shola par 320/321 baar chadhna-utarna (1 baar cycle + tang jagah, 2.8 s me mana); soak seed 1, 2, 107 saaf; garage repair (14 -> 100), baarish/barf ki phisalan, paani me doobna, chadhte-utarte 6 stage par teleport, showroom se kharidna aur phone se bulana ok; traffic takkar 0, phone land+port ok, har taraf se chadhna-utarna ok.
+- Gaadi 2-7 ke tests (software browser): `cartest/board.cjs` har kism ki sab parked gaadiyan, dono taraf: 1 chhod kar sab ok; `soak.cjs` 45-60 s har gaadi: deewar me ghusna 0, atakna 0; `cartest/drive.cjs` raftaar/brake; `cartest/later.cjs` peeche se load; `traffic.cjs` takkar 0; `phone.cjs` land + port ok. Pehle ke soak ke "miss" test ki apni cycle se the, ab test cycle hata deta hai.
 - Free models: cabin aur khulte darwaze wala theek CC0/CC-BY model bina login nahi mila, isliye Blender me khud banaya. Credit dene layak koi bahar ka car model nahi laga.
 
 ## Bada upgrade: open-world action game
