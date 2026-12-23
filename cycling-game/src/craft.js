@@ -10,6 +10,8 @@ import { wave } from './sea.js';
 import { shared } from './materials.js';
 import { JETTY, WORLD } from './far.js';
 const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), HALF = new THREE.Quaternion(0, 1, 0, 0), ONE = new THREE.Vector3(1, 1, 1);
+const CEIL = 900;      // the tallest mast ends at 494 m
+const HULL = [[.7, 1.15, .15, 2.8], [-1, 1.15, .15, 2.8], [-3, .5, 1.2, 2.8], [-5.2, .7, 1.2, 3.2], [0, 4.7, 2.85, 3.35]];      // helicopter: [forward, radius, from, to]
 const FL = .60, SEAT = [-.475, .30];      // boat: floor, driver's seat [x, z]
 export class Craft {
   constructor(scene, P, world, kit, kitCity, wheel, hero) {
@@ -42,15 +44,32 @@ export class Craft {
     if (sp > 5 && Math.random() < dt * sp * 2.2) { const q = Math.random() < .5 ? -1 : 1, f = 1.6 - Math.random() * 2.5; this.fx?.spray(o.x - Math.sin(o.yaw) * f + Math.cos(o.yaw) * q * 1.2, wave(o.x, o.z) + .1, o.z - Math.cos(o.yaw) * f - Math.sin(o.yaw) * q * 1.2, 1, sp * .16, .3); }
   }
   edge(o) { const m = 260, x = Math.max(WORLD.x0 - m, Math.min(WORLD.x1 + m, o.x)), z = Math.max(-WORLD.y1 - 60, Math.min(-WORLD.y0 + m * 1.6, o.z)); if (x !== o.x || z !== o.z) { o.x = x; o.z = z; this.limit = true; } }
-  // ---------------------------------------------------------------- flying: the stick tilts and turns, Up and Down climb and sink. It holds its height by itself
+  // ---------------------------------------------------------------- flying: the stick tilts and turns, Up and Down climb and sink. It holds its height by itself.
+  // The machine is two solids: the cabin with its tail, up to 2.8 m, and the rotor above it. Each meets only what really stands at its own height.
+  touch(o, y) {
+    const s = Math.sin(o.yaw), c = Math.cos(o.yaw), L = this.world.air(o.x, o.z, 6.5, y + .15, y + 3.4, o), q = {}, R = []; if (!L.length) return R;
+    for (const [f, r, a, b] of HULL) { const x = o.x - s * f, z = o.z - c * f; for (const k of L) { if (r > 2 && o.jam > 1 && (k.gear || k.kind === 'pole')) continue; const top = this.world.tip(k); if (top <= y + a || (k.lo ?? -1e9) >= y + b) continue; const g = this.world.gap(k, x, z, r, q); if (g < 0) R.push({ g, nx: q.nx, nz: q.nz, s: k, top, hull: r < 2 }); } }
+    return R.sort((m, n) => m.g - n.g);
+  }
+  // moves out of whatever it overlaps by at most `most` metres and loses only the speed that points into it, so it slides along walls
+  clear(o, y, most) {
+    let left = most; for (let i = 0; i < 6; i++) {
+      const T = this.touch(o, y); if (!T.length) return true;
+      for (const q of T) { if (q.s.kind === 'person') { q.s.shove?.(o, 4, q); continue; } const v = o.vx * q.nx + o.vz * q.nz; if (v < 0) { if (v < -5) { this.bang = Math.min(1, -v / 18); o.hp = Math.max(0, o.hp + v * .9); } o.vx -= v * q.nx; o.vz -= v * q.nz; } }
+      const q = T.find((k) => k.s.kind !== 'person'); if (!q) return true; const p = Math.min(left, .002 - q.g); o.x += q.nx * p; o.z += q.nz * p; left -= p; if (left <= 1e-4) return false;
+    } return false;
+  }
   hover(dt) {
-    const o = this.me, W = this.world, up = keys.pedal - keys.brake; o.rpm = ease(o.rpm, 1, .55, dt); const lift = o.rpm > .82; if (!lift) { o.vy = 0; } o.vy = ease(o.vy, lift ? up * (up > 0 ? 9 : 7) : 0, 1.7, dt); if (o.y > 285 && o.vy > 0) o.vy *= .5; if (o.y > 300) o.vy = Math.min(0, o.vy);
-    const air = !o.ground, sx = air ? stick.x : 0, sy = air ? -stick.y : 0, fast = Math.hypot(o.vx, o.vz); o.w = ease(o.w, -sx * (1.15 - .45 * Math.min(1, fast / 40)), 2.4, dt); if (air) o.yaw += o.w * dt; o.pt = ease(o.pt, -sy * .34, 1.8, dt); o.rl = ease(o.rl, o.w * (.10 + .32 * Math.min(1, fast / 25)), 2, dt);
-    const s = Math.sin(o.yaw), c = Math.cos(o.yaw), side = o.vx * c - o.vz * s; let f = -(o.vx * s + o.vz * c); const want = sy > 0 ? sy * 46 : sy * 14; f += (want - f) * (1 - Math.exp(-dt * (sy ? .55 : .8))); const sd = side * Math.exp(-dt * 1.4); if (air) { o.vx = -s * f + c * sd; o.vz = -c * f - s * sd; } else { o.vx *= Math.exp(-dt * 6); o.vz *= Math.exp(-dt * 6); f *= .8; } o.v = f;
-    const n = Math.max(1, Math.ceil(fast * dt / .5)), shape = o.ground || o.y - W.height(o.x, o.z, o.y) < 1.2 ? o.low : o.shape; for (let i = 0; i < n; i++) { const px = o.x, pz = o.z; o.x += o.vx * dt / n; o.z += o.vz * dt / n; if (!W.solve(o, shape, (q) => { const v = o.vx * q.nx + o.vz * q.nz; if (q.s.kind === 'person') { q.s.shove?.(o, 4, q); return; } if (v < 0) { if (v < -4) { this.bang = Math.min(1, -v / 18); o.hp = Math.max(0, o.hp + v * .9); } o.vx -= v * q.nx * 1.35; o.vz -= v * q.nz * 1.35; } })) { o.x = px; o.z = pz; o.vx = o.vz = 0; break; } }
-    // floor and ceiling at four places under the skids
-    let g = -1e9; for (const [a, b] of [[1.2, .9], [1.2, -.9], [-1.2, .9], [-1.2, -.9], [0, 0]]) g = Math.max(g, W.height(o.x - s * a + c * b, o.z - c * a - s * b, o.y)); if (g < -2.35) g = -2.2; if (o.vy > 0 && W.height(o.x, o.z, o.y + 4.2) > o.y + 1) o.vy = 0;
-    o.y += o.vy * dt; if (o.y <= g) { if (o.vy < -4.5) this.bang = .5; o.y = g; o.vy = Math.max(0, o.vy); if (g < -2.1) o.y = g; else { if (fast > 6) o.vx *= .9, o.vz *= .9; o.ground = up <= 0 || !lift; } } else if (o.y > g + .05) o.ground = false; if (up > 0 && lift) o.ground = false; this.edge(o); this.alt = o.y - g;
+    const o = this.me, W = this.world, up = keys.pedal - keys.brake, soft = (v) => { const a = Math.max(0, Math.abs(v) - .10) / .90; return Math.sign(v) * a * (.45 + .55 * a); }; o.rpm = ease(o.rpm, 1, .75, dt); const lift = o.rpm > .82; if (!lift) o.vy = 0; o.hold = up ? (o.hold || 0) + dt : 0;
+    // the longer Up or Down is held the faster it goes; near the ground it sinks gently
+    const room = this.alt ?? 0, vy = !lift || !up ? 0 : up > 0 ? 7 + 11 * Math.min(1, o.hold / 3) : -Math.min(6 + 10 * Math.min(1, o.hold / 3), 2.2 + room * .55); o.vy = ease(o.vy, vy, 2.2, dt); if (o.vy > 0) o.vy = Math.min(o.vy, Math.max(0, (CEIL - o.y) * .5)); if (o.y > CEIL - 1 && up > 0) this.high = true;
+    const air = !o.ground, sx = air ? soft(stick.x) : 0, sy = air ? -soft(stick.y) : 0, fast = Math.hypot(o.vx, o.vz); o.w = ease(o.w, -sx * (1.25 - .45 * Math.min(1, fast / 40)), 3, dt); if (air) o.yaw += o.w * dt; o.pt = ease(o.pt, -sy * .34, 1.8, dt); o.rl = ease(o.rl, o.w * (.10 + .32 * Math.min(1, fast / 25)), 2, dt);
+    const s = Math.sin(o.yaw), c = Math.cos(o.yaw), side = o.vx * c - o.vz * s; let f = -(o.vx * s + o.vz * c); const want = sy > 0 ? sy * 46 : sy * 18; f += (want - f) * (1 - Math.exp(-dt * (sy ? .7 : 1.0))); const sd = side * Math.exp(-dt * 1.4); if (air) { o.vx = -s * f + c * sd; o.vz = -c * f - s * sd; } else { o.vx *= Math.exp(-dt * 6); o.vz *= Math.exp(-dt * 6); f *= .8; } o.v = f;
+    const n = Math.max(1, Math.ceil(Math.hypot(o.vx, o.vz) * dt / .5)); if (air) for (let i = 0; i < n; i++) { o.x += o.vx * dt / n; o.z += o.vz * dt / n; this.clear(o, o.y, .5 + 7 * dt / n); }
+    // what is under the skids: the ground, a roof, or the flat top of anything else that is big enough
+    let g = -1e9; for (const [a, b] of [[1.2, .9], [1.2, -.9], [-1.2, .9], [-1.2, -.9], [0, 0]]) g = Math.max(g, W.height(o.x - s * a + c * b, o.z - c * a - s * b, o.y)); if (g < -2.35) g = -2.2; if (o.vy > 0 && W.lid(o.x, o.z, o.y + 1, o.y + 3.6)) o.vy = 0; let y = o.y + o.vy * dt;
+    if (o.vy < 0 && y > g) { const T = this.touch(o, y); for (const q of T) if (q.hull && q.s.kind === 'wall' && q.top <= o.y + .5 && (q.s.gear ? o.jam > 5 : q.g < -1.2)) g = Math.max(g, q.top); const q = y > g && T.find((k) => k.s.kind !== 'person' && k.top < o.y + 3.6 + .4); if (q && q.g < -.3) { y = o.y; o.vy = 0; const p = Math.min(5 * dt, .05 - q.g), k = q.s; let a = q.nx, b = q.nz; if (k.gear) { a = o.x - (k.x ?? (k.x0 + k.x1) / 2); b = o.z - (k.z ?? (k.z0 + k.z1) / 2); const l = Math.hypot(a, b); if (l < .3) { a = c; b = -s; } else { a /= l; b /= l; } } o.x += a * p; o.z += b * p; o.jam = (o.jam || 0) + dt; } } if (o.vy > .5 || Math.hypot(o.vx, o.vz) > 3) o.jam = 0;      // coming down onto an edge: it slips off sideways first. Caught between two small things (a tank and a pump house) for a second, the rotor gives way so it can always land
+    o.y = y; if (o.y <= g) { if (o.vy < -4.5) this.bang = .5; o.y = g; o.vy = Math.max(0, o.vy); if (g >= -2.1) { if (fast > 6) o.vx *= .9, o.vz *= .9; o.ground = up <= 0 || !lift; } } else if (o.y > g + .05) o.ground = false; if (up > 0 && lift) o.ground = false; this.edge(o); this.alt = o.y - g;
     if (this.alt < 9 && o.rpm > .5 && Math.random() < dt * 22 * (1 - this.alt / 9)) { const a = Math.random() * 6.28, r = 3 + Math.random() * 3; if (g < -2.1) this.fx?.spray(o.x + Math.sin(a) * r, -2.3, o.z + Math.cos(a) * r, 2, 2.4, 1); else this.fx?.add({ x: o.x + Math.sin(a) * r, y: g + .2, z: o.z + Math.cos(a) * r, vx: Math.sin(a) * 6, vy: .8, vz: Math.cos(a) * 6, life: 1.1, s0: .5, s1: 2.2, c: [.45, .42, .36], a: .16 }); }
   }
   pose(o, dt = 0) {

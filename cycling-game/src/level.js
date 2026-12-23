@@ -2,9 +2,10 @@
 import { ground, OLDB } from './plan.js';
 import { World } from './physics.js';
 const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const LOW = 4.5;      // the hand-built street: exact outlines at street level, above that the houses themselves
 export const ROAD = 4.8;
 export function buildLevel(map, P) {
-  const w = new World(); for (let i = 0; i < map.rects.length; i += 4) { const [x0, y0, x1, y1] = map.rects.slice(i, i + 4); const cx = (x0 + x1) / 200, cy = (y0 + y1) / 200, o = OLDB.find((b) => cx > b[0] - .6 && cx < b[2] + .6 && cy > b[1] - .6 && cy < b[3] + .6); w.rect(x0 / 100, -y1 / 100, x1 / 100, -y0 / 100, 'wall', o && x1 - x0 + y1 - y0 > 300 ? { h: o[4] } : undefined); } for (const b of OLDB) w.deck({ x0: b[0], x1: b[2], z0: -b[3], z1: -b[1], h: b[4], top: 1 }); for (let i = 0; i < map.circles.length; i += 3) w.circle(map.circles[i] / 100, -map.circles[i + 1] / 100, map.circles[i + 2] / 100);
+  const w = new World(); for (let i = 0; i < map.rects.length; i += 4) { const [x0, y0, x1, y1] = map.rects.slice(i, i + 4); w.rect(x0 / 100, -y1 / 100, x1 / 100, -y0 / 100, 'wall', { top: LOW }); } for (const b of OLDB) w.deck({ x0: b[0], x1: b[2], z0: -b[3], z1: -b[1], h: b[4], top: 1 }); for (const b of OLDB) w.rect(b[0], -b[3], b[2], -b[1], 'wall', { lo: LOW - .1, hi: b[4] }); for (let i = 0; i < map.circles.length; i += 3) w.circle(map.circles[i] / 100, -map.circles[i + 1] / 100, map.circles[i + 2] / 100, 'pole', { top: 6.5 });
   // crowned road, kerbs that a wheel climbs over about 30 cm, level crossings
   const crown = (x) => .07 * (1 - (x / ROAD) ** 2), crossing = (y) => Math.max(smooth(145.6, 146.1, y) * (1 - smooth(158.9, 159.4, y)), smooth(299.6, 300.1, y) * (1 - smooth(312.9, 313.4, y)));
   const old = (x, y) => { const a = Math.abs(x); if (a < 4.5) return crown(x); const road = a < ROAD ? crown(x) : 0; return road + (.158 - road) * smooth(4.5, 4.84, a) * (1 - crossing(y)); }, g = P.ground = ground(P);

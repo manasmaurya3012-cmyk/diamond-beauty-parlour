@@ -59,6 +59,13 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [x] |
 | 8 | Poora test aur phone ke liye halka karna (asli phone ki FPS abhi nahi napi) | [~] |
 
+### Helicopter ki takkar (23 Dec 2026)
+
+- **Wajah:** ~9,000 ped/lamp/khambe, ~1,000 deewarein aur glass tower ke collider me height thi hi nahi (= aasman tak). Upar se helicopter ka gola 4.6 m chauda tha, aur phansne par code use wapas rakh kar speed 0 kar deta tha. Limit 300 m thi, tower 494 m ka hai.
+- **Ab:** har collider ki asli oonchai (`h`, `lo/hi`, ya `top`); paidal ke liye `top` 3 m tak hamesha thos. `World.air/tip/lid` (physics.js) sirf udne wali cheezon ke liye. `HULL` (craft.js) = body + poonch + pankha, alag oonchai par. `Craft.touch/clear/hover`: takkar par sirf deewar ki taraf wali speed jaati hai. `CEIL` 900 m.
+- `city.js`: `gear()` (chhat ka saamaan, tasveer aur collider ek hi list se), `high()` (glass spire 28 tukdon me, mast). Naya collider lagao to height zaroor do.
+- **Jaanch:** `tools/heli.cjs` (seedhi udaanein), `tools/heli2.cjs` (tower, sadkein, chhat, deewar), `tools/solid.cjs` (jo dikhta hai vs jo thos hai, poora sheher), `tools/colliders.js` (debug boxes, game me nahi hai).
+
 ### Nayi buildings (sample block, 22 Dec 2026)
 
 **Halat:** sirf EK block naya hai (x -218..-121, y 310..534: Lantern Lane + pathar ka tower) aur glass spire. Baaki sheher purana hai. **User ki "OK" ke baad hi** poore sheher par lagana hai, LOD ke saath, 30+ fps.

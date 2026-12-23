@@ -1,5 +1,6 @@
 // Physics in layers: fixed boxes and circles in a grid, plus moving bodies (people, vehicles). Movers are sets of circles that get pushed out of whatever they touch.
 // A shape may say from which height to which it reaches (lo, hi) or how tall it is (h); a body on a bridge, on a roof or below the street only meets what is at its own height.
+// top: how high a pole, tree or kerbside thing really reaches. On foot it only matters from 3 m up; aircraft use the true height of everything.
 // The ground is a base height plus decks: { x0, z0, x1, z1, at(x, z) }, such as bridges, stairs, platforms and roofs. low: only for somebody who is already down there.
 export const G = 9.81;
 const CELL = 4, key = (i, j) => i * 100003 + j;
@@ -35,7 +36,17 @@ export class World {
     if (qx <= 0 && qz <= 0) { if (qx > qz) { o.nx = sx; o.nz = 0; return qx; } o.nx = 0; o.nz = sz; return qz; }
     const a = Math.max(qx, 0), b = Math.max(qz, 0), d = Math.hypot(a, b); o.nx = a / d * sx; o.nz = b / d * sz; return d;
   }
-  meets(s, y) { if (y == null) return s.lo === undefined || (s.lo < 1 && s.hi > .2); if (s.lo !== undefined) return y + 1.7 > s.lo && y < s.hi - .12; if (y < -2.7) return false; return s.h === undefined || y < s.h - .35; }
+  meets(s, y) { if (y == null) return s.lo === undefined || (s.lo < 1 && s.hi > .2); if (s.lo !== undefined) return y + 1.7 > s.lo && y < s.hi - .12; if (y < -2.7) return false; return s.h === undefined ? s.top === undefined || y < Math.max(3, s.top) : y < s.h - .35; }
+  // everything solid between the heights y0 and y1 near a point, for aircraft. Each comes once
+  air(x, z, r, y0, y1, skip) {
+    const L = [], n = this.stamp = (this.stamp || 0) + 1, i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) { if (s.n === n) continue; s.n = n; if (this.tip(s) > y0 && (s.lo ?? -1e9) < y1) L.push(s); } }
+    for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && (b.y || 0) < y1 && (b.y || 0) + 1.7 > y0) L.push(b);
+    return L;
+  }
+  tip(s) { if (s.yaw !== undefined || s.kind === 'person') return (s.y || 0) + 1.7; return s.hi ?? s.h ?? s.top ?? 1e9; }
+  // is there a floor of a bridge or a platform between two heights? Roofs do not count, they stand on walls
+  lid(x, z, y0, y1) { const c = this.dg.get(key(Math.floor(x / 16), Math.floor(z / 16))); if (c) for (const d of c) { if (d.top || d.pit || d.low || x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; const h = d.at ? d.at(x, z) : d.h; if (h > y0 && h < y1) return true; } return false; }
   each(x, z, r, skip, fn) {
     const y = skip ? skip.y : this.qy, i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) if (this.meets(s, y) && !(s.holes && s.holes.some((h) => Math.hypot(x - h[0], z - h[1]) < h[2]))) fn(s); }
