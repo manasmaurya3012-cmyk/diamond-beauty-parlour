@@ -8,6 +8,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); 
 sg = lambda n, lo=5: max(lo, int(round(n * Q)))
 # kinds of surface, told to the shader by uv.x: plain, cast metal, vinyl, rubber, pipe (v: how blue the heat has made it), drilled disc, lacquer, lamp, mesh
 PLAIN, CAST, VINYL, RUBB, PIPE, DISC, LACQ, LAMP, MESH_ = [(i + .5) / 16 for i in range(9)]
+CARB = 9.5 / 16      # woven carbon under lacquer
 BLK, SATIN, CASTB, RUB, ALU, STEEL, CHR, GOLD, DARK = col(.012, .012, .013, .28), col(.016, .016, .017, .5), col(.030, .030, .032, .55), col(.013, .013, .013, .88), col(.56, .56, .57, .32, 1), col(.34, .34, .35, .38, 1), col(.72, .72, .73, .12, 1), col(.60, .36, .10, .28, 1), col(.007, .007, .008, .9)
 AMBER, RED, WHITE = np.array([1, .62, .05, 1.]), np.array([1, .10, .05, 1.]), np.array([1, 1, 1, 1.])      # alpha 1: a lamp the game can switch on
 V3 = Vector; MIR = Matrix.Scale(-1, 4, (1, 0, 0))
@@ -107,6 +108,15 @@ def sprocket(node, y, z, r, x, teeth, k, holes=5):
     i = [[(x + h, y + r * .66 * math.sin(TAU * j / n), z + r * .66 * math.cos(TAU * j / n)) for j in range(n)] for h in (-.003, .003)]; bm_put(node, solid(grid([i[0], R[0], R[1], i[1], i[0]])), k)
     for j in range(holes):
         a = j * TAU / holes; e, m = V3((0, math.sin(a), math.cos(a))), V3((0, math.cos(a), -math.sin(a))); c = V3((x, y, z)); bm_put(node, solid(grid([[tuple(c + e * q + m * (S * w) + V3((X * .003, 0, 0))) for S, X in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for q, w in ((r * .25, .015), (r * .70, .011))])), k)
+rect_uv = lambda c, ex, ey, u, v, w, h: (lambda P, N: np.stack([(u + w * (.5 + (P - np.array(c)) @ np.array(ex))) / TW, (v + h * (.5 - (P - np.array(c)) @ np.array(ey))) / TH], 1))
+def thick(G, t):      # an open skin made solid
+    G = [[V3(p) for p in r] for r in G]; m = len(G[0]); N = [[None] * m for _ in G]
+    for i in range(len(G)):
+        for j in range(m): N[i][j] = ((G[min(i + 1, len(G) - 1)][j] - G[max(i - 1, 0)][j]).cross(G[i][min(j + 1, m - 1)] - G[i][max(j - 1, 0)])).normalized()
+    return solid(grid([[tuple(p) for p in r] + [tuple(p - n * t) for p, n in list(zip(r, q))[::-1]] for r, q in zip(G, N)], caps=(1, 1)))
+def ringm(prof, seg, M): bm = solid(grid([[(r * math.cos(TAU * j / seg), r * math.sin(TAU * j / seg), h) for j in range(seg)] for r, h in list(prof) + [prof[0]]])); bm.transform(M); return bm
+def inward(bm, c):      # faces turned towards a place
+    bm.normal_update(); bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.dot(V3(c) - f.calc_center_median()) < 0]); return bm
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def word(s, size, slant=.0, gap=0):      # letters as a grey picture
     f = ImageFont.truetype(FONT, size * 4); w = sum(f.getlength(c) + gap * 4 for c in s); im = Image.new('L', (int(w) + size * 2, size * 6)); d = ImageDraw.Draw(im); x = size
@@ -131,7 +141,7 @@ for n, L in NODE.items():
     m = merge([thin(q, int(len(q[4]) * (5200 if q[3][:, 3].max() > 0 else 16000) / ALL)) for q in L])
     if n in ('glass', 'link'): continue
     if n == 'shock':
-        for s in (-1, 1): a, b = V3(META['shock'][0]), V3(META['shock'][1]); a.x *= s; b.x *= s; M = along(a, b) @ Matrix.Rotation(math.pi, 4, 'X'); T = np.array(M); LO.append([m[0] @ T[:3, :3].T + T[:3, 3], m[1] @ T[:3, :3].T, m[2], m[3].copy(), m[4]])
+        for s in (-1, 1)[:META['shockN']]: a, b = V3(META['shock'][0]), V3(META['shock'][1]); a.x *= s; b.x *= s; M = along(a, b) @ Matrix.Rotation(math.pi, 4, 'X'); T = np.array(M); LO.append([m[0] @ T[:3, :3].T + T[:3, 3], m[1] @ T[:3, :3].T, m[2], m[3].copy(), m[4]])
     else: LO.append(m)
 MESH = {n: m for n, m in HI.items()}; MESH['lo'] = merge([[q.copy() for q in m] for m in LO]); u = MESH['lo'][2]; u[np.abs(u[:, 0] - DISC) < 1e-6, 0] = PLAIN
 print('built', round(time.time() - T0, 1), {n: len(m[4]) for n, m in MESH.items()})

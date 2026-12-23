@@ -25,7 +25,6 @@ def paint():
     d.rounded_rectangle([cx - 46, cy + 18, cx + 46, cy + 58], 6, fill=(96, 132, 128)); d.text((cx, cy + 38), '350', font=ImageFont.truetype(FONT, 30), fill=(10, 24, 20), anchor='mm'); a = math.radians(140 + 26 * 1.3); d.line([cx, cy, cx + 92 * math.cos(a), cy + 92 * math.sin(a)], fill=(235, 96, 30), width=6); d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=(30, 30, 30))
     d.rounded_rectangle([1540, 524, 1860, 700], 16, fill=(232, 190, 40)); r.rectangle([1536, 520, 1864, 704], fill=90); d.rounded_rectangle([1550, 534, 1850, 690], 12, outline=INK, width=5); f = ImageFont.truetype(FONT, 58); d.text((1700, 582), 'KB 35', font=f, fill=INK, anchor='mm'); d.text((1700, 646), 'DHOOL', font=ImageFont.truetype(FONT, 40), fill=INK, anchor='mm')
     C.save(os.path.join(OUT, NAME + '.webp'), quality=92, method=6); M = Image.merge('RGB', (Image.new('L', R.size, 0), R, Image.new('L', R.size, 0))); M.resize((1024, 512), Image.BOX).save(os.path.join(OUT, NAME + '_m.webp'), quality=88, method=6)
-rect_uv = lambda c, ex, ey, u, v, w, h: (lambda P, N: np.stack([(u + w * (.5 + (P - np.array(c)) @ np.array(ex))) / TW, (v + h * (.5 - (P - np.array(c)) @ np.array(ey))) / TH], 1))
 
 def build():
     B = 'body'; ENG, FIN = CASTB, col(.045, .045, .048, .5)
@@ -168,11 +167,3 @@ def build():
     PV = V3((-.112, -.085, .235)); ft = V3((-.262, -.010, .044)); bm_put('stand', tube([PV, PV.lerp(ft, .5) + V3((-.012, 0, -.006)), ft], .0095, sg(10, 5), sg(4, 2)), SATIN); bm_put('stand', box(ft + V3((-.006, .008, -.002)), (.040, .058, .010), .003, 1, Matrix.Rotation(.16, 4, 'Y')), SATIN)
     H = lambda p: [round(float(p[0]), 4), round(float(p[2]), 4), round(float(-p[1]), 4)]; SH = V3((0, .430, .880))
     return dict(at={'steer': tuple(SH), 'lower': tuple(SH), 'mirL': tuple(SH), 'mirR': tuple(SH), 'glass': tuple(SH), 'wf': (0, AY, RW), 'wr': (0, BY, RW), 'arm': (0, -.165, .400), 'chain': (0, -.165, .400), 'stand': tuple(PV)}, shock=[S0, S1], r=RW, rr=RW, zf=-AY, zr=-BY, st=H(SH), rake=RAKE, pivot=H((0, -.165, .400)), axle=H((0, BY, RW)), shockN=2, sprocket=.092, grip=[H(g0.lerp(g1, .42) - SH), H(g0.lerp(g1, .86) - SH)], lamp=H(HL + hd * .05), tail=H((0, -.84, .826)))
-def thick(G, t):      # an open skin made solid
-    G = [[V3(p) for p in r] for r in G]; m = len(G[0]); N = [[None] * m for _ in G]
-    for i in range(len(G)):
-        for j in range(m): N[i][j] = ((G[min(i + 1, len(G) - 1)][j] - G[max(i - 1, 0)][j]).cross(G[i][min(j + 1, m - 1)] - G[i][max(j - 1, 0)])).normalized()
-    return solid(grid([[tuple(p) for p in r] + [tuple(p - n * t) for p, n in list(zip(r, q))[::-1]] for r, q in zip(G, N)], caps=(1, 1)))
-def ringm(prof, seg, M): bm = solid(grid([[(r * math.cos(TAU * j / seg), r * math.sin(TAU * j / seg), h) for j in range(seg)] for r, h in list(prof) + [prof[0]]])); bm.transform(M); return bm
-def inward(bm, c):      # faces turned towards a place
-    bm.normal_update(); bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.dot(V3(c) - f.calc_center_median()) < 0]); return bm

@@ -231,8 +231,11 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Marking "KESAR BAY AIR / KB 07" apni hai. Test: `tools/heli2.cjs tower,streets,roofs,walls` – 60/60 chhat landing, 24 udaan me tower ke aar-paar 0.
 - Frame time (software) naya/purana: paas 389/417, udaan 418/414, cockpit 595/527, raat 531/494 ms. Asli phone par fps abhi naapna baaki.
 
-## Nayi motorbikes (23 Dec 2026) – CHAL RAHA HAI
-- 3 me se bike 1 (retro scrambler "DHOOL 350", apna naam aur nishaan) ban kar game me lagi hai. Side + front photos bhej di; **player ke OK ka intezaar**, uske baad sport racer aur hyperbike. Game page (artifact) abhi update NAHI hua.
+## Nayi motorbikes (23 Dec 2026) – HO GAYA
+- Teeno bikes game me: scrambler "DHOOL 350" (`moto`), sport racer "JHONKA 750" (`sport`), hyperbike "AANDHI X" (`hyper`). Naam, rang aur nishaan apne. Start wali gali me teeno ek saath khadi hain; sheher me baari-baari (~49 har ek); showroom me 1100 / 2600 / 5200.
+- Dono superbike ka saanjha hissa `tools/moto_super.py` (engine, pahiye, fork, swing arm, `skin` = fairing ki chadar, `Livery` = paint, `wing`). Meta `fixed`: sheesha, mirror aur light body par, handle par nahi. Hyper ke bade wings `mirL/mirR` hain, isliye takkar me toot jaate hain. Shader kind 9 = carbon.
+- Tyre ke neeche halki parchhai (`blob` in Motos.draw). Hyper ke paas frame time scrambler jaisa (554/566 peeche se, 596/600 first person, 520/532 raat; paanch bikes paas 650/531 ms, software).
+- Test: 100 s ki tez sawari sport/hyper: phansna 0, NaN 0; walls 0, traffic 0, phone land+port ok, kharidna ok. Awaaz kaan se nahi suni, asli phone ka fps nahi naapa.
 - Free models: Poly Haven me motorbike nahi; Sketchfab CC-BY wale asli brand ki nakal hain aur login maangte hain. Isliye Blender me khud: `tools/moto.py <naam>` + `tools/moto_<naam>.py` (saanjha hissa `tools/shapes.py`), ~10 s. Phir `tools/sizes.sh`.
 - `src/motolook.js`: paint, dents, scratches, lamps, chain ki kadiyan, 12 m ke baad 7k tris ka halka model (paas 2 bikes poori). `src/moto.js`: KINDS (look, sound), suspension (`pose3`), stand, `beam` (headlight sadak par), `headless` (first person me apne haath). Nayi bike = nayi `tools/moto_x.py`, MOTOS me naam, KINDS me entry, tasks.js CARS.
 - Awaaz: `motor()` in audio.js, teen engine taiyaar: single (scrambler), four (racer), blown (hyperbike).

@@ -7,10 +7,12 @@ import { shared } from './materials.js';
 import { keys } from './input.js';
 import { Spring, ease, wrap } from './physics.js';
 import { MotoLook, headlamp } from './motolook.js';
-export const MOTOS = ['scrambler'];     // models to load
-const PAINT = [[.42, .02, .015], [.02, .06, .20], [.018, .018, .02], [.50, .20, .02], [.50, .50, .48], [.03, .16, .11]], V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+export const MOTOS = ['scrambler', 'sport', 'hyper'];     // models to load
+const PAINT = [[.42, .02, .015], [.02, .06, .20], [.018, .018, .02], [.50, .20, .02], [.50, .50, .48], [.03, .16, .11]], V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4();
 const KINDS = {
   moto: { look: 'scrambler', sound: 'single', a: 7.2, top: 46, b: 9.5, g: 9.5, wb: 1.44, eye: [0, 1.56, .12], peg: [.215, .402, .205], tilt: .10, over: [-.02, -.34, 1.02, .8], saddle: { S: [0, .930, .27], A: [.05, .885, .22], pitch: .20, neck: .16, foot: [.27, -.05] } },
+  sport: { look: 'sport', sound: 'four', a: 9.0, top: 58, b: 10.5, g: 10.5, wb: 1.435, eye: [0, 1.40, .02], peg: [.215, .420, .335], tilt: .10, over: [-.02, -.34, 1.02, .8], saddle: { S: [0, .895, .31], A: [.05, .87, .24], pitch: .78, neck: .62, foot: [.27, -.05] } },
+  hyper: { look: 'hyper', sound: 'blown', a: 10.6, top: 68, b: 11.5, g: 11, wb: 1.435, eye: [0, 1.40, .02], peg: [.215, .420, .335], tilt: .10, over: [-.02, -.34, 1.02, .8], saddle: { S: [0, .895, .31], A: [.05, .87, .24], pitch: .80, neck: .64, foot: [.27, -.05] } },
   scooter: { a: 3.6, top: 23, b: 7, g: 7.5, wb: 1.26, eye: [0, 1.49, .34], peg: [.115, .325, -.22], tilt: 0, over: undefined, saddle: { S: [0, .925, .34], A: [.04, .90, .24], pitch: .12, neck: .10, foot: [.25, -.02] } },
 };
 export class Motos {
@@ -26,9 +28,9 @@ export class Motos {
     for (const m of this.list) { const q = m.on || Math.hypot(m.x - x, m.z - z) < 40; if (q !== !!m.in) { m.in = q; if (q) { this.world.add(m); if (!m.on) m.idle(); } else this.world.remove(m); } } }
   // the lamp of the machine that is ridden lights the road, unless a helicopter has the light
   beam(m, craft) { const u = shared.uNight.value; if (m?.K?.look && m.on && !m.off && u > .12 && shared.uHp.value.w < .01) headlamp(m, u * (m.wreck > .55 ? .10 : .42)); void craft; }
-  draw(cam, glow) {
+  draw(cam, glow, blob) {
     for (const k in this.kinds) { for (const p in this.kinds[k].pool) this.kinds[k].pool[p].begin(); this.kinds[k].look?.begin(); } const dark = shared.uNight.value > .12, L = []; for (const m of this.list) { m.far = Math.hypot(m.x - cam.position.x, m.z - cam.position.z); if (m.far < 130) L.push(m); } L.sort((a, b) => !!b.on - !!a.on || a.far - b.far);
-    for (const m of L) { const d = m.far; if (!m.mx || m.on || m.dirty) m.pose(); if (m.K.look) { const on = m.on && !m.off, n = m.st || 0; m.K.look.put(m, d, [m.wreck, on ? dark ? 2 : 1 : 0, m.down ? (m.hp > 0 ? 2 : 0) : on && Math.abs(n) > .35 ? -Math.sign(n) : 0, m.brk > .2 ? 1 : 0]); if (on && dark) { const D = m.K.look.D; V.fromArray(D.lamp).applyMatrix4(m.mx.body); if (m.wreck < .55) glow.put(V.x, V.y, V.z, 2.2, 2.1, 1.8, .6); V.fromArray(D.tail).applyMatrix4(m.mx.body); glow.put(V.x, V.y, V.z, m.brk > .2 ? 2.4 : .9, .06, .03, .4); } continue; } const p = m.K.pool, t = m.tint; for (const n of ['body', 'bars', 'wf', 'wr']) p[n].put(m.mx[n].elements, 0, t[0], t[1], t[2], m.brk > .2 ? 1 : 0); if (dark && m.on && !m.off) { const s = m.K.st; V.set(0, .30, -.2).applyMatrix4(m.mx.bars); glow.put(V.x, V.y, V.z, 2.2, 2.1, 1.8, .6); V.set(0, m.K.sc ? .67 : .9, m.K.sc ? .88 : .94).applyMatrix4(m.mx.body); glow.put(V.x, V.y, V.z, m.brk > .2 ? 2.4 : .9, .06, .03, .4); void s; } }
+    for (const m of L) { const d = m.far; if (!m.mx || m.on || m.dirty) m.pose(); if (blob && d < 60 && !m.fall && !m.down) for (const w of [m.mx.wf, m.mx.wr]) { V.setFromMatrixPosition(w); V.x -= m.K.r * Math.sin(m.yaw + Math.PI / 2) * Math.sin(-m.ln || 0); V.z -= m.K.r * Math.cos(m.yaw + Math.PI / 2) * Math.sin(-m.ln || 0); V.y = (m.y ?? 0) + .013; blob.put(M4.compose(V, Q.setFromAxisAngle(UP, m.yaw), S.set(.13, 1, .30)).elements, 0, .72, 0, 0, 0); } if (m.K.look) { const on = m.on && !m.off, n = m.st || 0; m.K.look.put(m, d, [m.wreck, on ? dark ? 2 : 1 : 0, m.down ? (m.hp > 0 ? 2 : 0) : on && Math.abs(n) > .35 ? -Math.sign(n) : 0, m.brk > .2 ? 1 : 0]); if (on && dark) { const D = m.K.look.D; V.fromArray(D.lamp).applyMatrix4(m.mx.body); if (m.wreck < .55) glow.put(V.x, V.y, V.z, 2.2, 2.1, 1.8, .6); V.fromArray(D.tail).applyMatrix4(m.mx.body); glow.put(V.x, V.y, V.z, m.brk > .2 ? 2.4 : .9, .06, .03, .4); } continue; } const p = m.K.pool, t = m.tint; for (const n of ['body', 'bars', 'wf', 'wr']) p[n].put(m.mx[n].elements, 0, t[0], t[1], t[2], m.brk > .2 ? 1 : 0); if (dark && m.on && !m.off) { const s = m.K.st; V.set(0, .30, -.2).applyMatrix4(m.mx.bars); glow.put(V.x, V.y, V.z, 2.2, 2.1, 1.8, .6); V.set(0, m.K.sc ? .67 : .9, m.K.sc ? .88 : .94).applyMatrix4(m.mx.body); glow.put(V.x, V.y, V.z, m.brk > .2 ? 2.4 : .9, .06, .03, .4); void s; } }
     for (const k in this.kinds) { for (const p in this.kinds[k].pool) this.kinds[k].pool[p].end(); this.kinds[k].look?.end(); }
   }
 }
