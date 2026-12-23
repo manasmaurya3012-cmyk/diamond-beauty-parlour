@@ -59,6 +59,15 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 | 7 | Khane ke stall, bench, radio, photo mode, gaane wale, paaltu jaanwar | [x] |
 | 8 | Poora test aur phone ke liye halka karna (asli phone ki FPS abhi nahi napi) | [~] |
 
+### Buildings, raat, samundar - poora sheher (23 Dec 2026)
+
+- **"Checkerboard" ki wajah:** (1) door ki tasveer me khidki ka mask dhundhla hota tha aur shader us par haan/na lagata tha; (2) raat me shader door ki khidkiyon ko 2-4-8 ke jhund me jodta tha aur sheeshe wali imaraton me 3-3 khidkiyan ek rang ki thi. Dono hata diye.
+- **Ab:** `src/windows.js` = har style ki khidki ke asli naap (`WIN`). Shader (`city.js`, `strip()`) hisaab se nikaalta hai ki pixel me kitna sheesha hai: na blocks, na jhilmilahat. Paas me kamre (`ROOM`, arch.js), sheeshe wale tower me aasman/sheher ki parchhai (`cityMirror`).
+- **Asli ubhaar** (`Relief`): chaukhat, sill, lintel, patti, AC, camera ke 50 m me, instanced, har 4 m par naya (~0.4 ms). Door ki imarat par bhi chhajja, belt, parapet, chhat ka kamra, mast.
+- **Raat:** daftar floor ke hisaab se, ghar 2-3 khidki ke flat; `NIGHT` = chaand + sadak ki halki roshni deewar par; `City.warn` = laal hawai batti.
+- **Samundar:** `FARLAND`/`farCity` (nadi paar ke jhoothe dibbe) hata diye. Uttar me paani me chhed tha (beach ki gehrai ka hisaab, sea.js), band. Zameen = teen tapu `P.lands`.
+- Naya wall style jodo to `windows.js` me `W` aur `KIT` dono me line daalo.
+
 ### Helicopter ki takkar (23 Dec 2026)
 
 - **Wajah:** ~9,000 ped/lamp/khambe, ~1,000 deewarein aur glass tower ke collider me height thi hi nahi (= aasman tak). Upar se helicopter ka gola 4.6 m chauda tha, aur phansne par code use wapas rakh kar speed 0 kar deta tha. Limit 300 m thi, tower 494 m ka hai.
