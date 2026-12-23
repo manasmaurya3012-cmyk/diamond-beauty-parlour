@@ -63,7 +63,7 @@ export class Furniture {
     const fx = Math.sin(yaw), fy = -Math.cos(yaw), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .42, ch = Math.cos(Math.min(3.1, half)), X = this.px, Y = this.py;
     for (let c = now ? 99 : 4; c-- && this.todo.length;) {
       const s = this.todo.pop(), L = s.lods; for (const l of L) for (const p of l.pools) p.begin(); const far = L[L.length - 1].far * (fly ? s.big ? 3.2 : 1.2 : k);
-      for (const i of s.items) { const dx = i.x - X, dy = i.y - Y; if (dx > far || dx < -far || dy > far || dy < -far) continue; const d = Math.hypot(dx, dy); if (d > far || (d > 28 && dx * fx + dy * fy < d * ch)) continue; for (const l of L) if (d < l.far * (l === L[L.length - 1] ? 9 : k)) { for (const p of l.pools) p.put(i.m, 0, i.a, i.b, i.c, i.d); break; } }
+      for (const i of s.items) { const dx = i.x - X, dy = i.y - Y; if (dx > far || dx < -far || dy > far || dy < -far) continue; const d = Math.hypot(dx, dy); if (d > far || (d > (this.wide ? 70 : 28) && dx * fx + dy * fy < d * ch)) continue; for (const l of L) if (d < l.far * (l === L[L.length - 1] ? 9 : k)) { for (const p of l.pools) p.put(i.m, 0, i.a, i.b, i.c, i.d); break; } }
       for (const l of L) for (const p of l.pools) p.end();
     }
   }

@@ -5,6 +5,7 @@ import { SEA } from './plan.js';
 import { stick } from './input.js';
 import { ease, wrap } from './physics.js';
 import { chase } from './cars.js';
+import { playCar } from './enter.js';
 import * as THREE from 'three';
 export const BODY = [[0, 0, .28]];
 const UP = new THREE.Vector3(0, 1, 0), sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -104,7 +105,7 @@ export class Walker {
   // the standing pose beside the bike, as targets in the bike's frame
   beside(b, sd, live) { const h = this.hero; if (!live) { h.m.reset(); h.walk(.001, 0, {}); } const t = h.read(live ? undefined : h.p), o = new THREE.Vector3(sd * .60, 0, .05).divideScalar(h.mesh.scale.x); t.hip.add(o); for (const s of ['L', 'R']) { t.feet[s].a.add(o); t.hands[s].w.add(o); } return t; }
   play(dt) {
-    const q = this.seq, b = q.b, h = this.hero; if (q.k === 'fall') return this.tumble(dt); if (q.k === 'vault') return this.climb(dt); if (q.k === 'sit') return this.seated(dt); q.t += dt; b.camdt = dt;
+    const q = this.seq, b = q.b, h = this.hero; if (q.k === 'fall') return this.tumble(dt); if (q.k === 'vault') return this.climb(dt); if (q.car) return playCar(this, dt); if (q.k === 'sit') return this.seated(dt); q.t += dt; b.camdt = dt;
     if (q.k === 'go') { if (b.down) { b.down = Math.max(0, b.down - dt * 2.2); b.idle(); }
       const [l, f] = q.w[0], [x, z] = this.by(b, l, f), dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz), last = q.w.length === 1, sp = Math.min(1.5, .25 + d * (last ? 2.6 : 5)); this.vx = ease(this.vx, d ? dx / d * sp : 0, 12, dt); this.vz = ease(this.vz, d ? dz / d * sp : 0, 12, dt); const x0 = this.x, z0 = this.z; if (d < sp * dt * 1.2) { this.x = x; this.z = z; } else { this.move(dt, b); } this.v = ease(this.v, Math.max(0, -(Math.sin(this.yaw) * (this.x - x0) + Math.cos(this.yaw) * (this.z - z0)) / dt), 12, dt);
       const face = last || (q.w.length === 2 && d < .5) ? b.yaw : Math.atan2(-dx, -dz), w = wrap(face - this.yaw), tn = Math.max(-4 * dt, Math.min(4 * dt, w * Math.min(1, dt * 8))); this.w = tn / dt; this.yaw += tn; this.gy = this.y = ease(this.y, this.world.height(this.x, this.z, this.gy), 14, dt); this.pose(dt);

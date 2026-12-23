@@ -13,6 +13,8 @@ export function engine(on, rpm = 0, load = 0, big = 0) {
   const e = N.eng, t = C.currentTime, f = (26 + rpm * 92) * (big ? .8 : 1); e.o[0].frequency.setTargetAtTime(f, t, .05); e.o[1].frequency.setTargetAtTime(f * 1.507, t, .05); e.o[2].frequency.setTargetAtTime(f * .5, t, .05); e.F.frequency.setTargetAtTime(130 + rpm * 520 + load * 260, t, .08); e.G.gain.setTargetAtTime(on ? .045 + load * .05 + rpm * .03 : 0, t, .1);
 }
 export const horn = () => { for (const f of [392, 494]) blip(f, .5, .07, 'square'); };
+export const click = (hi) => blip(hi ? 1900 : 1500, .02, .035, 'square');
+export const latch = () => { blip(900, .03, .07, 'square'); setTimeout(() => blip(260, .05, .12), 45); };
 export const door = () => { blip(110, .12, .3); setTimeout(() => blip(70, .10, .35), 60); };
 let foot = 0; export function steps(ph) { const n = Math.floor(ph / Math.PI); if (n !== foot) { foot = n; if (C) blip(150 + Math.random() * 40, .05, .05, 'triangle'); } }
 export const mute = (m, all) => { if (!C) return; N.out.gain.setTargetAtTime(m ? 0 : LV, C.currentTime, .05); N.mus.gain.setTargetAtTime(m && all ? 0 : LV, C.currentTime, .05); };

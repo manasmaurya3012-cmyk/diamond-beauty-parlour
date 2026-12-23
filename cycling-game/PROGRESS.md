@@ -4,6 +4,58 @@ Last update: 23 December 2026. Branch: `claude/keen-ptolemy-cjha1q`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## ABHI KI HAALAT (sabse pehle yeh padho)
+
+**Branch:** `claude/keen-ptolemy-cjha1q` (sirf isi par push; pull request tabhi jab user kahe). Cars se pehle ka backup: commit `1980fc8`.
+
+**Chal raha kaam: sirf cars.** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), **user ke OK ke baad hi baaki 6**. OK abhi nahi mila.
+
+### User ki pasand
+- Har design apna (original): koi asli brand, naam, logo, number plate ya kisi game ki nakal nahi. User ki photos sirf style ke liye; repo me nahi daalni.
+- Phone par 45+ fps. (User ka phone ~80 fps deta tha, cars se pehle.)
+- Jawab chhoti, aasan Hinglish me.
+- Jo maanga hai sirf wahi badlo, jo chal raha hai woh na toote. Kuch bhaari ho ya chhoot jaaye to saaf batao, chupchaap chhota mat karo.
+- Badi cheez ka pehle ek namoona dikhao, OK ke baad baaki. Screenshot se test, phir link update.
+- Free CC0 / CC-BY model theek hon to lo aur credit do, warna Blender me banao.
+- Parlour ki website ki files ko mat chhedo.
+
+### Ho gaya
+- Poora open-world game (Part 1-8), mausam/din-raat, imaratein, paani, helicopter, 3 motorbikes, raat ki roshni: neeche ke hisson me.
+- **Gaadi 1 "SHOLA RS"** (silver-grey wide-body retro coupe) game me chalti hai:
+  - chal kar darwaze tak jaana, kholna, baithna, band karna, aur Exit par ulta; tang jagah par doosri taraf se ya "No room to open the door here";
+  - 3D cabin: seats, dashboard, ghoomta steering, chalta speedometer, chhota map, 3 sheeshe, steering par haath;
+  - C / camera button se andar-bahar, andar swipe se dekhna;
+  - Gas, Brake/reverse, steering, headlights (H), indicators (Z / X), Horn; sheesha, paint ki chamak, pahiye, suspension, dents aur toota sheesha;
+  - start wali gali me khadi hai, sheher me kuch parked, aur showroom me 3800 ki.
+
+### Baaki hai (isi kram me)
+1. Darwaze ke paas sarakte waqt body zyada jhukti hai: `src/enter.js` ka `step` / `xstep` (kadam chhota ya dheema karo).
+2. 3 photo user ko dikhana, OK lena. **Game ka link abhi purana version dikhata hai (Shola usme nahi hai)**; GitHub par naya code hai.
+3. Shola par in cheezon ka alag test abhi nahi hua: garage repair, baarish/paani me, chadhte waqt beech me teleport, showroom se kharidna.
+4. OK ke baad 6 gaadiyan (photos repo me nahi, isliye yahan likha hai):
+   - **2 Sport coupe, grey-green:** do oonchi khadi grille, patli gusse wali headlight, bonnet vents, kaala splitter aur side fins, kaale mirror aur chhat, silver V-spoke pahiye.
+   - **3 Badi safed family SUV:** 7 seat, patli headlight chrome patti wali grille se judi, chrome kinare, roof rails, side steps, 6 double-spoke pahiye.
+   - **4 Curvy safed sports car:** lamba bonnet, do ubhaar wali chhat, kaale pillar/mirror/skirt/splitter, aage 3 jaali, peeche ko khinchi headlight, chaudi peeche ki body, 10-spoke do-rang pahiye, laal brake calipers.
+   - **5 Muscle car:** silver-grey, do kaali racing stripes, kaali grille patti me 4 gol lamp, bonnet par do scoop, chaude arch, kaale pahiye, aage lip.
+   - **6 Boxy off-road SUV, matte grey-brown:** seedha sheesha, gol headlight LED ring ke saath, khadi patti wali grille, wings ke upar indicator, side strip, steps, flares, bade halke sunehre pahiye.
+   - **7 Silver grand tourer:** bahut lamba bonnet, chaudi khadi-patti grille, kaali chhat, fender vents, kaale multi-spoke pahiye, peele calipers.
+
+### Pata hui kamiyan (known bugs)
+- **Andar ka view bhaari hai:** software test me frame ~700 ms, purani car ke andar ~460 ms (bahar se dono barabar, ~585). Kharcha zyada tar sheeshon ka hai (har teesre frame par bante hain, Lite me band). Asli phone par fps **nahi** naapa, isliye 45+ abhi pakka nahi.
+- Darwaza test me haath/ghutne ki haddi 1-4 cm darwaze ke tal ko chhooti hai (khulte aur bahar se band karte waqt); photos me aar-paar nahi dikha.
+- Soak test me 4 me se 3 baar (60 s ki sawari) ek dafa chadhna/utarna poora nahi hua (`miss: 1`), wajah nahi dekhi. Phansna 0, NaN 0. Seed 7 me ek baar parked car me 2.8 cm ghusi.
+- Dhoop-chhaon ke kinare par paint par halke dots kabhi dikh sakte hain.
+- Awaazein (engine, darwaza, horn) kaan se nahi suni gayin.
+- Player ka chehra aur baal: saamne ki saaf photo chahiye.
+
+### Gaadi ka code
+- `tools/car.py` (saanjha) + `tools/car_shola.py` -> `assets/shola.gltf.json` (1.1 lakh tris sab hisse milakar, 3.6 MB). Banana: `cd tools; python -W ignore car.py shola` (Python jisme `bpy` ho, ~8 s), phir `tools/sizes.sh`.
+- `src/carlook.js`: `LOOKS`, `DRIVES` (chalane ka ehsaas), `CarLook` (paint, sheesha, halke model, dents), `Cockpit` (meter, map, sheeshe). `src/enter.js`: chadhna-utarna. Baaki jod `src/cars.js`, `src/main.js` me.
+- Nayi gaadi: `tools/car_<naam>.py`, `LOOKS` me naam, `DRIVES` me entry, `src/main.js` me load, `src/tasks.js` CARS me.
+- Test: `node tools/soak.cjs shola 60 1`, `tools/walls.cjs`, `tools/traffic.cjs`, `tools/phone.cjs`. `tools/cartest/` me `tools/see.cjs` ke liye JS tukde hain: `helpers.js` pehle, phir `clearance.js` (darwaza aur sharir ki doori) ya `sides.js` (har taraf se chadhna).
+- Hue tests: walls 0, traffic takkar 0, phone land+port ok, har taraf se chadhna-utarna ok.
+- Free models: cabin aur khulte darwaze wala theek CC0/CC-BY model bina login nahi mila, isliye Blender me khud banaya. Credit dene layak koi bahar ka car model nahi laga.
+
 ## Bada upgrade: open-world action game
 
 **Backup:** upgrade se pehle ka poora game commit `6d4e3a8` me hai (GitHub par). Wapas jaana ho: `git checkout 6d4e3a8 -- cycling-game`. Artifact link par bhi purana version history me hai.
@@ -202,7 +254,7 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 
 ## Baaki hai
 
-- **Phone par FPS napna.** Lakshya 30+ hai. Kam FPS par game ab khud resolution, door ki cheezein, edge smoothing aur aakhir me "Lighter city" ghataata hai, par asli phone par dekhna zaroori hai.
+- **Phone par FPS napna.** Lakshya 45+ hai. Kam FPS par game ab khud resolution, door ki cheezein, edge smoothing aur aakhir me "Lighter city" ghataata hai, par asli phone par dekhna zaroori hai.
 - **Chehra aur kareeb lana.** Photo chhoti aur dhundhli thi. Saamne se saaf photo mile to sudhar ho sakta hai.
 - **Baal:** maathe ke paas ki lakeer abhi bhi thodi banawati lagti hai. Isme player dobara banana padega (Blender).
 
