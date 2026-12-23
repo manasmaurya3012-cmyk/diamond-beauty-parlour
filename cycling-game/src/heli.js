@@ -57,5 +57,5 @@ class Heli {
   }
   // turns the lamp towards a place, or to yaw and pitch seen from the machine. It lights whatever it falls on (uHp, uHd in materials.js)
   aim(yaw, pitch, want, dt) { const L = this.p.lamp; L.rotation.y = ease(L.rotation.y, clamp(yaw, -1.9, 1.9), 3, dt); L.rotation.x = ease(L.rotation.x, clamp(pitch, -1.5, .1), 3, dt); this.lamp = ease(this.lamp, want, 2.5, dt); if (this.lamp < .01 && !want) this.lamp = 0; this.beam.visible = this.lamp > .02; }
-  shine(night) { const L = this.p.lamp; L.updateWorldMatrix(true, false); L.getWorldPosition(V); this.beam.getWorldDirection(D).negate(); shared.uHp.value.set(V.x, V.y, V.z, this.lamp * night); shared.uHd.value.copy(D); this.K.beamM.uniforms.k.value = this.lamp * night * .16; }
+  shine(night) { const L = this.p.lamp; L.updateWorldMatrix(true, false); L.getWorldPosition(V); this.beam.getWorldDirection(D).negate(); shared.uHp.value.set(V.x, V.y, V.z, this.lamp * night); shared.uHd.value.copy(D); shared.uHc.value.set(.979, .9945); this.K.beamM.uniforms.k.value = this.lamp * night * .16; }
 }

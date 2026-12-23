@@ -9,7 +9,7 @@ export function startAudio() {
 }
 // engine: two detuned saws through a low-pass that opens with the throttle
 export function engine(on, rpm = 0, load = 0, big = 0) {
-  if (!C) return; if (!N.eng) { if (!on) return; const o = [C.createOscillator(), C.createOscillator(), C.createOscillator()], F = C.createBiquadFilter(), G = C.createGain(); o[0].type = o[1].type = 'sawtooth'; o[2].type = 'triangle'; F.type = 'lowpass'; F.Q.value = 1.2; G.gain.value = 0; for (const x of o) { x.connect(F); x.start(); } F.connect(G).connect(N.out); N.eng = { o, F, G }; }
+  if (!C) return; if (N.moto) motor(false); if (!N.eng) { if (!on) return; const o = [C.createOscillator(), C.createOscillator(), C.createOscillator()], F = C.createBiquadFilter(), G = C.createGain(); o[0].type = o[1].type = 'sawtooth'; o[2].type = 'triangle'; F.type = 'lowpass'; F.Q.value = 1.2; G.gain.value = 0; for (const x of o) { x.connect(F); x.start(); } F.connect(G).connect(N.out); N.eng = { o, F, G }; }
   const e = N.eng, t = C.currentTime, f = (26 + rpm * 92) * (big ? .8 : 1); e.o[0].frequency.setTargetAtTime(f, t, .05); e.o[1].frequency.setTargetAtTime(f * 1.507, t, .05); e.o[2].frequency.setTargetAtTime(f * .5, t, .05); e.F.frequency.setTargetAtTime(130 + rpm * 520 + load * 260, t, .08); e.G.gain.setTargetAtTime(on ? .045 + load * .05 + rpm * .03 : 0, t, .1);
 }
 export const horn = () => { for (const f of [392, 494]) blip(f, .5, .07, 'square'); };
@@ -83,3 +83,18 @@ export const sip = () => { if (C) burst(0, 'bandpass', 3400, 3, .10, .35); };
 export const clap = (sec = 2.4, g = .10) => { if (C) for (let i = 0; i < sec * 16; i++) burst(Math.random() * sec, 'bandpass', 1100 + Math.random() * 900, 1.4, g * (.4 + Math.random()), .05); };
 export const shutter = () => { if (!C) return; burst(0, 'highpass', 2500, .8, .25, .03); burst(.09, 'highpass', 1800, .8, .20, .04); };
 export const coin = () => { blip(2349, .35, .07, 'triangle'); setTimeout(() => blip(3136, .5, .06, 'triangle'), 70); };
+// motorbikes: one turn of each engine is worked out as a string of exhaust beats, then played faster or slower with the revs. k: single (thumps, uneven), four (even, screams), blown (deep four with a compressor that whistles and chirps when the throttle shuts)
+const MOTO = { single: { hz: [11, 74], beats: [0, .46], amp: [1, .55], tone: 92, ring: .020, low: 380, high: 1700, grit: .55, g: 1 }, four: { hz: [10, 118], beats: [0, .25, .5, .75], amp: [1, .9, .97, .88], tone: 210, ring: .0075, low: 620, high: 5200, grit: .8, g: .8 }, blown: { hz: [9, 104], beats: [0, .25, .5, .75], amp: [1, .7, .92, .78], tone: 130, ring: .011, low: 480, high: 4200, grit: 1, g: .95, blow: 1 } };
+let mk = null, off = 1;
+export function motor(on, k = 'single', rpm = 0, load = 0) {
+  if (!C) return; const t = C.currentTime; if (!on) { if (N.moto) N.moto.G.gain.setTargetAtTime(0, t, .12); return; } const D = MOTO[k];
+  if (mk !== k) {
+    if (N.moto) { N.moto.G.gain.setTargetAtTime(0, t, .03); const o = N.moto; setTimeout(() => { for (const s of o.src) s.stop(); o.G.disconnect(); }, 300); }
+    const base = 20, sr = C.sampleRate, turns = 12, n = Math.round(sr / base), b = C.createBuffer(1, n * turns, sr), d = b.getChannelData(0); let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;      // 12 turns, no two beats quite alike
+    for (let c = 0; c < turns; c++) D.beats.forEach((p, i) => { const s = Math.round((c + p + (r() - .5) * .012) * n), a = D.amp[i] * (.86 + r() * .28), f = D.tone * (.97 + r() * .06); for (let j = 0, e = Math.round(sr * D.ring * 7); j < e; j++) { const u = j / sr, w = Math.exp(-u / D.ring), at = Math.min(1, u * 1800); d[(s + j + n * turns) % (n * turns)] += a * at * (w * Math.sin(6.2832 * f * u * (1 + .5 * w)) + .45 * w * w * Math.sin(6.2832 * f * 2.7 * u) + D.grit * .35 * w * w * (r() * 2 - 1)); } });
+    let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); for (let i = 0; i < d.length; i++) d[i] /= m; const S = C.createBufferSource(); S.buffer = b; S.loop = true; const sh = C.createWaveShaper(); sh.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * 2.2)); const F = C.createBiquadFilter(), P = C.createBiquadFilter(), G = C.createGain(), I = noise(2, false), IF = C.createBiquadFilter(), IG = C.createGain();
+    F.type = 'lowpass'; F.Q.value = .8; P.type = 'peaking'; P.frequency.value = k === 'single' ? 170 : k === 'four' ? 900 : 420; P.Q.value = .9; P.gain.value = 7; IF.type = 'bandpass'; IF.Q.value = .7; IG.gain.value = 0; G.gain.value = 0; S.connect(sh).connect(P).connect(F).connect(G); I.connect(IF).connect(IG).connect(G); G.connect(N.out); const src = [S, I]; let W, WG; if (D.blow) { W = C.createOscillator(); W.type = 'triangle'; WG = C.createGain(); WG.gain.value = 0; W.connect(WG).connect(G); src.push(W); } for (const s of src) s.start(); N.moto = { S, F, G, IF, IG, W, WG, src }; mk = k;
+  }
+  const e = N.moto, s = (p, v, c = .045) => p.setTargetAtTime(v, t, c), hz = D.hz[0] + (D.hz[1] - D.hz[0]) * Math.min(1.1, rpm); s(e.S.playbackRate, hz / 20); s(e.F.frequency, D.low + (D.high - D.low) * (.25 * load + .75 * rpm * (.55 + .45 * load)), .07); s(e.IF.frequency, 500 + 2600 * rpm); s(e.IG.gain, .05 * load * (.3 + rpm)); s(e.G.gain, D.g * (.10 + .10 * load + .10 * rpm), .07);
+  if (e.W) { s(e.W.frequency, 1400 + 5200 * rpm, .10); s(e.WG.gain, .035 * rpm * (.3 + .7 * load)); if (off > .5 && load < .5 && rpm > .4) for (let i = 0; i < 4; i++) burst(i * .055, 'bandpass', 2600 - i * 250, 5, .10 * rpm, .05); } off = load;
+}

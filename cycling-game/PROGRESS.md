@@ -230,3 +230,10 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Purana bug: airport wala helicopter band terminal ke andar tha; ab bahar apron par (-1200, 510).
 - Marking "KESAR BAY AIR / KB 07" apni hai. Test: `tools/heli2.cjs tower,streets,roofs,walls` – 60/60 chhat landing, 24 udaan me tower ke aar-paar 0.
 - Frame time (software) naya/purana: paas 389/417, udaan 418/414, cockpit 595/527, raat 531/494 ms. Asli phone par fps abhi naapna baaki.
+
+## Nayi motorbikes (23 Dec 2026) – CHAL RAHA HAI
+- 3 me se bike 1 (retro scrambler "DHOOL 350", apna naam aur nishaan) ban kar game me lagi hai. Side + front photos bhej di; **player ke OK ka intezaar**, uske baad sport racer aur hyperbike. Game page (artifact) abhi update NAHI hua.
+- Free models: Poly Haven me motorbike nahi; Sketchfab CC-BY wale asli brand ki nakal hain aur login maangte hain. Isliye Blender me khud: `tools/moto.py <naam>` + `tools/moto_<naam>.py` (saanjha hissa `tools/shapes.py`), ~10 s. Phir `tools/sizes.sh`.
+- `src/motolook.js`: paint, dents, scratches, lamps, chain ki kadiyan, 12 m ke baad 7k tris ka halka model (paas 2 bikes poori). `src/moto.js`: KINDS (look, sound), suspension (`pose3`), stand, `beam` (headlight sadak par), `headless` (first person me apne haath). Nayi bike = nayi `tools/moto_x.py`, MOTOS me naam, KINDS me entry, tasks.js CARS.
+- Awaaz: `motor()` in audio.js, teen engine taiyaar: single (scrambler), four (racer), blown (hyperbike).
+- Frame time (software) naya/purana: peeche se 548–565/533, first person 621–641/514, raat 533–576/548, paanch bikes ke paas 590/492 ms. Asli phone par fps naapna baaki.
