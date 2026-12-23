@@ -19,6 +19,12 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **Tests:** `tools/bay.cjs [folder]` (sadak, pul, dock, lift, photo, boat), `solid.cjs 2 bay`, `walls.cjs 0 1 110 bay`, `traffic.cjs 60 sindoor,jyoti,quay,motia`.
 - Bhaar (triangles / draw calls): shuru ki gali 1.58 M / 462 (pehle 1.56 M / 450); khaadi ki taraf 0.64 M / 254 (pehle 0.35 M / 128); sheher upar se 1.39 M / 303 (pehle 1.37 M / 287). Asli phone par fps abhi nahi naapa.
 
+**AGLA KAAM: 6 dweep wala naya map – SIRF PLAN, game me abhi kuch nahi badla. User ke OK ka intezaar.** Backup: commit `6a29882`, artifact version `1798046725-1eae`.
+- Plan `design/islands/`: `map.jpg` (tasveer), `newmap.json` (kinare, pul, metro, metre me, x east, y north), `newmap.py` + `labels.py` (tasveer banane wala; scratch folder ka raasta `S` badalna), `isl.json` (drawing ke kinare, pixel).
+- Naap: 1 pixel = 2.6 m, x = 2.6 px - 1298, y = 1841 - 2.6 py. Is naap par downtown ki 778 purani imaratein apni jagah rehti hain (hand-built gali x = 0 bhi).
+- Dweep: 1 Sunehri Beach, 2 Airport, 3 Kesar City, 4 Nilam Port + towers + stadium + market, 5 Rangoli Park, 6 Motia Marina + lighthouse.
+- Kaam badhne se pehle jaanna: kinare ab tedhe honge, abhi `P.lands` chaukor hai (sea.js, level.js, city.js, map.js); gol kinare wali sadak aur tirche pul naye honge; metro `line.js` WAY/STOPS; missions `tasks.js`; chhat ke inaam `TOPS`.
+
 ### User ki pasand
 - Har design apna (original): koi asli brand, naam, logo, number plate ya kisi game ki nakal nahi. User ki photos sirf style ke liye; repo me nahi daalni.
 - Phone par 45+ fps. (User ka phone ~80 fps deta tha, cars se pehle.)
