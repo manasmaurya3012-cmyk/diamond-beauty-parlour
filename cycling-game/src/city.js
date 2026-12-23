@@ -19,7 +19,7 @@ class Geo {      // growing vertex buffers; coordinates come in as x, y (north),
 }
 // ------------------------------------------------------------- materials
 // the lights of a building at night: lamps on a ledge that shine up the crown and fade with height, a line of light round the roof
-const HUES = 'vec3 crownHue(float h){ return h < .5 ? vec3(1., .80, .54) : h < 1.5 ? vec3(1., .60, .22) : h < 2.5 ? vec3(.50, .74, 1.) : h < 3.5 ? vec3(.92, .95, 1.) : vec3(1., .70, .36); }';
+const HUES = 'vec3 crownHue(float h){ return h < .5 ? vec3(1., .80, .54) : h < 1.5 ? vec3(1., .60, .22) : h < 2.5 ? vec3(.50, .74, 1.) : h < 3.5 ? vec3(.92, .95, 1.) : h < 4.5 ? vec3(1., .70, .36) : h < 5.5 ? vec3(.16, 1., .74) : h < 6.5 ? vec3(1., .30, .52) : vec3(1., .26, .07); }';
 const FACPARS = `
   uniform highp sampler2DArray uFa, uFn, uBa, uBn; uniform sampler2D uProbe; uniform vec4 uF1[16], uF2[16], uF3[16]; uniform vec3 uF4[16]; uniform vec2 uF5[16]; varying vec2 vF; varying vec4 vT; varying vec3 vN; flat varying float vL_; flat varying vec4 vCr; vec3 gNw, gWin, gMir; float gGlass, gRough, gLit, gCoat;
   ${WALLTEX}
@@ -37,7 +37,7 @@ const CROWN = `{ float ck = floor(vCr.w/64.), ch = vWp.y - vCr.x; vec3 hu = crow
     if (ck > .5 && ck < 1.5 && ch > -.2) { float u = dot(vWp, T)/3.6, e = abs(fract(u) - .5)*2., pool = mix(1., .55 + .95*exp(-e*e*7./(1. + ch*.9)), (1. - smoothstep(140., 420., dist))*exp(-ch*.10)); gWin += (diffuseColor.rgb*.80 + .11)*hu*cs*exp(-ch/cr)*pool*max(min((1. - abs(N.y))*1.6, 1.), .10)*(1. - .85*gGlass)*uNight; }
     else if (ck > 2.5) gWin += hu*cs*uNight;
     // the glow of the streets hangs between the houses
-    gWin += uNight*vec3(1., .58, .27)*(diffuseColor.rgb*.075*exp(-max(vWp.y, 0.)*.035) + .055*(1. - exp(-dist*.0011))*exp(-max(vWp.y, 0.)*.022))*step(-1., vWp.y); }`;
+    gWin += uNight*vec3(1., .58, .27)*(diffuseColor.rgb*.075*exp(-max(vWp.y, 0.)*.035) + .026*(1. - exp(-dist*.0011))*exp(-max(vWp.y, 0.)*.022))*step(-1., vWp.y); }`;
 const FACALB = `{
   ${PLAINALB}
   else { bool base = L >= 24.; float l = base ? L - 24. : L; int li = int(l); vec4 F = base ? vec4(0., 1., .028, .055) : uF1[li], G = base ? vec4(0., 1., 0., 0.) : uF2[li], H = base ? vec4(3., 1., 1., 0.) : uF3[li]; vec3 vt = vec3(dot(V, T), V.y, max(dot(V, N), .12)); float near = 1. - smoothstep(70., 150., dist); vec2 uv = vF, fp = abs(dx) + abs(dy);
@@ -60,7 +60,7 @@ const FACALB = `{
       float hb = r < (F.x > .5 ? .30 : .52) ? .12 + .55*r2 : 0., bl = hb > 0. ? smoothstep(-.02 - fb.y, .02 + fb.y, f.y - 1. + hb) : 0.; bl = mix(bl, .16, max(small, far*.35)); vec3 g = mix(vec3(.020, .024, .029), vec3(.22, .205, .175)*(.8 + .4*r), bl*(G.w > .5 ? .03 : .85)); vec3 lamp = hue*lum*mix((.42 + .58*f.y)*(1. - (G.w > .5 ? .12 : .45)*bl), .62, small);
       float inside = (1. - smoothstep(38., 62., dist))*(1. - side); if (inside > .01) { float nw = G.w > .5 ? 3. : 1., wj = mod(wi, nw); vec2 sz = vec2(H.z, G.y - G.x)*uF5[li]; sz.x *= nw; vec2 p = vec2((wj + f.x)/nw*sz.x, f.y*sz.y); vec3 rv = roomAt(p, sz, vec3(dot(V, T), V.y, max(dot(V, N), .06)), G.w > .5 ? h21(vec2(floor(wi/nw), fl) + sd) : r, on*uNight, hue*(.35 + .75*lum), 1. - smoothstep(.02, .06, fp.y*8.)); g = mix(g, rv*(1. - on*uNight)*.8, inside); lamp = mix(lamp, rv*.95, inside); }
       float lo = mix(on*lum, min(share, 1.)*(F.x > .5 ? .50 : .42), small), floors = smoothstep(.4, 1.2, fb.y); lo = mix(lo, uLit*.46, floors); if (top > .5) lo = lum; vec3 em = small > .99 ? hue*lo : mix(lamp*on, mix(hue, vec3(1., .74, .46), small*(1. - top))*lo, small);
-      gWin = em*uNight*mix(gl*step(.02, cov), cov, far)*(G.w > .5 ? .58*(.25 + .75*smoothstep(.0, .07, min(f.x, 1. - f.x) + small)) : .85);
+      em *= 1. - .80*smoothstep(330., 900., dist)*(top > .5 ? .35 : 1.); gWin = em*uNight*mix(gl*step(.02, cov), cov, far)*(G.w > .5 ? .58*(.25 + .75*smoothstep(.0, .07, min(f.x, 1. - f.x) + small)) : .85);
       gRough = mix(gRough, .08, gGlass); vec2 tl = (vec2(r, r2) - .5)*(G.w > .5 ? .004 : .03)*(1. - small); vec3 gn = normalize(N + T*tl.x + vec3(0., tl.y, 0.)); gNw = normalize(mix(gNw, gn, gGlass)); c = mix(c, g*mix(vec3(1.), tint, step(.5, G.w)*.6), gGlass);
       if (G.w > .5) { float fr = (G.w > 1.5 ? .16 : .30), Fr = fr + (1. - fr)*pow(1. - clamp(dot(V, N), 0., 1.), 4.); gMir = cityMirror(vWp, reflect(-V, gn), 110., 80., 1., .32*(1. - smoothstep(60., 220., dist)))*Fr*mix(vec3(1.), tint, .5)*gGlass*(1. - .45*uNight); c *= 1. - Fr*gGlass; gCoat = 0.;
         // the frame of a glass skin: posts and a dull band at every floor
@@ -103,7 +103,7 @@ export class City {
   cornice(g, a, b, z, k, col) { this.mould(g, a, b, [[0, z - .85 * k], [.10, z - .80 * k], [.12, z - .42 * k], [.55 * k, z - .30 * k], [.62 * k, z - .02], [.62 * k, z + .08], [0, z + .10]], col); }
   // flat roofs carry whoever lands on them; a stepped tower has a wall on top of the lower roof
   // pump house, water tank and cooling boxes: [kind, x, y, half width, half depth, z0, height, turn]
-  gear(b) {
+  gear(b) { if (b.crown || b.terrace || b.crane) return [];
     if (b.kit) return b.kit; const L = b.kit = []; if (b.arch || b.copper === 'dome' || b.copper === 'pyramid' || b.lantern) return L; const R = rng((b.seed * 1e9 | 0) ^ 77), top = b.tiers[b.tiers.length - 1], p = SHRINK(b.pts, top.in), X = p.map((q) => q[0]), Y = p.map((q) => q[1]), w = Math.max(...X) - Math.min(...X), d = Math.max(...Y) - Math.min(...Y), k = Math.min(w, d), cx = b.pts.reduce((a, q) => a + q[0], 0) / b.pts.length, cy = b.pts.reduce((a, q) => a + q[1], 0) / b.pts.length;
     if (k > 9) { const r = k * .16; L.push(['box', cx + (R() - .5) * w * .3, cy + (R() - .5) * d * .3, r, r * .8, top.h, top.h > 60 ? 6 : 2.7]); } if (b.tank) L.push(['tank', cx - w * .24 + R() * 2, cy + d * .22, 1.7, 1.7, top.h - .1, 5.6, R() * 6, .9 + R() * .35]); if (R() < .5) for (let i = 0; i < 3; i++) L.push(['ac', cx + (R() - .5) * w * .7, cy + (R() - .5) * d * .7, .7, .9, top.h, 1.1]); return L;
   }
@@ -143,15 +143,15 @@ export class City {
   // how a building is lit after dark. Everything above 40 m gets a crown: stone and brick are floodlit from a ledge, glass has its top floors and the edge of the roof alight
   night(b) {
     if (b.nite) return b.nite; const n = b.tiers.length, top = b.tiers[n - 1], H = top.h, O = [], no = [0, 0, 0, 0, 0]; if (H < 40 || H < 56 && b.seed * 311 % 1 > .45) return b.nite = { tier: b.tiers.map(() => no), roof: no, line: null };
-    const r = b.seed * 41 % 1, q = b.seed * 173 % 1, W = WIN[b.L], glass = FAC[b.L].mode > 0, cool = glass || /white/.test(b.style), hue = cool ? (r < .46 ? 2 : r < .72 ? 3 : r < .90 ? 0 : 4) : r < .44 ? 0 : r < .80 ? 1 : 3, zb = top.z0 || 4.5, fl = Math.floor((H - zb) / W.fh + .02), whole = n > 1 && H - top.z0 < 36 || b.copper || b.lantern;
-    const nf = Math.min(fl, H > 120 ? 5 : H > 65 ? 4 : 3), z = whole && !glass && n > 1 ? top.z0 : zb + W.fh * (fl - nf) + (glass ? .02 : .06), s = .80 + .35 * q;
-    b.tiers.forEach((t, i) => O.push(i === n - 1 ? glass ? [z, hue, .62 + .3 * q, 2, 1] : [z, hue, s * 1.55, 1, Math.max(6.5, (H - z) * .60)] : i && !glass ? [t.z0, hue, s * .75, 1, 8] : no));
-    return b.nite = { tier: O, roof: [H, hue, b.copper || b.lantern ? 1.9 : .70, 1, b.copper || b.lantern ? 26 : 9], line: H < 50 ? null : [H, hue, (glass ? .55 : .32) + .30 * q, 3, 1] };
+    const r = b.seed * 41 % 1, q = b.seed * 173 % 1, W = WIN[b.L], glass = FAC[b.L].mode > 0, cool = glass || /white/.test(b.style), hue = b.hue !== undefined ? b.hue : cool ? (r < .46 ? 2 : r < .72 ? 3 : r < .90 ? 0 : 4) : r < .44 ? 0 : r < .80 ? 1 : 3, zb = top.z0 || 4.5, fl = Math.floor((H - zb) / W.fh + .02), whole = n > 1 && H - top.z0 < 36 || b.copper || b.lantern;
+    const nf = Math.min(fl, b.hue !== undefined ? 1 + (b.seed * 77 % 2 | 0) : H > 120 ? 5 : H > 65 ? 4 : 3), z = whole && !glass && n > 1 ? top.z0 : zb + W.fh * (fl - nf) + (glass ? .02 : .06), s = (.80 + .35 * q) * (b.glow || 1), gk = b.glow || 1;
+    b.tiers.forEach((t, i) => O.push(i === n - 1 ? glass ? [z, hue, Math.min(1.9, (.62 + .3 * q) * gk), 2, 1] : [z, hue, Math.min(1.9, s * 1.55), 1, Math.max(6.5, (H - z) * .60)] : i && !glass ? [t.z0, hue, s * .75, 1, 8] : no));
+    return b.nite = { tier: O, roof: [H, hue, b.copper || b.lantern ? 1.9 : .70, 1, b.copper || b.lantern ? 26 : 9], line: H < 50 ? null : [H, hue, Math.min(1.9, ((glass ? .55 : .32) + .30 * q) * gk * gk), 3, 1] };
   }
   // pump house: door, louvres and a lid; tall houses get a mast with a warning lamp for aircraft
   roofKit(g, b, tp, H, D) {
     const big = this.gear(b).find((k) => k[0] === 'box'); if (big) { const [, x, y, hx, hy, z, h] = big, c = [[x - hx, y - hy], [x + hx, y - hy], [x + hx, y + hy], [x - hx, y + hy]]; for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; this.mould(g, p, q, [[0, z + h - .22], [.14, z + h - .20], [.14, z + h + .06], [-.2, z + h + .06]], [.34, .33, .31]); if (D || H > 60) { const n = H > 60 ? 7 : 3; for (let k = 0; k < n; k++) this.mould(g, p, q, [[.0, z + h * .30 + k * h * .55 / n], [.08, z + h * .30 + (k + .15) * h * .55 / n], [0, z + h * .30 + (k + .75) * h * .55 / n]], [.15, .15, .15], PLAIN, -4); } } }
-    if (H < 58 || b.copper || b.lantern) return; const m = big ? [big[1], big[2], H + big[6]] : [tp[0][0] * .5 + tp[2][0] * .5, tp[0][1] * .5 + tp[2][1] * .5, H], h = Math.min(16, 4 + H * .05); this.box(g, m[0] - .11, m[1] - .11, m[0] + .11, m[1] + .11, m[2], m[2] + h, [.30, .30, .31]); for (const k of [.45, .7]) this.box(g, m[0] - .7, m[1] - .04, m[0] + .7, m[1] + .04, m[2] + h * k, m[2] + h * k + .08, [.28, .28, .29]);
+    if (H < 58 || b.copper || b.lantern || b.crown || b.terrace || b.crane) return; const m = big ? [big[1], big[2], H + big[6]] : [tp[0][0] * .5 + tp[2][0] * .5, tp[0][1] * .5 + tp[2][1] * .5, H], h = Math.min(16, 4 + H * .05); this.box(g, m[0] - .11, m[1] - .11, m[0] + .11, m[1] + .11, m[2], m[2] + h, [.30, .30, .31]); for (const k of [.45, .7]) this.box(g, m[0] - .7, m[1] - .04, m[0] + .7, m[1] + .04, m[2] + h * k, m[2] + h * k + .08, [.28, .28, .29]);
     if (!D) this.beacons.push([m[0], m[1], m[2] + h + .2, b.seed, tp.filter((_, i) => i % 2 === 0).map((p) => [p[0], p[1], H + .7])]);
   }
   // red lamps for aircraft: the mast blinks slowly, the corners of the roof glow all the time

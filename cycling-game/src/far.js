@@ -1,7 +1,7 @@
 // The parts of the world beyond the first island: the east bank with its brick streets, market, stadium and port, the airport in the west,
 // the two bridges, the beach with its pier, and the public buildings (police, hospital, fire, bank, school, petrol, garage, showroom).
 // Only data in here; places.js turns it into shapes.
-export const EAST = { x0: 985, y0: -426, x1: 1500, y1: 987 }, WEST = { x0: -1560, y0: 60, x1: -930, y1: 1000 }, WORLD = { x0: -1620, y0: -780, x1: 1560, y1: 1010 };
+export const EAST = { x0: 985, y0: -426, x1: 1500, y1: 987 }, WEST = { x0: -1560, y0: 60, x1: -930, y1: 1000 }, WORLD = { x0: -1620, y0: -2040, x1: 1560, y1: 1010 };
 export const SAND = { x0: -300, x1: 477, y0: -566, y1: -426, d: .034 };
 export const SPAN = { e: { x0: 463, x1: 1003, y: 541, w: 7.6, top: 14, ramp: 215, flip: 0 }, w: { x0: -945, x1: -577, y: 541, w: 7.6, top: 9, ramp: 125, flip: 1 } };
 export const PIER = { x0: 58, x1: 76, y0: -720, y1: -420, z: .15 }, JETTY = [[-470, -470], [-430, -470], [-390, -470]];

@@ -8,7 +8,16 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 
 **Branch:** `claude/eager-ride-026df3` (sirf isi par push; pehle ka kaam `claude/keen-ptolemy-cjha1q` par tha, woh sab isme hai; pull request tabhi jab user kahe). Cars se pehle ka backup: commit `1980fc8`.
 
-**Chal raha kaam: sirf cars.** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), user ke OK ke baad hi baaki 6. **Shola ki OK mil gayi, baaki 6 bhi ban kar game me hain.** Ab user ki raay ka intezaar.
+**Cars (ho gaya).** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), user ke OK ke baad hi baaki 6. **Shola ki OK mil gayi, baaki 6 bhi ban kar game me hain.** Ab user ki raay ka intezaar.
+
+**Naya kaam (23 Dec 2026): khaadi aur sunset – HO GAYA, user ko 3 sunset me se ek chunna hai** (1 Violet harbour = abhi default, 2 Golden rose, 3 Ember blue). Isse pehle ka backup: commit `b149435` aur artifact version `1798042050-626b`.
+- **Data `src/bay.js`** (jagah, sadkein, pul, dock, tower ki list), **shapes aur roshni `src/bayview.js`**: Nilam Container Port, Sindoor Point (~75 tower), Motia Marina, Rangoli Wheel, Diya Lighthouse, Jyoti Bridge (cable pul) aur 3 chhote pul, Harbour Eye (118 m, lift aur photo deck), Sanjh Terrace (chhat, lift). Sab hamare apne design.
+- **Sunset ke rang `src/sky.js` > `DUSKS`** (5 rang neeche se upar, dhundh, badal). Setting `S.dusk` 0/1/2: phone > Settings > "Sunset sky". 18:20 se 20:00 tak ghadi 0.4 speed par chalti hai, isliye poora din lagbhag 1 minute lamba.
+- **Roshni:** `dots` = hazaaron chhoti lights ek draw call me; `runs` = paani par lambi parchhaiyan ek draw call me; `litMat` = jo khud chamakta hai; `flood` = floodlight wali cheezein.
+- Door ka kinara (`coast()`) sirf tasveer hai, wahan jaa nahi sakte. Hawa ke plane aur helicopter se takraav nahi hota.
+- Boats ke raaste `src/harbour.js` (`way(...)`: f ferry, b barge, t tug, y yacht, m motor boat).
+- **Tests:** `tools/bay.cjs [folder]` (sadak, pul, dock, lift, photo, boat), `solid.cjs 2 bay`, `walls.cjs 0 1 110 bay`, `traffic.cjs 60 sindoor,jyoti,quay,motia`.
+- Bhaar (triangles / draw calls): shuru ki gali 1.58 M / 462 (pehle 1.56 M / 450); khaadi ki taraf 0.64 M / 254 (pehle 0.35 M / 128); sheher upar se 1.39 M / 303 (pehle 1.37 M / 287). Asli phone par fps abhi nahi naapa.
 
 ### User ki pasand
 - Har design apna (original): koi asli brand, naam, logo, number plate ya kisi game ki nakal nahi. User ki photos sirf style ke liye; repo me nahi daalni.

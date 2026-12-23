@@ -17,6 +17,7 @@ const FL = .60, SEAT = [-.475, .30];      // boat: floor, driver's seat [x, z]
 export class Craft {
   constructor(scene, P, world, kit, kitCity, wheel, hero, helis) {
     this.scene = scene; this.kitM = kit; this.helis = new HeliKit(...helis); this.world = world; this.list = []; this.P = P; this.hero = hero; const B = [[[.70, .70, .69], [.03, .13, .32]], [[.62, .60, .55], [.42, .05, .03]], [[.05, .06, .07], [.62, .30, .03]]]; JETTY.forEach(([x], i) => this.boat(scene, speedboat(...B[i % 3]).mesh(kit), x, 473.75, Math.PI / 2));
+    [[-790, 976.25, Math.PI / 2], [-57, 1464, 0], [903, 864, 0]].forEach(([x, z, a], i) => this.boat(scene, speedboat(...B[i % 3]).mesh(kit), x, z, a));      // at the docks of the bay
     const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0]]; for (const b of P.blds) if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57]); } pads.push([-1200, .02, -510, 1.57]); this.pads = pads;
     for (const [x, y, z, yaw] of pads) this.heli(scene, 0, x, y, z, yaw);
     this.wheel = wheel; wheel.visible = false; scene.add(wheel); wheel.matrixAutoUpdate = true;

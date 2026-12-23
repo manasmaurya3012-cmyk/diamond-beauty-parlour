@@ -4,6 +4,7 @@ import { stations } from './line.js';
 import { FAC } from './facades.js';
 import * as FAR from './far.js';
 import { lane } from './lane.js';
+import * as BAY from './bay.js';
 export const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const LAND = { x0: -592, y0: -426, x1: 477, y1: 987 }, SEA = -2.4, KERB = .15;
 const L = Object.fromEntries(FAC.map((f, i) => [f.name, i])), fh = (l) => FAC[l].th / FAC[l].ny, B = { shops0: 0, shops1: 1, shops2: 2, plate: 3, lobby: 4, house: 5, rustic: 6, service: 7 };
@@ -17,8 +18,9 @@ export const OLDB = [];   // footprints of the hand-built houses: x0, y0, x1, y1
   for (const y of [137, 159, 313]) for (const [x, a, b] of [[22, 14.5, 14.5], [33, 17.9, 14.5], [44, 14.5, 14.5]]) OLDB.push([x, y, x + 11, y + 9, a], [-x - 11, y, -x, y + 9, b - (x !== 33 ? 3.3 : 0)]); }
 
 export function plan() {
-  const R = rng(77), pick = (a) => a[R() * a.length | 0], U = (a, b) => a + R() * (b - a);
-  const P = { lands: [{ ...LAND, gaps: [['e', 533.4, 548.6, 1], ['w', 533.4, 548.6, 1], ['s', FAR.SAND.x0, FAR.SAND.x1, 2], ...FAR.JETTY.map(([x]) => ['s', x - 1.6, x + 1.6, 1])] }, { ...FAR.EAST, gaps: [['w', 533.4, 548.6, 1]] }, { ...FAR.WEST, gaps: [['e', 533.4, 548.6, 1]] }], marksB: [], slabs: [], lawns: [], hex: [], blds: [], trees: [], lamps: [], signals: [], props: [], cars: [], marks: [], blocks: [], nodes: [], edges: [], stands: [], people: [] };
+  const R0 = rng(77); let own = null; const R = () => (own || R0)();      // own: the bay rolls its own dice, so the first city stays as it was
+  const pick = (a) => a[R() * a.length | 0], U = (a, b) => a + R() * (b - a);
+  const P = { lands: [{ ...LAND, gaps: [['e', 533.4, 548.6, 1], ['w', 533.4, 548.6, 1], ['s', FAR.SAND.x0, FAR.SAND.x1, 2], ...FAR.JETTY.map(([x]) => ['s', x - 1.6, x + 1.6, 1])] }, { ...FAR.EAST, gaps: [['w', 533.4, 548.6, 1]] }, { ...FAR.WEST, gaps: [['e', 533.4, 548.6, 1]] }], marksB: [], slabs: [], lawns: [], hex: [], blds: [], trees: [], lamps: [], signals: [], props: [], cars: [], marks: [], blocks: [], nodes: [], edges: [], stands: [], people: [] }; BAY.gaps(P);
   const slab = (pts, o = {}) => P.slabs.push({ pts, ...o }), rc = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
   // rounded kerb corners
   const round = (x0, y0, x1, y1, r = 3) => { const o = []; for (const [cx, cy, a] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]]) for (let k = 0; k < 4; k++) { const t = (a + k * 30) * Math.PI / 180; o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return o; };
@@ -103,9 +105,9 @@ export function plan() {
   { const pts = [[-108.5, 547.5], [-29.5, 547.5], [-28.4, 549.5], [wk(633) - 13.2, 633], [wk(633) - 15, 635], [-108.5, 635]]; slab(pts); P.blocks.push({ x0: -108.5, y0: 547.5, x1: -28, y1: 635, walk: false }); const q = (y) => wk(y) - 17.6; const pr = (y0, y1, style, fl, base) => bld({ pts: [[-104.5 + 22, y0], [q(y0), y0], [q(y1), y1], [-104.5 + 22, y1]], style, base, tiers: [{ z0: 0, h: tall(style, fl) }], cornice: 1.2, e: [y0 < 552 ? 1 : 0, 1, y1 > 630 ? 1 : 0, 0] }); pr(551.5, 578, 'limestone', 11, 'plate'); pr(578, 604, 'tawny', 13, 'shops0'); pr(604, 631, 'pale', 10, 'shops2'); rowOf(-104.5, 551.5, -82.5, 631, 'w', Z.flat, [1, 1]); }
   blockAt(14.5, 547.5, 108.5, 635, (a, b, c, d) => ring(a, b, c, d, Z.flat), { iw: 7.5 });
   // --- promenade round the island
-  const D = LAND; slab(rc(D.x0, D.y0, -563, 534.5), { sea: 1 }); slab(rc(D.x0, 547.5, -563, D.y1), { sea: 1 }); slab(rc(453, D.y0, D.x1, 534.5), { sea: 1 }); slab(rc(453, 547.5, D.x1, D.y1), { sea: 1 }); slab(rc(-563, D.y0, 453, -402), { sea: 1 }); slab(rc(-563, 963, 453, D.y1), { sea: 1 });
+  const D = LAND; slab(rc(D.x0, D.y0, -563, 534.5), { sea: 1 }); slab(rc(D.x0, 547.5, -563, D.y1), { sea: 1 }); slab(rc(453, D.y0, D.x1, 534.5), { sea: 1 }); slab(rc(453, 547.5, D.x1, D.y1), { sea: 1 }); slab(rc(-547, D.y0, 453, -402), { sea: 1 }); slab(rc(-563, 963, 453, D.y1), { sea: 1 });
   for (let y = D.y0 + 20; y < D.y1 - 10; y += 21) for (const [x, k] of [[-580, 1], [466, -1]]) { P.trees.push([x + 4 * k, y, R() * 3 | 0, U(.8, 1.2), R()]); P.lamps.push([x + 9 * k, y + 10]); if (R() < .6) P.props.push(['bench', x - 6 * k, y + 5, k * Math.PI / 2]); } for (let x = -540; x < 440; x += 21) for (const [y, k] of [[-416, 1], [976, -1]]) { P.trees.push([x, y + 3 * k, R() * 3 | 0, U(.8, 1.2), R()]); P.lamps.push([x + 10, y + 9 * k]); if (R() < .6) P.props.push(['bench', x + 5, y - 5 * k, k > 0 ? 0 : Math.PI]); }
-  Object.assign(H, { blockAt, ring, rowOf, towers, park, Z }); FAR.build(P, H); P.marks.push(...P.marksB);
+  Object.assign(H, { blockAt, ring, rowOf, towers, park, Z }); FAR.build(P, H); own = rng(2024); BAY.build(P, Object.assign(H, { tower })); own = null; P.marks.push(...P.marksB);
 
   // ---------------- paint, signals, kerbside things
   const q = (x0, y0, x1, y1, c) => P.marks.push([[x0, y0], [x1, y0], [x1, y1], [x0, y1], c]), line = (a, b, w, c) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d * w / 2, ny = (b[0] - a[0]) / d * w / 2; P.marks.push([[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny], c]); };
@@ -128,7 +130,7 @@ export function plan() {
   // main avenue: green cycle lane and lane lines like the photo
   for (let y = 384; y < 398; y += 3.2) P.marks.push([[-.9, y], [1.3, y], [1.3, y + 1.6], [-.9, y + 1.6], 2]); q(-.9, 398, 1.3, 532, 2); for (const x of [-1.05, 1.45]) dash([x, 384], [x, 532], .14, 0, 1.4, 1.6); q(-.9, 562, 1.3, 632, 2); for (const x of [-4.8, 5.2, 9.6]) dash([x, 404], [x, 530], .13, 0); for (const x of [-4.8, 5.2, 9.6]) dash([x, 564], [x, 630], .13, 0); line([-2.3, 370.5], [-9.7, 387], .24, 0); line([-4.3, 371.6], [-9.6, 383], .24, 0); line([-9.6, 383], [-17, 391], .24, 0); line([-26.6, 430], [-17, 391], .24, 0); line([-37.4, 388], [-24, 372], .22, 0); line([-31.8, 400], [-29.6, 384], .2, 0); dash([-32, 404], [-32, 530], .13, 0); for (let k = 0; k < 18; k++) q(-8.1 + k * 1.24, 535.5, -7.5 + k * 1.24, 539, 0); for (const [x, y] of [[-20, 379], [-7.9, 383], [.2, 420], [.2, 480]]) P.marks.push([[x - .9, y], [x + .9, y], [x + .9, y + 2.2], [x - .9, y + 2.2], 3]);
   for (const e of P.edges) {
-    const a = P.nodes[e.a], b = P.nodes[e.b]; if (e.quiet || e.deck || (a.i === 5 && b.i === 5 && a.y === 372)) continue; const old = !e.v && (a.j === 4 || a.j === 5) && Math.min(Math.abs(a.x), Math.abs(b.x)) < 1;
+    own = e.bay ? (P.bayR ||= rng(41)) : null; const a = P.nodes[e.a], b = P.nodes[e.b]; if (e.quiet || e.deck || (a.i === 5 && b.i === 5 && a.y === 372)) continue; const old = !e.v && (a.j === 4 || a.j === 5) && Math.min(Math.abs(a.x), Math.abs(b.x)) < 1;
     const p = e.v ? [(a.x + b.x) / 2, a.y + a.b + 6] : [a.x + a.a + 6, a.y], r = e.v ? [(a.x + b.x) / 2, b.y - b.b - 6] : [b.x - b.a - 6, a.y]; for (const o of [-.12, .12]) line(e.v ? [p[0] + o, p[1]] : [p[0], p[1] + o], e.v ? [r[0] + o, r[1]] : [r[0], r[1] + o], .1, 1); if (e.w > 6) for (const s of [-1, 1]) dash(e.v ? [p[0] + s * (e.w - 2.3), p[1]] : [p[0], p[1] + s * (e.w - 2.3)], e.v ? [r[0] + s * (e.w - 2.3), r[1]] : [r[0], r[1] + s * (e.w - 2.3)], .1, 0, 1.2, 4.5);
     // parked cars, trees, lamps, bins on both kerbs
     const len = e.v ? r[1] - p[1] : r[0] - p[0], at = (t, s, d) => e.v ? [p[0] + s * d, p[1] + t] : [p[0] + t, p[1] - s * d];
@@ -137,6 +139,7 @@ export function plan() {
       const ok = (x, y) => !(e.v && a.i === 5 && y > 370 && y < 545); let k = R() * 3 | 0; for (let t = 2; t < len - 1; t += U(8, 11)) { const [x, y] = at(t, s, e.w + .95); if (!ok(x, y) && x < 0) continue; k++; if (old && Math.abs(x) < 24) continue; if (k % 3 === 0) P.lamps.push([x, y, 1, e.v ? (s > 0 ? Math.PI : 0) : (s > 0 ? Math.PI / 2 : -Math.PI / 2)]); else if (R() < .78) P.trees.push([x, y, R() * 3 | 0, U(.75, 1.05), R(), 1]); else P.props.push([pick(['can', 'hydrant', 'can', 'box']), x, y, 0]); }
     }
   }
+  own = null; delete P.bayR;
   // people standing about
   for (const [x, y, n] of [[-12, 404, 14], [-13, 418, 9], [-16, 440, 8], [17.5, 386, 14], [18.5, 398, 14], [18, 410, 10], [18, 420, 9], [18, 432, 7], [18, 445, 8], [-43, 384, 6], [-13, 551.6, 3]]) for (let k = 0; k < n; k++) P.stands.push([x + U(-1, 1) * (x < -11 ? 2.4 : 1.6), y + U(-1, 1) * 6, R() * 6.28]); for (let k = 0; k < 46; k++) { const a = R() * 6.28, r = 10 + 20 * R(); P.stands.push([Math.cos(a) * r, -102 + Math.sin(a) * r * 1.5, R() * 6.28]); }
   for (const [x, y, a] of [[4.6, -99, 2], [5.4, -98.6, 5], [6.6, -103.5, .3], [7.5, -101, 3], [8.6, -104.4, .1], [3.2, -92, 3], [9.4, -98, 1], [6.2, -93, 3.4], [-4.2, -94, 3], [-6, -90, .4], [-7.5, -91, 5], [10.6, -94, 2.2]]) P.stands.push([x, y, a]);

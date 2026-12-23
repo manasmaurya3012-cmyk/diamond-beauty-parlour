@@ -4,7 +4,7 @@ import { Roads } from './route.js';
 import { CAST, STORY, JOBS, CARS, WEAR, SHOPS, TOPS } from './tasks.js';
 import { at as stationPoint } from './line.js';
 const KEY = 'kesar-bay-1', D = Math.hypot, R = Math.random, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = (a) => a[R() * a.length | 0], TAU = Math.PI * 2;
-const KEEP = ['swipe', 'unit', 'assist', 'people', 'cars', 'lite', 'auto', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music'];
+const KEEP = ['swipe', 'unit', 'assist', 'people', 'cars', 'lite', 'auto', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music', 'dusk'];
 const C3 = { gold: [1.0, .52, .10], blue: [.18, .55, 1.0], green: [.25, .85, .40], red: [1, .22, .12] };
 export class Game {
   // g: the running game, as main.js hands it over
@@ -19,7 +19,7 @@ export class Game {
   fresh() { return { v: 1, money: 100, chapter: 0, done: {}, best: {}, own: [], fit: { hood: 0, jean: 0, tee: 0, shoe: 0 }, wear: {}, tops: [], pos: null, hour: null, weather: null, set: {}, seen: 0 }; }
   // ---------- saving
   static peek() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 1 ? s : null; } catch { return null; } }
-  save(quiet = true) { if (this.off) return false; const b = this.g.body(), s = this.s, me = this.g.me; if (this.g.mode !== 'fly' && !this.g.ending) { let x = b.x, y = -b.z, yaw = b.yaw; if ((b.y || 0) < -3 && this.g.metro.near) { const w = this.P.wells.find((q) => q.s === this.g.metro.near[0].s); if (w) { [x, y] = w.top; } } if (me.swim || (b.y || 0) < -1.5 || b.k) { if (this.lastDry) [x, y, yaw] = this.lastDry; } else this.lastDry = [x, y, yaw]; s.pos = [x, y, yaw].map((v) => +v.toFixed(2)); } s.hour = this.g.sky.hour; s.weather = this.g.S.weather; for (const k of KEEP) s.set[k] = this.g.S[k]; try { localStorage.setItem(KEY, JSON.stringify(s)); if (!quiet) this.g.say('Saved', 1400); return true; } catch { if (!quiet) this.g.say('This browser does not allow saving', 2600); return false; } }
+  save(quiet = true) { if (this.off) return false; const b = this.g.body(), s = this.s, me = this.g.me; if (this.g.mode !== 'fly' && !this.g.ending) { let x = b.x, y = -b.z, yaw = b.yaw; if ((b.y || 0) < -3 && this.g.metro.near) { const w = this.P.wells.find((q) => q.s === this.g.metro.near[0].s); if (w) { [x, y] = w.top; } } if (me.swim || (b.y || 0) < -1.5 || b.k) { if (this.lastDry) [x, y, yaw] = this.lastDry; } else { const t = (b.y || 0) > 20 && this.g.bay.tops.find((t) => Math.hypot(t.x - x, t.y - y) < 40 && Math.abs(b.y - t.h) < 2); if (t) [x, y, yaw] = [t.x2, t.y2, t.yaw2]; this.lastDry = [x, y, yaw]; } s.pos = [x, y, yaw].map((v) => +v.toFixed(2)); } s.hour = this.g.sky.hour; s.weather = this.g.S.weather; for (const k of KEEP) s.set[k] = this.g.S[k]; try { localStorage.setItem(KEY, JSON.stringify(s)); if (!quiet) this.g.say('Saved', 1400); return true; } catch { if (!quiet) this.g.say('This browser does not allow saving', 2600); return false; } }
   load(s) { this.s = { ...this.fresh(), ...s, fit: { ...this.fresh().fit, ...s.fit } }; for (const k of KEEP) if (s.set?.[k] !== undefined) this.g.S[k] = s.set[k]; if (s.hour != null) this.g.S.hour = s.hour; if (s.weather) this.g.S.weather = s.weather; this.dress(); this.g.apply(); if (s.pos) this.g.go(s.pos[0], s.pos[1], s.pos[2]); }
   reset() { try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } this.s = this.fresh(); this.dress(); }
   // ---------- money and clothes
