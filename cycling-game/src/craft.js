@@ -18,7 +18,7 @@ export class Craft {
   constructor(scene, P, world, kit, kitCity, wheel, hero, helis) {
     this.scene = scene; this.kitM = kit; this.helis = new HeliKit(...helis); this.world = world; this.list = []; this.P = P; this.hero = hero; const B = [[[.70, .70, .69], [.03, .13, .32]], [[.62, .60, .55], [.42, .05, .03]], [[.05, .06, .07], [.62, .30, .03]]]; // one at the end of a dock on every shore
     [1, 3, 5, 6, 7, 8].forEach((k, i) => { const d = DOCKS[k], e = d.L + 1.85; this.boat(scene, speedboat(...B[i % 3]).mesh(kit), d.x + d.ux * e, -(d.y + d.uy * e), Math.atan2(d.uy, d.ux)); });
-    const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0]]; for (const b of P.blds) if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57]); } pads.push([735, .02, -1400, 1.57]); this.pads = pads;
+    const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0]]; for (const b of P.blds) if (b.padAt) pads.push([b.padAt[0], b.padAt[2], -b.padAt[1], 1.57]); else if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57]); } pads.push([735, .02, -1400, 1.57]); this.pads = pads;
     for (const [x, y, z, yaw] of pads) this.heli(scene, 0, x, y, z, yaw);
     this.wheel = wheel; wheel.visible = false; scene.add(wheel); wheel.userData.sea = 'boat'; wheel.matrixAutoUpdate = true;
   }

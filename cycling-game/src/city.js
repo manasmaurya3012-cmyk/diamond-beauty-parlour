@@ -161,7 +161,7 @@ export class City {
     // the glass spire: a slow white light at the very top, a red one under it
     { const s = this.P.tower, a = .55 + .45 * Math.sin(t * 1.5), r = Math.max(0, Math.sin(t * 3.1)); glow.put(s.x, s.tip, -s.y, 2.6 * a, 3.2 * a, 4.2 * a, 11); if (r > .05) glow.put(s.x, s.tip - 25, -s.y, 5 * r, .22 * r, .1 * r, 5); } }
   build(world) {
-    const map = new Map(), R = rng(5); for (const b of this.P.blds) { if (b.vol) { for (const [x0, y0, x1, y1, lo, hi] of b.vol) { world.rect(x0, -y1, x1, -y0, 'wall', lo > .1 ? { lo, hi } : { h: hi }); world.deck({ x0, x1, z0: -y1, z1: -y0, h: hi, top: 1 }); } continue; } const h = b.tiers[0].h; if (b.rect) world.rect(b.pts[0][0], -b.pts[2][1], b.pts[2][0], -b.pts[0][1], 'wall', { h }); else world.poly(b.pts.map(([x, y]) => [x, -y]), 'wall', { h }); this.roofs(world, b); }
+    const map = new Map(), R = rng(5); for (const b of this.P.blds) { if (b.vol) { for (const [x0, y0, x1, y1, lo, hi, on] of b.vol) { world.rect(x0, -y1, x1, -y0, 'wall', lo > .1 ? { lo, hi: on } : { h: on }); world.deck({ x0, x1, z0: -y1, z1: -y0, h: on, top: 1 }); if (hi - on > 1.6) for (const r of [[x0, y0, x1, y0 + .3], [x0, y1 - .3, x1, y1], [x0, y0, x0 + .3, y1], [x1 - .3, y0, x1, y1]]) world.rect(r[0], -r[3], r[2], -r[1], 'wall', { lo: on, hi }); } { const [x0, y0, x1, y1, , , on] = b.vol[0], o = .16; world.rect(x0 - o, -y1 - o, x1 + o, -y0 + o, 'wall', { h: Math.min(on, 3.1) }); } continue; } const h = b.tiers[0].h; if (b.rect) world.rect(b.pts[0][0], -b.pts[2][1], b.pts[2][0], -b.pts[0][1], 'wall', { h }); else world.poly(b.pts.map(([x, y]) => [x, -y]), 'wall', { h }); this.roofs(world, b); }
     this.note = true; this.cells = new DetailCells(this, Geo); this.note = false; this.relief = new Relief(this.root, this.M.trim, this.walls);
     this.backs(map, R); this.wedge(this.tileOf(map, -15, 590), world); this.high(world);
     for (const g of map.values()) { const m = g.mesh(this.M.fac); this.root.add(m); this.tiles.push(m); }
@@ -189,7 +189,7 @@ export class City {
     g.crown(crown - 7.4, 0, 1.45, 1, 10); for (let i = 0; i < n; i++) {
       const p = pts[i], q = pts[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]), big = l > 6, k = Math.max(1, Math.round(l / 2.4)), un = big ? k / 2 : l / 4.8;
       const w = (z0, z1, layer, th, v0 = 0) => { const N = [(q[1] - p[1]) / l, -(q[0] - p[0]) / l, 0], o = big ? 0 : u; g.quad([...p, z0], [...q, z0], [...q, z1], [...p, z1], N, [[o, v0], [o + un, v0], [o + un, v0 + (z1 - z0) / th], [o, v0 + (z1 - z0) / th]], [1, 1, 1], layer, .37); };
-      if (big) this.wall(g, p, q, 0, 4.5, 24 + 3, [1.12, 1.12, 1.12], .3); else w(0, 4.5, 6, 7.8, .4); w(4.5, 16.2, 6, 7.8); w(16.2, crown, 5, 7.4); w(crown, top, 7, 8); if (!big) u += un;
+      if (big) this.wall(g, p, q, 0, 4.5, 24 + 4, [1.12, 1.12, 1.12], .3); else w(0, 4.5, 6, 7.8, .4); w(4.5, 16.2, 6, 7.8); w(16.2, crown, 5, 7.4); w(crown, top, 7, 8); if (!big) u += un;
       const m = (z, a, h) => this.mould(g, p, q, [[0, z - h * .6], [a * .5, z - h * .5], [a, z - h * .1], [a, z + h * .25], [0, z + h * .5]], S, PLAIN, big ? .6 : .32);
       m(4.6, .30, .6); m(16.2, .55, 1.1); m(20.0, .22, .5); m(crown - 7.4, .3, .6); m(crown, .7, 1.2);
       this.mould(g, p, q, [[0, top - .5], [.35, top - .3], [.5, top + .3], [1.5, top + .9], [1.75, top + 1.0], [1.8, top + 1.9], [1.45, top + 2.1], [.25, top + 2.3], [.15, top + 3.7], [0, top + 3.75]], S, PLAIN, big ? .45 : .32);

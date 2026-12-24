@@ -10,7 +10,7 @@ import { buildLevel } from './level.js';
 import { initInput, keys, look, stick, cfg, release } from './input.js';
 import { rumble, chime, beep, speak, startAudio, tickAudio, bell, mute, thud, engine, horn, door, latch, click, steps, siren, rotor, motor, glass, splash, blow, paddle, jingle, tick, hiss, boom, volume, music, street, nature, thunder, bark, meow, pant, munch, sip, clap, shutter, coin } from './audio.js';
 import { plan, OLDB } from './plan.js';
-import { samples } from './samples.js';
+import { dress } from './dress.js';
 import { WORLD, WAYS } from './coast.js';
 import { BayView } from './bayview.js';
 import { Places } from './places.js';
@@ -157,7 +157,7 @@ function mendLight(g) {
 }
 // ---------- the city around the hand-built street
 function buildCity(env, cenv, map, spec) {
-  P = plan(); if (DEV && Q.has('samples')) samples(P); world = buildLevel(map, P); const sd = meta.sun.dir, cl = cityLight(P, OLDB, [sd[0], sd[1], sd[2]], WORLD, 1.6); shared.uCity.value = cl.tex; sunAt = cl.at; shared.uCityBox.value.fromArray(cl.box); T.cprobe.minFilter = T.cprobe.magFilter = THREE.LinearFilter;
+  P = plan(); dress(P); world = buildLevel(map, P); const sd = meta.sun.dir, cl = cityLight(P, OLDB, [sd[0], sd[1], sd[2]], WORLD, 1.6); shared.uCity.value = cl.tex; sunAt = cl.at; shared.uCityBox.value.fromArray(cl.box); T.cprobe.minFilter = T.cprobe.magFilter = THREE.LinearFilter;
   // lamps: street poles, park lamps, the bulbs of the old street, and what the shop windows spill on the pavement
   const LL = [], GL = []; for (const [x, y, k, yaw] of P.lamps) { const c = Math.cos(yaw || 0), n = Math.sin(yaw || 0), a = k ? 2.75 : 0; LL.push([x + c * a, y + n * a, 1.7, .95, .40, k ? 21 : 14]); GL.push([x + c * a, y + n * a, k ? 8.72 : 4.12, 1.5, .86, .38, k ? 1.7 : 1.3]); }
   for (const e of P.edges) { if (e.quiet) continue; const a = P.nodes[e.a], b = P.nodes[e.b], l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.round(l / 24); for (let k = 0; k < n; k++) { const u = (k + .5) / n, s = k & 1 ? 1 : -1; LL.push([a.x + (b.x - a.x) * u + e.uy * s * e.w * .7, a.y + (b.y - a.y) * u - e.ux * s * e.w * .7, 1.15, .66, .28, 19]); } }
@@ -168,7 +168,7 @@ function buildCity(env, cenv, map, spec) {
   for (const b of P.blds) if (b.base && /shops|lobby/.test(b.base)) b.pts.forEach((p, i) => { if (b.e && b.e[i] !== 1) return; const q = b.pts[(i + 1) % b.pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 9)); for (let k = 0; k < n; k++) { const u = (k + .5) / n, h = (b.seed * 97 + k * 3.7) % 1; LL.push([p[0] + (q[0] - p[0]) * u + (q[1] - p[1]) / l * 1.6, p[1] + (q[1] - p[1]) * u - (q[0] - p[0]) / l * 1.6, .42, h < .6 ? .33 : .40, h < .6 ? .20 : .42, 6.5]); } });
   shared.uWl.value = T.wl; shared.uWn.value = T.wn;
   const X = { fa: T.fac[0], fan: T.fac[1], fb: T.bas[0], fbn: T.bas[1], road: T.c_road, hex: T.c_hex, hex_n: T.c_hex_n, grass: T.c_grass, asphalt: T.asphalt, asphalt_n: T.asphalt_n, sidewalk: T.sidewalk, sidewalk_n: T.sidewalk_n}, M = materials(X, T.cprobe, cenv);
-  city = new City(scene, P, M, X); city.build(world); city.cam = cam; city.houses = new Houses(city, T, cenv); LL.push(...P.lane.neon); GL.push(...P.lane.halo); city.groundMeshes(scene, [[-9.3, -26, 9.3, 361], ...P.wells.map((w) => w.r)]);
+  city = new City(scene, P, M, X); city.build(world); city.cam = cam; city.houses = new Houses(city, T, cenv); city.beacons.push(...city.houses.tips.map(([x, y, z, s]) => [x, y, z, s, []])); LL.push(...P.lane.neon); GL.push(...P.lane.halo); city.groundMeshes(scene, [[-9.3, -26, 9.3, 361], ...P.wells.map((w) => w.r)]);
   M.kit = kitMaterial(cenv, T.cprobe); M.lens = kitMaterial(cenv, T.cprobe, 'city', true); M.leaf = leafMaterial(T.leaf); M.stone = kitMaterial(cenv, T.cprobe, 'city', false, 1); const kd = kitMaterial(cenv, T.cprobe, 'dyn');
   places = new Places(scene, P, M, world, LL, GL); bay = new BayView(scene, P, M, world, LL, GL, cenv, T.cprobe); metro = new Metro(scene, P, world, M, GL, LL, say, { rumble, chime, beep, speak }); for (const [n, L] of [['lamp glow', GL], ['lamp light', LL]]) gate(n, L, undefined, 'light'); shared.uLamp.value = lampMap(LL, cl.box, 1.9); glow = new Glow(scene, GL, 640); sea = new Sea(scene); harbour = new Harbour(scene, P, M, world, sea, bay.lit);
   const g = (n) => { const o = T.arch.getObjectByName(n), q = (o.isMesh ? o : o.children[0]).geometry; q.setAttribute('_k', q.attributes.color); q.deleteAttribute('color'); q.setAttribute('_i', new THREE.BufferAttribute(new Uint8Array(q.attributes.position.count * 4), 4, true)); const m = new THREE.Mesh(q, M.stone); m.position.set(P.arch.x, .15, -P.arch.y); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; scene.add(m); return m; }; city.arch = [g('arch'), g('arch_lo')]; city.arch[0].geometry.computeBoundingBox(); const archTop = .15 + city.arch[0].geometry.boundingBox.max.y; for (const q of [-1, 1]) world.rect(P.arch.x + q * 7 - 3.04, -P.arch.y - 3.94, P.arch.x + q * 7 + 3.04, -P.arch.y + 3.94, 'wall', { top: archTop }); world.rect(P.arch.x - 4, -P.arch.y - 3.94, P.arch.x + 4, -P.arch.y + 3.94, 'wall', { lo: archTop * .72, hi: archTop });

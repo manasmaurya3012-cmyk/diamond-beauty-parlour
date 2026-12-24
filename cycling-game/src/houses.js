@@ -1,7 +1,7 @@
 // What the houses look like: trades, shops with their rooms, Lantern Lane, the stone tower and the glass spire. Built with the kit in arch.js.
 import { Arch, K, mul, archMaterials, archMesh } from './arch.js';
 import { LANE, SHOPS } from './lane.js';
-import { MODELS } from './models.js';
+import { build } from './types.js';
 const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const ST = [.46, .40, .31], BR = [.24, .145, .095];
 // k: wall, c: its colour, t*: stone or metal trim, bay: width of one window axis, n: windows per axis, ww wh: window, sz: height of the sill, rev: how deep it sits
@@ -35,7 +35,7 @@ export function shop(g, s0, s1, kind, lvl, seed, H = 4.3) {
   else if (lvl) for (let x = s0 + .4; x < s1 - .4; x += .22) g.box(x, x + .06, .06, .12, top + .12, H - .3, K.PLAIN, c1, 'bt');
   // front: low wall, glass, door set back
   g.box(gl[0], gl[1], -.3, .04, 0, knee, K.MARBLE, T.in === 'bake' ? [.55, .40, .38] : mul(f, 1.6)); if (lvl) g.box(gl[0] - .02, gl[1] + .02, -.35, .09, knee, knee + .07, K.PLAIN, c1);
-  if (lvl < 2) { g.front(a0, a1, .0, top, -.45, K.SHELF, mul(T.room, 1.5), seed, [.75, 1]); return; }
+  if (lvl < 2) { g.front(a0, a1, .0, top, -.45, K.SHOP, W1, seed, [.75, 1]); return; }
   const n = Math.max(1, Math.round((gl[1] - gl[0]) / 1.7)), tr = 2.52, bar = (a, b, y0, y1, d) => g.box(a, b, d - .07, d, y0, y1, K.METAL, mul(f, .8), ''); g.front(gl[0], gl[1], knee + .05, top, -.05, K.PANE, W1); for (let i = 0; i <= n; i++) { const x = gl[0] + (gl[1] - gl[0]) * i / n; bar(x - .03, x + .03, knee, top, -.02); } bar(gl[0], gl[1], tr - .03, tr + .03, -.02);
   const dd = -.95; g.front(ds, ds + dw, .05, top, dd, K.PANE, W1); for (const [a, b, y0, y1] of [[ds, ds + .09, 0, top], [ds + dw - .09, ds + dw, 0, top], [ds, ds + dw, 0, .28], [ds, ds + dw, 2.18, 2.28], [ds, ds + dw, top - .08, top]]) bar(a, b, y0, y1, dd + .035); g.bar([ds + (right ? .16 : dw - .16), dd + .1, .85], [ds + (right ? .16 : dw - .16), dd + .1, 1.35], .035, K.METAL, [.5, .42, .25]);
   g.q4([ds, -.05, knee], [ds, dd, knee], [ds, dd, top], [ds, -.05, top], K.PANE, W1); g.q4([ds + dw, dd, knee], [ds + dw, -.05, knee], [ds + dw, -.05, top], [ds + dw, dd, top], K.PANE, W1); for (const x of [ds - .07, ds + dw]) g.box(x, x + .07, dd, -.02, 0, knee, K.PLAIN, f, 'u');
@@ -114,16 +114,20 @@ export function spire(g, t, lvl) {
   g.turn(0, 0, [[2.7, top], [2.5, top + 26], [2.0, top + 26.4], [1.8, top + 52], [1.3, top + 52.4], [1.1, tip - 24], [.6, tip - 23.6], [.10, tip]], 10, K.METAL, [.70, .72, .74]); for (let k = 0; k < 9; k++) { const z = top + 8 + k * 9; g.turn(0, 0, [[3.3 - k * .22, z], [3.3 - k * .22, z + .9]], 10, K.METAL, [.52, .55, .58]); } g.flood = null; g.turn(0, 0, [[1.25, tip - 26], [1.25, tip - 24.4]], 8, K.BULB, [1, .3, .2], 0, [1.4, 1]);
 }
 // ------------------------------------------------------------------ all of it on the map: far away the plain version, close by the full one
+const NEAR = { flats: 62, brown: 55, villa: 58, miami: 80, ware: 85, resort: 120, slab: 130, grid: 140, glass: 170, deco: 150 };      // how near a house must be to get its full shape, in metres
 export class Houses {
   constructor(city, T, env) {
     this.root = city.root; this.M = archMaterials(T, env); this.cells = []; const P = city.P, map = new Map(), B = LANE; const cell = (k, x0, y0, x1, y1) => { let c = map.get(k); if (!c) { map.set(k, c = { x0, y0, x1, y1, L: [], hi: null }); this.cells.push(c); } c.x0 = Math.min(c.x0, x0); c.y0 = Math.min(c.y0, y0); c.x1 = Math.max(c.x1, x1); c.y1 = Math.max(c.y1, y1); return c; };
     for (const h of P.lane.houses) cell((h.x0 > B.cx ? 'e' : 'w') + (Math.abs((h.x0 + h.x1) / 2 - B.cx) > 25 ? 'o' : 'i') + ((h.y0 - B.y0) / 42 | 0), h.x0, h.y0, h.x1, h.y1).L.push((g, l) => house(g, h, l)); for (const y of P.lane.lanterns) cell('l' + ((y - B.y0) / 42 | 0), B.cx - 8, y, B.cx + 8, y).L.push((g, l) => lanterns(g, y, l));
-    const t = B.tower; cell('t', t.x - t.w / 2, t.y - t.d / 2, t.x + t.w / 2, t.y + t.d / 2).L.push((g, l) => tower(g, l)); const s = P.tower; cell('s', s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r).L.push((g, l) => spire(g, s, l));
-    // the new kinds of building: one cell each, tall ones keep their full shape for longer
-    P.blds.forEach((b, i) => { if (!b.model) return; const v = b.vol, m = (k, f) => f(...v.map((q) => q[k])), c = cell('b' + i, m(0, Math.min), m(1, Math.min), m(2, Math.max), m(3, Math.max)); c.far = m(5, Math.max) > 40 ? 190 : 85; c.zero = 1; c.L.push((g, l) => MODELS[b.model](g, b, l)); });
+    const t = B.tower; cell('t', t.x - t.w / 2, t.y - t.d / 2, t.x + t.w / 2, t.y + t.d / 2).L.push((g, l) => tower(g, l)); const s = P.tower; cell('s', s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r).L.push((g, l) => { g.sp = 1; spire(g, s, l); g.sp = 0; });
     for (const c of this.cells) { c.lo = this.make(c, 1); this.root.add(c.lo); }
+    // every other house of the city: from far all of one tile in one mesh, close by each one for itself; its place in the tile is blanked out for that time
+    const S = 230, tiles = new Map(); this.tips = []; P.blds.forEach((b, i) => { if (!b.model) return; const v = b.vol, m = (k, f) => f(...v.map((q) => q[k])), c = { x0: m(0, Math.min), y0: m(1, Math.min), x1: m(2, Math.max), y1: m(3, Math.max), b, hi: null, far: NEAR[b.model] || 60 }, k = Math.floor((c.x0 + c.x1) / 2 / S) + ',' + Math.floor((c.y0 + c.y1) / 2 / S); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(c); void i; });
+    this.tiles = []; for (const L of tiles.values()) { const g = new Arch(); for (const c of L) { const a = g.a.n, b = g.b.n; g.flood = null; g.under(0, 0); g.tips = null; build(g, c.b, 0); c.r = [a, g.a.n, b, g.b.n]; for (const t of g.tips || []) this.tips.push([...t, c.b.seed]); this.cells.push(c); } const o = archMesh(g, this.M); o.children.forEach((q) => { const k = q.renderOrder ? 2 : 0; for (const c of L) if (c.r[k + 1] > c.r[k]) (c.lie ||= []).push([q.geometry.index, c.r[k] * 1.5, c.r[k + 1] * 1.5]); }); this.root.add(o); this.tiles.push(o); }
   }
-  make(c, l) { const g = new Arch(); for (const f of c.L) { g.flood = null; g.under(0, 0); f(g, c.zero ? l >> 1 : l); } return archMesh(g, this.M); }
-  update(x, y, quick) { let best = null, bd = 1e9; for (const c of this.cells) { const d = Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)); if (!c.hi && d < (c.far || 70)) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > (c.far || 70) + 30) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; c.lo.visible = true; } } if (best) this.show(best); }
-  show(c) { c.hi = this.make(c, 2); this.root.add(c.hi); c.lo.visible = false; }
+  // take the far version of one house out of its tile, or put it back: its corners are numbered in fixed order, so nothing has to be kept
+  lie(c, on) { for (const [I, a, e] of c.lie || []) { if (on) for (let k = a, v = a / 1.5; k < e; k += 6, v += 4) { I.array[k] = I.array[k + 3] = v; I.array[k + 1] = v + 1; I.array[k + 2] = I.array[k + 4] = v + 2; I.array[k + 5] = v + 3; } else I.array.fill(0, a, e); I.addUpdateRange(a, e - a); I.needsUpdate = true; } }
+  make(c, l) { const g = new Arch(); if (c.b) { build(g, c.b, 1); return archMesh(g, this.M); } for (const f of c.L) { g.flood = null; g.under(0, 0); f(g, l); } return archMesh(g, this.M); }
+  update(x, y, quick) { let best = null, bd = 1e9; for (const c of this.cells) { const d = Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)); if (!c.hi && d < (c.far || 70)) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > (c.far || 70) + 30) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; if (c.b) this.lie(c, 1); else c.lo.visible = true; } } if (best) this.show(best); }
+  show(c) { c.hi = this.make(c, 2); this.root.add(c.hi); if (c.b) this.lie(c, 0); else c.lo.visible = false; }
 }

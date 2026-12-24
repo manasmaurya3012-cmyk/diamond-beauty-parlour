@@ -4,12 +4,15 @@ Last update: 24 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
-## Asli American imaratein (24 Dec 2026) – 8 SAMPLE TAIYAAR, USER KE OK KA INTEZAAR
-- User ki maang: lotus, dome aur ajeeb sajawat hatao; sheher New York / Miami / Chicago jaisa. Chhat par sirf paani ki tanki, AC, antenna, helipad, parapet. Naksha nahi badalna. Pehle 8 sample, OK ke baad poora sheher.
-- 8 design: `src/models.js` (glass, deco, grid, brown, flats, miami, resort, ware). Sirf `index.html?dev&samples` me dikhte hain (`src/samples.js`); normal game me abhi purani imaratein hi hain, live link bhi nahi badla.
-- Har design `fn(g, b, l)`: l 0 = door wala halka, 1 = paas wala; `.vol(b)` = takkar aur parchhai ke dabbe; `.signs(b)` = naam. Material CLAD, CONC, PUNCH `src/arch.js` me.
-- OK ke baad hatana: `b.crown` / `b.skin` (`src/bay.js`, `crowns()` in `src/bayview.js`), `copper` / `lantern` (`src/city.js`, `src/plan.js`), rangeen pyramid chhatein (beach, marina). Purani dukaanon ki ek jaisi "kitaab" wali khidkiyan bhi badalni hain.
-- Reference photo sirf dekhne ke liye the, repo me nahi hain.
+## Asli American imaratein, poora sheher (24 Dec 2026) – HO GAYA
+- User ki maang: lotus, dome aur ajeeb sajawat hatao; sheher New York / Miami / Chicago jaisa. Chhat par sirf paani ki tanki, AC, antenna, helipad, parapet. Naksha nahi badla. 8 sample par OK mila, phir poore map par lagaya.
+- **Design:** `src/models.js` (glass, deco, grid, brown, flats, miami, resort, ware) aur `src/types.js` (`slab` ke 6 roop, `villa` ke 4 roop, sabke door wale halke roop `LITE`). Har design `fn(g, b, l)`: l 0 = door, 1 = paas; `.vol(b)` = dabbe `[x0, y0, x1, y1, neeche, munder ki choti, chalne wali chhat]`; `.signs(b)` = naam.
+- **Kaunsi imarat kahan:** `src/dress.js` (`dress(P)` plan() ke baad): dweep ke hisaab se model, rang, khidki. Paas-door badalna `src/houses.js` (door wale 230 m ke tile me jude). Material `src/arch.js` (`K.SHOP` = dukaan ke andar ka nazara).
+- **Hataya:** crown, skin, rangeen nokdaar chhatein, dome, lantern, Harbour Eye ki pattiyan aur ring, lighthouse ki flame. Harbour Eye ab seedha concrete observation tower, lighthouse safed-laal.
+- **Purane dhaanche par (19):** naam wali khaas jagah, tirchi (flatiron) imarat, helipad wali. **Nahi chheda:** Rangoli Wheel, Jyoti Bridge, stadium, airport, Lantern Pier. `src/city.js` me dome / lantern ka purana code pada hai par koi imarat use nahi karti.
+- **Tests:** water 0; heli2 chhat 59/59; solid: city me dikhe-par-thos-nahi 0.01%, port 0; walls camera 0; traffic 0 takkar; phone, bay, world theek.
+- **Bhaar** (pehle > ab, triangles / draw calls): avenue 1.77 M / 581 > 1.81 M / 602; downtown 1.42 M / 276 > 1.54 M / 312; Business Bay 1.84 M / 457 > 1.97 M / 497; beach 1.03 M / 254 > 1.09 M / 275. Chalte waqt sabse lamba jhatka 109 ms > 29 ms. Asli phone par fps nahi naapa.
+- **Wapas jaane ke liye:** commit `8f49797`, artifact version `1798133837-6284`. Reference photo repo me nahi hain.
 
 ## Paani par kuch nahi: ek zameen-naksha (24 Dec 2026) – HO GAYA
 - **Asli wajah:** `src/bayview.js` ka `coast()` 2.5-3.5 km door 900 khaali dabbe aur 3400 battiyan seedha scene me daalta tha, plan ki list ke bahar. Purane tests sirf plan dekhte the, isliye har baar bach gaya. Doosri: 83 tairti battiyan (block ke chaukor kinare se).
