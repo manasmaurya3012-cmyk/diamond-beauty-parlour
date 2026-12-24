@@ -1,7 +1,7 @@
-// The metro as data: one line under the whole city, eleven stations, and the closed track the trains go round on. Metres, x east, y north, like the plan.
+// The metro as data: one line under five of the islands and the sea between them, eleven stations, and the closed track the trains go round on. Metres, x east, y north, like the plan.
 export const HALL = -4.2, FLOOR = -8.4, BED = -9.55, TR = 4.35, HU = 20, SU = 28;       // ticket hall, platform, track bed; track beside the centre line; half length of the hall; top of the street stairs
-export const STOPS = [['Airport', -1027, 541, 1, 0], ['Riverside', -500, 541, 1, 0], ['Midtown West', -280, 541, 1, 0], ['Lantern Square', -115, 692, 0, 1], ['Wedge Corner', 115, 591, 0, -1], ['Old Street', 115, 230, 0, -1], ['Arch Park', 115, -116, 0, -1], ['Beach', 115, -342, 0, -1], ['Port', 1075, -250, 1, 0], ['East Side', 1240, -40, 0, 1], ['Stadium', 1240, 225, 0, 1]];
-const WAY = [[-1070, 541], [-115, 541, 60], [-115, 800, 55], [115, 800, 55], [115, -432, 58], [560, -432, 150], [850, -250, 150], [1240, -250, 60], [1240, 268]];
+export const STOPS = [['Beach', -942, 620, 1, 0], ['Midtown West', -280, 541, 1, 0], ['Lantern Square', -115, 692, 0, 1], ['Airport', 560, 1350, 1, 0], ['North End', 445, 797, 0, -1], ['Wedge Corner', 280, 541, -1, 0], ['Old Street', 115, 230, 0, -1], ['Arch Park', 115, -116, 0, -1], ['Stadium', 898, -510, 1, 0], ['Business Bay', 1065, -810, 0, -1], ['Port', 1065, -1165, 0, -1]];
+const WAY = [[-985, 620], [-740, 620, 180], [-560, 541, 180], [-115, 541, 60], [-115, 1350, 60], [860, 1350, 60], [445, 1000, 70], [445, 541, 60], [115, 541, 58], [115, -510, 60], [1065, -510, 60], [1065, -1208]];
 // a point of a station: u along the line, v to its right
 export const at = (s, u, v) => [s.x + u * s.dx + v * s.dy, s.y + u * s.dy - v * s.dx];
 export const area = (s, u0, v0, u1, v1) => { const a = at(s, u0, v0), b = at(s, u1, v1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };

@@ -8,7 +8,7 @@ import { keys, stick } from './input.js';
 import { ease, wrap } from './physics.js';
 import { wave } from './sea.js';
 import { shared } from './materials.js';
-import { JETTY, WORLD } from './far.js';
+import { DOCKS, WORLD } from './coast.js';
 const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), HALF = new THREE.Quaternion(0, 1, 0, 0), ONE = new THREE.Vector3(1, 1, 1);
 const CEIL = 900;      // the tallest mast ends at 494 m
 const HULL = [[.7, 1.15, .15, 2.8], [-1, 1.15, .15, 2.8], [-3, .5, 1.2, 2.8], [-5.2, .7, 1.2, 3.2], [0, 4.7, 2.85, 3.35]];      // helicopter: [forward, radius, from, to]
@@ -16,9 +16,9 @@ const PILOT = [.40, .555, -.92];      // helicopter: the pilot's seat on the cab
 const FL = .60, SEAT = [-.475, .30];      // boat: floor, driver's seat [x, z]
 export class Craft {
   constructor(scene, P, world, kit, kitCity, wheel, hero, helis) {
-    this.scene = scene; this.kitM = kit; this.helis = new HeliKit(...helis); this.world = world; this.list = []; this.P = P; this.hero = hero; const B = [[[.70, .70, .69], [.03, .13, .32]], [[.62, .60, .55], [.42, .05, .03]], [[.05, .06, .07], [.62, .30, .03]]]; JETTY.forEach(([x], i) => this.boat(scene, speedboat(...B[i % 3]).mesh(kit), x, 473.75, Math.PI / 2));
-    [[-790, 976.25, Math.PI / 2], [-57, 1464, 0], [903, 864, 0]].forEach(([x, z, a], i) => this.boat(scene, speedboat(...B[i % 3]).mesh(kit), x, z, a));      // at the docks of the bay
-    const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0]]; for (const b of P.blds) if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57]); } pads.push([-1200, .02, -510, 1.57]); this.pads = pads;
+    this.scene = scene; this.kitM = kit; this.helis = new HeliKit(...helis); this.world = world; this.list = []; this.P = P; this.hero = hero; const B = [[[.70, .70, .69], [.03, .13, .32]], [[.62, .60, .55], [.42, .05, .03]], [[.05, .06, .07], [.62, .30, .03]]]; // one at the end of a dock on every shore
+    [1, 3, 5, 6, 7, 8].forEach((k, i) => { const d = DOCKS[k], e = d.L + 1.85; this.boat(scene, speedboat(...B[i % 3]).mesh(kit), d.x + d.ux * e, -(d.y + d.uy * e), Math.atan2(d.uy, d.ux)); });
+    const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0]]; for (const b of P.blds) if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57]); } pads.push([735, .02, -1400, 1.57]); this.pads = pads;
     for (const [x, y, z, yaw] of pads) this.heli(scene, 0, x, y, z, yaw);
     this.wheel = wheel; wheel.visible = false; scene.add(wheel); wheel.matrixAutoUpdate = true;
   }
@@ -43,7 +43,7 @@ export class Craft {
     this.edge(o); o.acc = ease(o.acc || 0, (o.v - v0) / dt, 4, dt);
     if (sp > 5 && Math.random() < dt * sp * 2.2) { const q = Math.random() < .5 ? -1 : 1, f = 1.6 - Math.random() * 2.5; this.fx?.spray(o.x - Math.sin(o.yaw) * f + Math.cos(o.yaw) * q * 1.2, wave(o.x, o.z) + .1, o.z - Math.cos(o.yaw) * f - Math.sin(o.yaw) * q * 1.2, 1, sp * .16, .3); }
   }
-  edge(o) { const m = 260, x = Math.max(WORLD.x0 - m, Math.min(WORLD.x1 + m, o.x)), z = Math.max(-WORLD.y1 - 60, Math.min(-WORLD.y0 + m * 1.6, o.z)); if (x !== o.x || z !== o.z) { o.x = x; o.z = z; this.limit = true; } }
+  edge(o) { const m = 260, x = Math.max(WORLD.x0 - m, Math.min(WORLD.x1 + m, o.x)), z = Math.max(-WORLD.y1 - m, Math.min(-WORLD.y0 + m, o.z)); if (x !== o.x || z !== o.z) { o.x = x; o.z = z; this.limit = true; } }
   // ---------------------------------------------------------------- flying: the stick tilts and turns, Up and Down climb and sink. It holds its height by itself.
   // The machine is two solids: the cabin with its tail, up to 2.8 m, and the rotor above it. Each meets only what really stands at its own height.
   touch(o, y) {

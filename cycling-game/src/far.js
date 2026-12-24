@@ -1,25 +1,7 @@
-// The parts of the world beyond the first island: the east bank with its brick streets, market, stadium and port, the airport in the west,
-// the two bridges, the beach with its pier, and the public buildings (police, hospital, fire, bank, school, petrol, garage, showroom).
-// Only data in here; places.js turns it into shapes.
-export const EAST = { x0: 985, y0: -426, x1: 1500, y1: 987 }, WEST = { x0: -1560, y0: 60, x1: -930, y1: 1000 }, WORLD = { x0: -1620, y0: -2040, x1: 1560, y1: 1010 };
-export const SAND = { x0: -300, x1: 477, y0: -566, y1: -426, d: .034 };
-export const SPAN = { e: { x0: 463, x1: 1003, y: 541, w: 7.6, top: 14, ramp: 215, flip: 0 }, w: { x0: -945, x1: -577, y: 541, w: 7.6, top: 9, ramp: 125, flip: 1 } };
-export const PIER = { x0: 58, x1: 76, y0: -720, y1: -420, z: .15 }, JETTY = [[-470, -470], [-430, -470], [-390, -470]];
-const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-export const deckAt = (b, x) => b.top * sm((x - b.x0) / b.ramp) * sm((b.x1 - x) / b.ramp);
-export const ECOLS = [1020, 1130, 1240, 1350, 1460], ECW = [9, 6, 6, 6, 8], EROWS = [-394, -250, -110, 30, 160, 290, 415, 541, 680, 820, 955], ERH = [6, 6, 5, 5, 5, 6, 5, 6.5, 5, 5, 6];
-const skip = (i, j) => (j === 0 && i < 2) || (i === 2 && j === 6);
-export function roads(P, H) {
-  const id = {}; ECOLS.forEach((x, i) => EROWS.forEach((y, j) => { if (!skip(i, j)) { id[i + ',' + j] = H.node({ i: 20 + i, j: 20 + j, x, y, a: ECW[i], b: ERH[j], sig: i > 0 && i < 4 && j > 0 && j < 10 || (i === 0 && j % 2) }); } }));
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 10; j++) if (id[i + ',' + j] !== undefined && id[i + ',' + (j + 1)] !== undefined) H.link(id[i + ',' + j], id[i + ',' + (j + 1)], ECW[i], { v: 1, fast: i === 0 });
-  for (let j = 0; j < 11; j++) for (let i = 0; i < 4; i++) if (id[i + ',' + j] !== undefined && id[i + 1 + ',' + j] !== undefined) H.link(id[i + ',' + j], id[i + 1 + ',' + j], ERH[j], { v: 0 });
-  const W = {}; for (const [k, x, y, a, b] of [['a', -975, 300, 7, 6], ['b', -975, 541, 7, 6.5], ['c', -975, 800, 7, 6], ['d', -1080, 300, 6, 6], ['e', -1080, 541, 6, 6.5], ['f', -1080, 800, 6, 6]]) W[k] = H.node({ i: 30, j: 30, x, y, a, b });
-  for (const [p, q, w, v] of [['a', 'b', 7, 1], ['b', 'c', 7, 1], ['d', 'e', 6, 1], ['e', 'f', 6, 1], ['d', 'a', 6, 0], ['e', 'b', 6.5, 0], ['f', 'c', 6, 0]]) H.link(W[p], W[q], w, { v });
-  H.link(H.id['9,7'], id['0,7'], 6.5, { v: 0, deck: SPAN.e, fast: 1 }); H.link(W.b, H.id['0,7'], 6.5, { v: 0, deck: SPAN.w, fast: 1 });
-}
-// lots on the first island that belong to somebody before the streets are filled with houses
+// Buildings that belong to somebody: police, hospital, fire station, bank, school, showroom, garage, petrol. Only data in here; places.js turns it into shapes.
+// they take their lots before the streets are filled with houses
 export function lots(P, H) {
-  const { claim, block, bld } = H; P.places = []; P.signs = []; P.lot = []; P.stalls = []; P.masts = [];
+  const { claim, block, bld } = H; P.places = []; P.signs = []; P.lot = []; P.masts = [];
   const place = (k, name, x, y, o = {}) => { P.places.push({ k, name, x, y, ...o }); }, sign = (t, x, y, z, w, h, f, bg, fg, o = {}) => P.signs.push({ t, x, y, z, w, h, f, bg, fg, ...o });
   H.place = place; H.sign = sign; const D = { s: [0, -1], n: [0, 1], e: [1, 0], w: [-1, 0] }, mid = (r, f) => f === 's' ? [(r[0] + r[2]) / 2, r[1]] : f === 'n' ? [(r[0] + r[2]) / 2, r[3]] : f === 'e' ? [r[2], (r[1] + r[3]) / 2] : [r[0], (r[1] + r[3]) / 2];
   const at = (r, f, d) => { const m = mid(r, f); return [m[0] + D[f][0] * d, m[1] + D[f][1] * d]; }, yawTo = (f) => ({ s: Math.PI, n: 0, e: -Math.PI / 2, w: Math.PI / 2 }[f]);      // looking out of the door
@@ -34,37 +16,14 @@ export function lots(P, H) {
     garage: (r, f, name) => { claim(...r); block(...r, 'dark', 1, 'service', { tint: [.9, .9, .95], cornice: .5, e: [1, 1, 1, 1] }); P.doors.push([r, f, 3, 4.2, 3.5, [.22, .24, .27]]); const p = at(r, f, .1); sign('QUICK SPANNER GARAGE', p[0], p[1], 5.0, 11, 1, f, '#e0a321', '#1a1a1a', { glow: 1 }); const q = at(r, f, 6); place('garage', name, ...q, { yaw: yawTo(f), r, zone: 1 }); P.pads.push([...q, 3.4, 5.4, f]); },
     petrol: (r, f, name) => { claim(...r); const c = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2], v = f === 's' || f === 'n', k = v ? [r[0] + 1, f === 's' ? r[3] - 7 : r[1] + 1, r[2] - 1, f === 's' ? r[3] - 1 : r[1] + 7] : [f === 'w' ? r[2] - 7 : r[0] + 1, r[1] + 1, f === 'w' ? r[2] - 1 : r[0] + 7, r[3] - 1]; block(...k, 'pale', 1, 'shops1', { tint: [1, 1, 1], cornice: .3, e: [1, 1, 1, 1] }); const o = [c[0] + D[f][0] * 4, c[1] + D[f][1] * 4]; P.pumps.push([...o, v ? 0 : 1, f]); place('petrol', name, ...o, { yaw: yawTo(f), r, zone: 1 }); },
   };
-  P.lampsB = []; P.doors = []; P.columns = []; P.pads = []; P.pumps = [];
-  F.police([125.5, 160.7, 161, 186], 's', 'Central Police Station'); F.hospital([235.5, 160.7, 300, 194], 's', 'Kesar General Hospital'); F.fire([125.5, 272, 153, 298.3], 'n', 'Fire Station One'); F.bank([18.5, 653, 44, 676], 'w', 'Bank of Kesar Bay'); F.school([235.5, 314.7, 292, 336], 's', 'Kesar Bay School'); F.showroom([125.5, 508, 166, 530.5], 'n', 'Saffron Motors'); F.garage([296, -176.8, 324.4, -158], 's', 'Quick Spanner, Island'); F.petrol([235.6, -176.8, 268, -150], 's', 'Petrol, Island');
+  P.lampsB = []; P.doors = []; P.columns = []; P.pads = []; P.pumps = []; P.canopy = [];
+  // old ones that stay, and some that only roll their dice: the first city was drawn with them, but their lots are in the sea today
+  const all = () => [P.places, P.signs, P.lot, P.lampsB, P.doors, P.columns, P.pads, P.pumps, P.canopy, P.masts], keep = (k, ...a) => { const n = P.blds.length; F[k](...a); for (let i = n; i < P.blds.length; i++) P.blds[i].keep = 1; }, ghost = (k, ...a) => { const n = all().map((l) => l.length), b = H.busy.length; F[k](...a); all().forEach((l, i) => { l.length = n[i]; }); H.busy.length = b; };
+  keep('police', [125.5, 160.7, 161, 186], 's', 'Central Police Station'); ghost('hospital', [235.5, 160.7, 300, 194], 's', ''); keep('fire', [125.5, 272, 153, 298.3], 'n', 'Fire Station One'); keep('bank', [18.5, 653, 44, 676], 'w', 'Bank of Kesar Bay'); ghost('school', [235.5, 314.7, 292, 336], 's', ''); keep('showroom', [125.5, 508, 166, 530.5], 'n', 'Saffron Motors'); ghost('garage', [296, -176.8, 324.4, -158], 's', ''); ghost('petrol', [235.6, -176.8, 268, -150], 's', '');
 }
-const A4 = (x0, y0, x1, y1) => [x0, y0, x1, y1];
-export function build(P, H) {
-  const { slab, rc, blockAt, ring, rowOf, towers, park, Z, U, R, claim, block, pick, round, place, sign, F } = H;
-  // ---- east bank
-  const E = EAST; slab(rc(E.x0, E.y0, 1011, 534)); slab(rc(E.x0, 548, 1011, E.y1)); slab(rc(1468, E.y0, E.x1, E.y1)); slab(rc(1246, E.y0, 1468, -400)); slab(rc(1011, 961, 1468, E.y1));
-  const col = (i) => [ECOLS[i] + ECW[i], ECOLS[i + 1] - ECW[i + 1]], row = (j) => [EROWS[j] + ERH[j], EROWS[j + 1] - ERH[j + 1]], B = (i, j, f, o) => { const [x0, x1] = col(i), [y0, y1] = row(j); blockAt(x0, y0, x1, y1, f, o); };
-  // port: one wide quay
-  slab(rc(1011, E.y0, 1234, -256)); P.blocks.push({ x0: 1011, y0: E.y0, x1: 1234, y1: -256, walk: false }); place('port', 'Eastport Docks', 1120, -262, { yaw: Math.PI });
-  // stadium over four blocks
-  { const x0 = 1136, x1 = 1344, y0 = 296, y1 = 534.5; slab(round(x0, y0, x1, y1)); P.blocks.push({ x0, y0, x1, y1, walk: true }); P.stadium = { x: 1240, y: 415, a: 92, b: 104 }; place('stadium', 'Kesar Bay Stadium', 1240, 300, { yaw: Math.PI }); }
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 10; j++) {
-    if ((j === 0 && i < 2) || ((i === 1 || i === 2) && (j === 5 || j === 6))) continue; const [x0, x1] = col(i), [y0, y1] = row(j), n = [x0 + 4, y0 + 4, x1 - 4, y1 - 4];
-    if (i === 1 && j === 4) { slab(round(x0, y0, x1, y1)); P.blocks.push({ x0, y0, x1, y1, walk: true }); P.market = n; for (let a = n[0] + 7; a < n[2] - 5; a += 11) for (let b = n[1] + 5; b < n[3] - 4; b += 6.4) if (Math.abs(b - (n[1] + n[3]) / 2) > 3) P.stalls.push([a, b, R() < .5 ? 0 : Math.PI, R()]); place('market', 'Lantern Market', (n[0] + n[2]) / 2, n[1] - 1, { yaw: 0 }); continue; }
-    if (i === 3 && j === 3) { B(i, j, null); park(...n); continue; } if (i === 1 && j === 8) { B(i, j, null); park(...n, .016); continue; }
-    if (i === 3 && j === 1) { slab(round(x0, y0, x1, y1), { lot: 1 }); P.blocks.push({ x0, y0, x1, y1, walk: true }); P.parking = n; place('parking', 'East Parking', n[0] + 4, (n[1] + n[3]) / 2, { yaw: Math.PI / 2 }); let s = 0; for (let b = n[1] + 6; b < n[3] - 4; b += 13.5) for (let a = n[0] + 8; a < n[2] - 5; a += 3.1) { P.marksB.push([[a - 1.55, b - 2.6], [a - 1.43, b - 2.6], [a - 1.43, b + 2.6], [a - 1.55, b + 2.6], 0]); if (R() < .5) P.lot.push([a, b, R() < .5 ? 0 : Math.PI, ['sedan', 'suv', 'hatch', 'van'][s++ % 4], R()]); } continue; }
-    if (i === 0 && j === 4) F.police(A4(n[2] - 34, n[1], n[2], n[1] + 24), 's', 'Eastbank Police Station'); if (i === 2 && j === 3) F.hospital(A4(n[0], n[1], n[0] + 62, n[1] + 32), 's', 'Eastbank Hospital'); if (i === 2 && j === 7) F.fire(A4(n[0], n[1], n[0] + 28, n[1] + 25), 's', 'Fire Station Two'); if (i === 0 && j === 7) F.petrol(A4(n[0], n[1], n[0] + 32, n[1] + 27), 's', 'Petrol, Bridge End'); if (i === 1 && j === 1) F.garage(A4(n[0], n[1], n[0] + 28, n[1] + 19), 's', 'Quick Spanner, Eastbank'); if (i === 3 && j === 7) F.school(A4(n[0] + 10, n[3] - 21, n[0] + 66, n[3]), 'n', 'Eastbank School'); if (i === 3 && j === 5) F.bank(A4(n[0], n[3] - 24, n[0] + 25, n[3]), 'n', 'Bank, Eastbank');
-    B(i, j, (...r) => (R() < .13 && j > 6 ? towers(...r, 40, 95) : ring(...r, R() < .62 ? Z.village : Z.mixed)));
-  }
-  for (let y = E.y0 + 20; y < E.y1 - 10; y += 21) for (const [x, k] of [[996, 1], [1486, -1]]) { if (Math.abs(y - 541) < 14 || (x < 1000 && y < -250)) continue; P.trees.push([x + 4 * k, y, R() * 3 | 0, U(.8, 1.2), R()]); P.lamps.push([x + 9 * k, y + 10]); if (R() < .5) P.props.push(['bench', x - 6 * k, y + 5, k * Math.PI / 2]); }
-  // ---- airport
-  const W = WEST; slab(rc(-968, W.y0, W.x1, 534.5)); slab(rc(-968, 547.5, W.x1, W.y1)); slab(rc(-1086, W.y0, -968, 294)); slab(rc(-1086, 806, -968, W.y1)); for (const [y0, y1] of [[306, 534.5], [547.5, 794]]) { slab(round(-1074, y0, -982, y1), { lot: 1 }); P.blocks.push({ x0: -1074, y0, x1: -982, y1, walk: true }); let s = 0; for (let b = y0 + 16; b < y1 - 12; b += 15) for (let a = -1066; a < -990; a += 3.1) { P.marksB.push([[a - 1.55, b - 2.6], [a - 1.43, b - 2.6], [a - 1.43, b + 2.6], [a - 1.55, b + 2.6], 0]); if (R() < .22) P.lot.push([a, b, R() < .5 ? 0 : Math.PI, ['sedan', 'suv', 'hatch', 'van', 'sedan_taxi'][s++ % 5], R()]); } }
-  slab(rc(-1174, 330, -1086, 770)); slab(rc(-1086, 306, -1086.01, 307)); P.slabs.pop(); P.airport = { hall: [-1160, 400, -1104, 700], run: [-1490, 90, -1445, 970], tower: [-1140, 760] }; claim(-1160, 400, -1104, 700); place('airport', 'Kesar Bay Airport', -1095, 541, { yaw: -Math.PI / 2 }); place('parking', 'Airport Parking', -1000, 420, { yaw: Math.PI / 2 }); F.petrol(A4(-1070, 270, -1030, 292), 'n', 'Petrol, Airport'); F.garage(A4(-1012, 262, -984, 288), 'n', 'Quick Spanner, Airport');
-  for (const r of [[-1556, 66, -1500, 996], [-1436, 145, -1371, 318], [-1436, 324, -1371, 558], [-1436, 564, -1371, 798], [-1436, 804, -1371, 915], [-1351, 145, -1300, 318], [-1351, 324, -1300, 558], [-1351, 564, -1300, 798]]) P.lawns.push({ pts: rc(...r), flat: 1 });
-  // ---- shore
-  place('beach', 'South Beach', 200, -430, { yaw: Math.PI }); place('pier', 'Lantern Pier', 67, -440, { yaw: Math.PI }); place('heli', 'City Heliport', -577, 424, {}); P.clear = [[-577, 424, 12], [67, -424, 13], [-470, -420, 6], [-430, -420, 6], [-390, -420, 6]]; place('marina', 'Marina', -430, -424, { yaw: Math.PI });
-  P.stalls.push([20, -414, 0, .2], [40, -414, 0, .7], [100, -414, 0, .45], [160, -414, 0, .9], [240, -414, 0, .1]);
-  // big screens round the junction of the third avenue and the seventh street
-  P.square2 = { x: -115, y: 745 }; place('square', 'Lantern Square', -108, 733, { yaw: 0 });
-  const ads = P.ads = []; let n = 0; const ad = (x, y, z, w, h, f) => ads.push({ x, y, z, w, h, f, n: n++ }); const X0 = -125.05, X1 = -104.95; for (const [y, z, w, h, s] of [[766, 6.4, 19, 13, 0], [790, 6, 15, 8, 1], [725, 6.4, 17, 18, 2], [702, 6, 19, 9, 3], [816, 7, 17, 15, 4], [672, 7, 16, 12, 5]]) { ad(X0, y, z, w, h, 'e'); ad(X1, y + (s % 2 ? 3 : -2), z + (s % 3) * 1.6, w * .9, h * (s % 2 ? 1.3 : .9), 'w'); } for (const [y, z, h] of [[765, 25, 13], [728, 30, 9], [790, 18, 11]]) { ad(X0, y, z + 6, 12, h, 'e'); ad(X1, y - 1, z + 3, 13, h + 3, 'w'); } for (const [x, z, w, h] of [[-139, 6.4, 18, 13], [-89, 6.4, 19, 15], [-166, 6, 17, 9], [-62, 6, 16, 10]]) { ad(x, 753.55, z, w, h, 's'); ad(x + 1, 736.45, z + 1.5, w * .9, h * 1.1, 'n'); }
-  for (let k = 0; k < 40; k++) { const s = R() < .5 ? -1 : 1; P.stands.push([-115 + s * U(7.4, 9.6), 745 + (R() < .5 ? -1 : 1) * U(9, 62), R() * 6.28]); }
+// the others, one set for every island that has cars
+export function more(P, { F }) {
+  F.hospital([165, 262, 214.5, 298.3], 'n', 'Kesar General Hospital'); F.school([235.5, 314.7, 292, 336], 's', 'Kesar Bay School'); F.petrol([-540, -176.8, -508, -150], 's', 'Petrol, City Park'); F.garage([-404, -524, -376, -505], 'n', 'Quick Spanner, City');
+  F.hospital([1075, -436, 1135, -404], 'n', 'Eastbank Hospital'); F.fire([960, -429, 988, -404], 'n', 'Fire Station Two'); F.police([1010, -428, 1044, -404], 'n', 'Eastbank Police Station'); F.petrol([1075, -1147, 1107, -1120], 'n', 'Petrol, Port'); F.garage([856, -1139, 884, -1120], 'n', 'Quick Spanner, Port');
+  F.petrol([-991, 630, -959, 657], 's', 'Petrol, Beach'); F.garage([-760, 984, -732, 1003], 's', 'Quick Spanner, Beach'); F.petrol([624, 1313, 656, 1340], 'n', 'Petrol, Airport'); F.petrol([-156, -1715, -129, -1683], 'e', 'Petrol, Marina');
 }
