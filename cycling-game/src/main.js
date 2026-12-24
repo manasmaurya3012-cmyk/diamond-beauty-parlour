@@ -10,6 +10,7 @@ import { buildLevel } from './level.js';
 import { initInput, keys, look, stick, cfg, release } from './input.js';
 import { rumble, chime, beep, speak, startAudio, tickAudio, bell, mute, thud, engine, horn, door, latch, click, steps, siren, rotor, motor, glass, splash, blow, paddle, jingle, tick, hiss, boom, volume, music, street, nature, thunder, bark, meow, pant, munch, sip, clap, shutter, coin } from './audio.js';
 import { plan, OLDB } from './plan.js';
+import { samples } from './samples.js';
 import { WORLD, WAYS } from './coast.js';
 import { BayView } from './bayview.js';
 import { Places } from './places.js';
@@ -108,7 +109,7 @@ async function init() {
   const mt = meta.mats; const jobs = []; const want = (k, p) => jobs.push(p.then((v) => { T[k] = v; }));
   for (const k in meta.textures) { const o = meta.textures[k]; want(k, tex(o.f, o)); }
   want('amb', tex(meta.lm.amb, { repeat: false, aniso: 4, mip: false })); want('sunm', tex(meta.lm.sun, { repeat: false, aniso: 4, mip: false, red: true })); want('grid', tex(meta.grid.f, { repeat: false, mip: false, aniso: 1 }));
-  want('noise', tex('noise.webp', { mip: true })); want('clouds', tex('clouds.webp', { aniso: 2 }));
+  want('noise', tex('noise.webp', { mip: true })); for (const k of ['clad', 'conc']) want(k, tex(`city/${k}.webp`, { mip: true })); want('clouds', tex('clouds.webp', { aniso: 2 }));
   meta.probes.forEach((p, i) => want('probe' + i, hdr(p.f, meta.probeRange))); for (let i = 0; i < 8; i++) want('ped' + i, tex(`ped${i}.webp`, { srgb: true, flip: false, repeat: false, aniso: 4 }));
   want('cprobe', hdr('city/probe.webp', 6)); want('fac', facadeTex('city/fa.webp', 'city/fam.webp', 16)); want('wl', layers('city/wall.webp', 6, 4, true, 1, (d, i, s, o, k) => { o[k] = d[i]; o[k + 1] = d[i + 1]; o[k + 2] = d[i + 2]; o[k + 3] = 255; }).then(arrayTex)); want('wn', layers('city/walln.webp', 6, 4, false, 1, (d, i, s, o, k) => { o[k] = d[i]; o[k + 1] = d[i + 1]; o[k + 2] = d[i + 2]; o[k + 3] = 255; }).then(arrayTex)); want('bas', facadeTex('city/fb.webp', 'city/fbm.webp', 8)); want('signs', tex('city/signs.webp', { srgb: false, repeat: false, aniso: 4 })); for (const [k, srgb] of [['road'], ['hex', true], ['hex_n'], ['grass', true]]) want('c_' + k, tex(`city/${k}.webp`, { srgb: !!srgb })); let spec; want('carfar', fetch(A + 'carfar.json').then((q) => q.json())); jobs.push(fetch(A + 'cars.json').then((q) => q.json()).then((q) => { spec = q; }));
   want('moves', fetch(A + 'moves.json').then((q) => q.json())); for (const k of ['world', 'peds', 'bike', 'hands', 'cars', 'kit', 'arch']) want(k, model(k + '.gltf.json')); want('heli_g', model('heli.gltf.json')); for (const k of LOOKS) if (k === LOOKS[0] || DEV && !Q.has('later')) want(k + '_g', model(k + '.gltf.json')); for (const k of MOTOS) { want(k + '_g', model(k + '.gltf.json')); want(k, tex(k + '.webp', { srgb: true, flip: false, repeat: false })); want(k + '_m', tex(k + '_m.webp', { flip: false, repeat: false, aniso: 4 })); } want('heli', tex('heli.webp', { srgb: true, flip: false, repeat: false })); want('heli_p', tex('heli_p.webp', { srgb: true, flip: false, repeat: false })); want('heli_m', tex('heli_m.webp', { flip: false, repeat: false, aniso: 4 })); want('man_m', model('man.gltf.json')); want('man', tex('man.webp', { srgb: true, flip: false, repeat: false, aniso: 4 })); want('manhair', tex('manhair.webp', { srgb: true, flip: false, repeat: false, aniso: 4 })); for (const k of ['man_n', 'man_r']) want(k, tex(k + '.webp', { flip: false, repeat: false, aniso: 4 })); await Promise.all(jobs);
@@ -156,7 +157,7 @@ function mendLight(g) {
 }
 // ---------- the city around the hand-built street
 function buildCity(env, cenv, map, spec) {
-  P = plan(); world = buildLevel(map, P); const sd = meta.sun.dir, cl = cityLight(P, OLDB, [sd[0], sd[1], sd[2]], WORLD, 1.6); shared.uCity.value = cl.tex; sunAt = cl.at; shared.uCityBox.value.fromArray(cl.box); T.cprobe.minFilter = T.cprobe.magFilter = THREE.LinearFilter;
+  P = plan(); if (DEV && Q.has('samples')) samples(P); world = buildLevel(map, P); const sd = meta.sun.dir, cl = cityLight(P, OLDB, [sd[0], sd[1], sd[2]], WORLD, 1.6); shared.uCity.value = cl.tex; sunAt = cl.at; shared.uCityBox.value.fromArray(cl.box); T.cprobe.minFilter = T.cprobe.magFilter = THREE.LinearFilter;
   // lamps: street poles, park lamps, the bulbs of the old street, and what the shop windows spill on the pavement
   const LL = [], GL = []; for (const [x, y, k, yaw] of P.lamps) { const c = Math.cos(yaw || 0), n = Math.sin(yaw || 0), a = k ? 2.75 : 0; LL.push([x + c * a, y + n * a, 1.7, .95, .40, k ? 21 : 14]); GL.push([x + c * a, y + n * a, k ? 8.72 : 4.12, 1.5, .86, .38, k ? 1.7 : 1.3]); }
   for (const e of P.edges) { if (e.quiet) continue; const a = P.nodes[e.a], b = P.nodes[e.b], l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.round(l / 24); for (let k = 0; k < n; k++) { const u = (k + .5) / n, s = k & 1 ? 1 : -1; LL.push([a.x + (b.x - a.x) * u + e.uy * s * e.w * .7, a.y + (b.y - a.y) * u - e.ux * s * e.w * .7, 1.15, .66, .28, 19]); } }

@@ -4,6 +4,13 @@ Last update: 24 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Asli American imaratein (24 Dec 2026) – 8 SAMPLE TAIYAAR, USER KE OK KA INTEZAAR
+- User ki maang: lotus, dome aur ajeeb sajawat hatao; sheher New York / Miami / Chicago jaisa. Chhat par sirf paani ki tanki, AC, antenna, helipad, parapet. Naksha nahi badalna. Pehle 8 sample, OK ke baad poora sheher.
+- 8 design: `src/models.js` (glass, deco, grid, brown, flats, miami, resort, ware). Sirf `index.html?dev&samples` me dikhte hain (`src/samples.js`); normal game me abhi purani imaratein hi hain, live link bhi nahi badla.
+- Har design `fn(g, b, l)`: l 0 = door wala halka, 1 = paas wala; `.vol(b)` = takkar aur parchhai ke dabbe; `.signs(b)` = naam. Material CLAD, CONC, PUNCH `src/arch.js` me.
+- OK ke baad hatana: `b.crown` / `b.skin` (`src/bay.js`, `crowns()` in `src/bayview.js`), `copper` / `lantern` (`src/city.js`, `src/plan.js`), rangeen pyramid chhatein (beach, marina). Purani dukaanon ki ek jaisi "kitaab" wali khidkiyan bhi badalni hain.
+- Reference photo sirf dekhne ke liye the, repo me nahi hain.
+
 ## Paani par kuch nahi: ek zameen-naksha (24 Dec 2026) – HO GAYA
 - **Asli wajah:** `src/bayview.js` ka `coast()` 2.5-3.5 km door 900 khaali dabbe aur 3400 battiyan seedha scene me daalta tha, plan ki list ke bahar. Purane tests sirf plan dekhte the, isliye har baar bach gaya. Doosri: 83 tairti battiyan (block ke chaukor kinare se).
 - **Niyam `src/land.js`:** sab spawner isi se poochhte hain. `may(x, y, kind)`, `gatePlan` (plan() ka aakhri kaam), `gate` (list), `dry`/`dryAt` (put/stamp in places, bayview, metro), `solid` (World.guard), `ashore` (gaadi, bike, log, janwar). Paani ke upar wali cheez ko `userData.sea` = bridge, pier, boat, air, glow ya light likhna zaroori. Nayi plan list ko `LISTS`/`BAY` me naam do, warna test fail.

@@ -1,6 +1,7 @@
 // What the houses look like: trades, shops with their rooms, Lantern Lane, the stone tower and the glass spire. Built with the kit in arch.js.
 import { Arch, K, mul, archMaterials, archMesh } from './arch.js';
 import { LANE, SHOPS } from './lane.js';
+import { MODELS } from './models.js';
 const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const ST = [.46, .40, .31], BR = [.24, .145, .095];
 // k: wall, c: its colour, t*: stone or metal trim, bay: width of one window axis, n: windows per axis, ww wh: window, sz: height of the sill, rev: how deep it sits
@@ -117,9 +118,12 @@ export class Houses {
   constructor(city, T, env) {
     this.root = city.root; this.M = archMaterials(T, env); this.cells = []; const P = city.P, map = new Map(), B = LANE; const cell = (k, x0, y0, x1, y1) => { let c = map.get(k); if (!c) { map.set(k, c = { x0, y0, x1, y1, L: [], hi: null }); this.cells.push(c); } c.x0 = Math.min(c.x0, x0); c.y0 = Math.min(c.y0, y0); c.x1 = Math.max(c.x1, x1); c.y1 = Math.max(c.y1, y1); return c; };
     for (const h of P.lane.houses) cell((h.x0 > B.cx ? 'e' : 'w') + (Math.abs((h.x0 + h.x1) / 2 - B.cx) > 25 ? 'o' : 'i') + ((h.y0 - B.y0) / 42 | 0), h.x0, h.y0, h.x1, h.y1).L.push((g, l) => house(g, h, l)); for (const y of P.lane.lanterns) cell('l' + ((y - B.y0) / 42 | 0), B.cx - 8, y, B.cx + 8, y).L.push((g, l) => lanterns(g, y, l));
-    const t = B.tower; cell('t', t.x - t.w / 2, t.y - t.d / 2, t.x + t.w / 2, t.y + t.d / 2).L.push((g, l) => tower(g, l)); const s = P.tower; cell('s', s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r).L.push((g, l) => spire(g, s, l)); for (const c of this.cells) { c.lo = this.make(c, 1); this.root.add(c.lo); }
+    const t = B.tower; cell('t', t.x - t.w / 2, t.y - t.d / 2, t.x + t.w / 2, t.y + t.d / 2).L.push((g, l) => tower(g, l)); const s = P.tower; cell('s', s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r).L.push((g, l) => spire(g, s, l));
+    // the new kinds of building: one cell each, tall ones keep their full shape for longer
+    P.blds.forEach((b, i) => { if (!b.model) return; const v = b.vol, m = (k, f) => f(...v.map((q) => q[k])), c = cell('b' + i, m(0, Math.min), m(1, Math.min), m(2, Math.max), m(3, Math.max)); c.far = m(5, Math.max) > 40 ? 190 : 85; c.zero = 1; c.L.push((g, l) => MODELS[b.model](g, b, l)); });
+    for (const c of this.cells) { c.lo = this.make(c, 1); this.root.add(c.lo); }
   }
-  make(c, l) { const g = new Arch(); for (const f of c.L) { g.flood = null; g.under(0, 0); f(g, l); } return archMesh(g, this.M); }
-  update(x, y, quick) { let best = null, bd = 1e9; for (const c of this.cells) { const d = Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)); if (!c.hi && d < 70) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > 100) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; c.lo.visible = true; } } if (best) this.show(best); }
+  make(c, l) { const g = new Arch(); for (const f of c.L) { g.flood = null; g.under(0, 0); f(g, c.zero ? l >> 1 : l); } return archMesh(g, this.M); }
+  update(x, y, quick) { let best = null, bd = 1e9; for (const c of this.cells) { const d = Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)); if (!c.hi && d < (c.far || 70)) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > (c.far || 70) + 30) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; c.lo.visible = true; } } if (best) this.show(best); }
   show(c) { c.hi = this.make(c, 2); this.root.add(c.hi); c.lo.visible = false; }
 }

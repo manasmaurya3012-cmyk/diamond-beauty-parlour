@@ -32,6 +32,7 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 ## Credits
 
 - Textures, sky and street furniture: [Poly Haven](https://polyhaven.com), CC0.
+- Ribbed metal wall and concrete wall of the new buildings: [Box Profile Metal Sheet](https://polyhaven.com/a/box_profile_metal_sheet) (Amal Kumar) and [Concrete Wall 009](https://polyhaven.com/a/concrete_wall_009) (Charlotte Baglioni), Poly Haven, CC0.
 - People: MakeHuman base mesh, clothes and skins, CC0.
 - Walking, running and jumping: motion data from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu) (created with funding from NSF EIA-0196217), in the version converted for Google DeepMind's dm_control (Apache-2.0).
 - Cars, bicycle, hands' pose, buildings, trees, signs: made for this project. All shop and street names are invented.

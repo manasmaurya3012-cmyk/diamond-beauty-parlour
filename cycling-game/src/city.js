@@ -161,7 +161,7 @@ export class City {
     // the glass spire: a slow white light at the very top, a red one under it
     { const s = this.P.tower, a = .55 + .45 * Math.sin(t * 1.5), r = Math.max(0, Math.sin(t * 3.1)); glow.put(s.x, s.tip, -s.y, 2.6 * a, 3.2 * a, 4.2 * a, 11); if (r > .05) glow.put(s.x, s.tip - 25, -s.y, 5 * r, .22 * r, .1 * r, 5); } }
   build(world) {
-    const map = new Map(), R = rng(5); for (const b of this.P.blds) { const h = b.tiers[0].h; if (b.rect) world.rect(b.pts[0][0], -b.pts[2][1], b.pts[2][0], -b.pts[0][1], 'wall', { h }); else world.poly(b.pts.map(([x, y]) => [x, -y]), 'wall', { h }); this.roofs(world, b); }
+    const map = new Map(), R = rng(5); for (const b of this.P.blds) { if (b.vol) { for (const [x0, y0, x1, y1, lo, hi] of b.vol) { world.rect(x0, -y1, x1, -y0, 'wall', lo > .1 ? { lo, hi } : { h: hi }); world.deck({ x0, x1, z0: -y1, z1: -y0, h: hi, top: 1 }); } continue; } const h = b.tiers[0].h; if (b.rect) world.rect(b.pts[0][0], -b.pts[2][1], b.pts[2][0], -b.pts[0][1], 'wall', { h }); else world.poly(b.pts.map(([x, y]) => [x, -y]), 'wall', { h }); this.roofs(world, b); }
     this.note = true; this.cells = new DetailCells(this, Geo); this.note = false; this.relief = new Relief(this.root, this.M.trim, this.walls);
     this.backs(map, R); this.wedge(this.tileOf(map, -15, 590), world); this.high(world);
     for (const g of map.values()) { const m = g.mesh(this.M.fac); this.root.add(m); this.tiles.push(m); }
