@@ -20,11 +20,11 @@ export class Craft {
     [1, 3, 5, 6, 7, 8].forEach((k, i) => { const d = DOCKS[k], e = d.L + 1.85; this.boat(scene, speedboat(...B[i % 3]).mesh(kit), d.x + d.ux * e, -(d.y + d.uy * e), Math.atan2(d.uy, d.ux)); });
     const h = P.places.find((p) => p.k === 'heli'), pads = [[h.x, .19, -h.y, 0]]; for (const b of P.blds) if (b.heli) { const t = b.tiers[b.tiers.length - 1], c = b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]); pads.push([c[0], t.h + .03, -c[1], 1.57]); } pads.push([735, .02, -1400, 1.57]); this.pads = pads;
     for (const [x, y, z, yaw] of pads) this.heli(scene, 0, x, y, z, yaw);
-    this.wheel = wheel; wheel.visible = false; scene.add(wheel); wheel.matrixAutoUpdate = true;
+    this.wheel = wheel; wheel.visible = false; scene.add(wheel); wheel.userData.sea = 'boat'; wheel.matrixAutoUpdate = true;
   }
-  boat(scene, mesh, x, z, yaw) { const o = { k: 'boat', kind: 'car', kind2: 'boat', mesh, x, z, yaw, v: 0, y: -2.4, hx: 1.2, hz: 3.3, round: .9, w: 0, pt: 0, rl: 0, shape: [[2.4, 0, .55], [1.3, 0, .9], [0, 0, 1.16], [-1.3, 0, 1.16], [-2.2, 0, 1.1]], hp: 100, m: 1.4 }; mesh.castShadow = true; mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; scene.add(mesh); this.list.push(o); this.world.add(o); return o; }
+  boat(scene, mesh, x, z, yaw) { const o = { k: 'boat', kind: 'car', kind2: 'boat', mesh, x, z, yaw, v: 0, y: -2.4, hx: 1.2, hz: 3.3, round: .9, w: 0, pt: 0, rl: 0, shape: [[2.4, 0, .55], [1.3, 0, .9], [0, 0, 1.16], [-1.3, 0, 1.16], [-2.2, 0, 1.1]], hp: 100, m: 1.4 }; mesh.castShadow = true; mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.userData.sea = 'boat', scene.add(mesh); this.list.push(o); this.world.add(o); return o; }
   heli(scene, police, x, y, z, yaw) {
-    const m = this.helis.make(police); scene.add(m.root); const o = { k: 'heli', kind: 'car', kind2: 'heli', mesh: m.root, m3: m, x, z, y, yaw, vx: 0, vz: 0, vy: 0, v: 0, w: 0, pt: 0, rl: 0, vp: 0, vr: 0, gear: 1, tq: 0, spin: x % 1, rpm: 0, hx: .95, hz: 2.2, round: .6, shape: [[0, 0, 4.6], [-4.6, 0, 1.1]], low: [[.6, 0, 1.15], [-1, 0, 1.15], [-4.4, 0, .9]], hp: 100, m: 2.2, ground: true }; this.list.push(o); this.world.add(o); this.pose(o); return o;
+    const m = this.helis.make(police); scene.add(m.root); m.root.userData.sea = 'air'; const o = { k: 'heli', kind: 'car', kind2: 'heli', mesh: m.root, m3: m, x, z, y, yaw, vx: 0, vz: 0, vy: 0, v: 0, w: 0, pt: 0, rl: 0, vp: 0, vr: 0, gear: 1, tq: 0, spin: x % 1, rpm: 0, hx: .95, hz: 2.2, round: .6, shape: [[0, 0, 4.6], [-4.6, 0, 1.1]], low: [[.6, 0, 1.15], [-1, 0, 1.15], [-4.4, 0, .9]], hp: 100, m: 2.2, ground: true }; this.list.push(o); this.world.add(o); this.pose(o); return o;
   }
   // the police machine: same helicopter in white and blue, never one to get into
   spare() { const o = this.heli(this.scene, 1, 0, -900, 0, 0); this.list.splice(this.list.indexOf(o), 1); this.world.remove(o); return o; }

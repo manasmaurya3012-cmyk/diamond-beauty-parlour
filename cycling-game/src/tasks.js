@@ -18,10 +18,10 @@ export const STORY = [
     { t: 'crates', pts: [[728, -1311]], r: 2.4, text: 'Pick up the guitar case' },
     { t: 'lose', n: 40, text: 'Somebody called the police. Lose them' },
     { t: 'talk', who: 'dev', say: [['Dev', 'My case! And the number is still in it. Crate 7, thrown into the water long ago.'], ['Dev', 'Asha at Motia Marina knows every wave out there. She will lend you a boat.']] }] },
-  { id: 's4', n: 'What the tide left', who: 'asha', pay: 400, about: 'Three crates float off the marina. One of them holds the base of the lamp.', steps: [
-    { t: 'talk', who: 'asha', say: [['Asha', 'Crate 7? The tide brought three crates in this week. All of them out there, all of them wet.'], ['Asha', 'Take a boat from the dock. Slowly between the yachts, please.']] },
+  { id: 's4', n: 'What the tide left', who: 'asha', pay: 400, about: 'Three small boats drift off the marina with a crate in each. One of them holds the base of the lamp.', steps: [
+    { t: 'talk', who: 'asha', say: [['Asha', 'Crate 7? Three rowing boats broke loose this week, a crate in each. All of them drift out there.'], ['Asha', 'Take a boat from the dock. Slowly between the yachts, please.']] },
     { t: 'have', k: ['boat'], text: 'Take the boat at the end of the dock', at: [-349, -1845] },
-    { t: 'crates', pts: [[-450, -1790], [-540, -1880], [-440, -2010]], r: 9, water: 1, text: 'Fish out the crates' },
+    { t: 'crates', pts: [[-450, -1790], [-540, -1880], [-440, -2010]], r: 9, water: 1, text: 'Fetch the crates from the small boats' },
     { t: 'go', x: -385, y: -1868, r: 16, text: 'Bring the crates to the dock', water: 1 },
     { t: 'talk', who: 'asha', say: [['Asha', 'There it is, the base! Look at that brass.'], ['Asha', 'The glass went to a man called Rook. He races cars near the Wedge building, and he never gives anything away.']] }] },
   { id: 's5', n: 'Rook’s rules', who: 'rook', pay: 600, about: 'Beat Rook on the road and win the glass of the lamp.', steps: [

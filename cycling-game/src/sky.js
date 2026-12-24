@@ -48,7 +48,7 @@ export const pace = (h) => (h > 18.33 && h < 20 ? .4 : 1) * (h >= DAWN && h < DU
 export class Sky {
   constructor(scene, tex) {
     skyU.uCloudT.value = tex.clouds; this.hour = 17; this.kind = 'clear'; this.w = { ...WEATHER.clear }; this.dusk = 0; this.wet = this.white = 0; this.night = 0; this.expo = 1; this.sunK = C(1, .7, .42); this.flash = 0; this.next = 5; this.haze = U(0);
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { ...shared, uHaze: this.haze }, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: FRAG })); this.dome.renderOrder = -1; this.dome.frustumCulled = false; scene.add(this.dome); this.fall(scene); this.set(17);
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { ...shared, uHaze: this.haze }, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: FRAG })); this.dome.renderOrder = -1; this.dome.frustumCulled = false; this.dome.userData.sea = 'air', scene.add(this.dome); this.fall(scene); this.set(17);
   }
   // rain and snow: one box of drops that travels with the camera
   fall(scene) {
@@ -57,7 +57,7 @@ export class Sky {
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: this.fu, vertexShader: `attribute vec4 a; varying float vA; varying vec2 vU; uniform float uTime, uSnowy; uniform vec3 uVel;
       void main(){ vec3 B = vec3(30., 17., 30.); float sp = mix(15., 1.5, uSnowy)*(.8 + .4*a.w); vec3 p = a.xyz*B; p.y -= uTime*sp; p.xz += uTime*mix(1.6, .5, uSnowy)*vec2(1., .35); if (uSnowy > .5) p.xz += .35*vec2(sin(uTime*1.3 + a.w*40.), cos(uTime*1.1 + a.w*31.)); vec3 o = cameraPosition - B*vec3(.5, .42, .5); p = o + mod(p - o, B); vec3 v = p - cameraPosition; float d = length(v);
         vec3 dir = normalize(vec3(1.6, -sp, .56) - uVel*mix(.75, .0, uSnowy)), side = normalize(cross(dir, v)); vec3 q; if (uSnowy > .5) { vec3 rt = normalize(cross(vec3(0., 1., 0.), v)), up = normalize(cross(v, rt)); float s = .011 + .012*a.w; q = p + rt*position.x*s + up*(position.y*2. - 1.)*s; } else q = p + side*position.x*(.0045 + d*.00045) - dir*position.y*(.40 + .35*a.w); vU = vec2(position.x, position.y*2. - 1.); vA = smoothstep(.6, 1.6, d)*(1. - smoothstep(9., 16., d)); gl_Position = projectionMatrix*viewMatrix*vec4(q, 1.); }`,
-      fragmentShader: 'varying float vA; varying vec2 vU; uniform float uSnowy; uniform vec3 uC; void main(){ float k = uSnowy > .5 ? smoothstep(1., .3, length(vU)) : (1. - abs(vU.x))*(1. - vU.y*vU.y); gl_FragColor = vec4(uC, k*vA*mix(.30, .85, uSnowy)); }' })); this.drops.frustumCulled = false; this.drops.renderOrder = 8; this.drops.visible = false; scene.add(this.drops);
+      fragmentShader: 'varying float vA; varying vec2 vU; uniform float uSnowy; uniform vec3 uC; void main(){ float k = uSnowy > .5 ? smoothstep(1., .3, length(vU)) : (1. - abs(vU.x))*(1. - vU.y*vU.y); gl_FragColor = vec4(uC, k*vA*mix(.30, .85, uSnowy)); }' })); this.drops.frustumCulled = false; this.drops.renderOrder = 8; this.drops.visible = false; this.drops.userData.sea = 'air', scene.add(this.drops);
   }
   // everything that depends on the clock and the weather
   set(h) {

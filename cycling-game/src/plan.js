@@ -6,6 +6,7 @@ import * as FAR from './far.js';
 import { lane } from './lane.js';
 import * as BAY from './bay.js';
 import * as I from './isles.js';
+import { gatePlan } from './land.js';
 import { isle, dist, sand, SAND, WORLD, inland, beachAt as near0 } from './coast.js';
 export const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const SEA = -2.4, KERB = .15;
@@ -148,7 +149,7 @@ export function plan() {
   // nothing may stand in a road mouth, on a drive-in or in front of the arch
   const g = ground(P), up = (x, y) => g(x, y) > .1 && !P.clear.some((c) => Math.hypot(c[0] - x, c[1] - y) < c[2]); P.trees = P.trees.filter(([x, y, , , , st]) => up(x, y) && !(st && Math.abs(x) < 17 && y > -60 && y < -36)); P.lamps = P.lamps.filter(([x, y]) => up(x, y) && !(Math.abs(x) < 9 && y > -60 && y < -36)); P.props = P.props.filter(([, x, y]) => up(x, y)); P.stands = P.stands.filter(([x, y]) => up(x, y));
   P.cars = P.cars.filter(([x, y, yaw]) => { const s = Math.sin(yaw), c = Math.cos(yaw); return ![[-2.5, -.8], [2.5, -.8], [-2.5, .8], [2.5, .8], [0, 0]].some(([f, d]) => g(x - s * f + c * d, y + c * f + s * d) > .02) && !P.nodes.some((n) => n.ring < 2 && Math.abs(n.x - x) < n.a + 6 && Math.abs(n.y - y) < n.b + 6); }); P.cars.push(...P.lot.map(([x, y, yaw, k, s]) => [x, y, yaw, k, s, 1]));
-  return P;
+  gatePlan(P); return P;
 }
 // ground height; the kerb is a short ramp so wheels can climb it. A pavement may be cut into several pieces: only its outer edges (e) are kerbs
 export function ground(P) {

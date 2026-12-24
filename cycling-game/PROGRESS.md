@@ -4,6 +4,14 @@ Last update: 24 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Paani par kuch nahi: ek zameen-naksha (24 Dec 2026) – HO GAYA
+- **Asli wajah:** `src/bayview.js` ka `coast()` 2.5-3.5 km door 900 khaali dabbe aur 3400 battiyan seedha scene me daalta tha, plan ki list ke bahar. Purane tests sirf plan dekhte the, isliye har baar bach gaya. Doosri: 83 tairti battiyan (block ke chaukor kinare se).
+- **Niyam `src/land.js`:** sab spawner isi se poochhte hain. `may(x, y, kind)`, `gatePlan` (plan() ka aakhri kaam), `gate` (list), `dry`/`dryAt` (put/stamp in places, bayview, metro), `solid` (World.guard), `ashore` (gaadi, bike, log, janwar). Paani ke upar wali cheez ko `userData.sea` = bridge, pier, boat, air, glow ya light likhna zaroori. Nayi plan list ko `LISTS`/`BAY` me naam do, warna test fail.
+- **Test:** `node tools/water.cjs [things life alarm]` (port 8123 par server): poora scene paas-door, copies, deewarein, sadak, battiyan, minimap, chalta game. 0 hona chahiye, warna exit 1. `alarm` jaan-boojh kar paani me dabba daalta hai.
+- **Badla:** buoys hataye; crane ki baanh upar mudi; pier ke 3 dukaan aur chhota jhoola beach par (-1149, 658); lighthouse 18 m andar (158, -1546); mission `s4` ke crate chhoti naav me; paani me imarat ki parchhai door par khidki ke dhabbe nahi banati.
+- **Purani baat, ab bhi hai:** `life.cjs` ka aakhri step (kutta saath aata hai) 10.9 m par atakta hai; `e2e3c12` me bhi wahi.
+- **Wapas jaane ke liye:** commit `e2e3c12`, artifact version `1798117235-f8eb`.
+
 ## ABHI KI HAALAT (sabse pehle yeh padho)
 
 **Branch:** `claude/eager-ride-026df3` (sirf isi par push; pehle ka kaam `claude/keen-ptolemy-cjha1q` par tha, woh sab isme hai; pull request tabhi jab user kahe). Cars se pehle ka backup: commit `1980fc8`.
@@ -14,7 +22,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **Data `src/bay.js`** (jagah, sadkein, pul, dock, tower ki list), **shapes aur roshni `src/bayview.js`**: Nilam Container Port, Sindoor Point (~75 tower), Motia Marina, Rangoli Wheel, Diya Lighthouse, Jyoti Bridge (cable pul) aur 3 chhote pul, Harbour Eye (118 m, lift aur photo deck), Sanjh Terrace (chhat, lift). Sab hamare apne design.
 - **Sunset ke rang `src/sky.js` > `DUSKS`** (5 rang neeche se upar, dhundh, badal). Setting `S.dusk` 0/1/2: phone > Settings > "Sunset sky". 18:20 se 20:00 tak ghadi 0.4 speed par chalti hai, isliye poora din lagbhag 1 minute lamba.
 - **Roshni:** `dots` = hazaaron chhoti lights ek draw call me; `runs` = paani par lambi parchhaiyan ek draw call me; `litMat` = jo khud chamakta hai; `flood` = floodlight wali cheezein.
-- Door ka kinara (`coast()`) sirf tasveer hai, wahan jaa nahi sakte. Hawa ke plane aur helicopter se takraav nahi hota.
+- Door ka nakli kinara (`coast()`) 24 Dec ko poora HATA diya. Hawa ke plane aur helicopter se takraav nahi hota.
 - Boats `src/harbour.js`, raaste `src/routes.js` (f ferry, b barge, t tug, y yacht, m motor boat).
 - **Tests:** `tools/bay.cjs [folder]` (sadak, pul, dock, lift, photo, boat), neeche naye map wale.
 - Bhaar (triangles / draw calls): shuru ki gali 1.58 M / 462 (pehle 1.56 M / 450); khaadi ki taraf 0.64 M / 254 (pehle 0.35 M / 128); sheher upar se 1.39 M / 303 (pehle 1.37 M / 287). Asli phone par fps abhi nahi naapa.
@@ -25,7 +33,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - Purani saved game chalti hai: paisa, kahani, gaadiyan rehti hain; jagah shuru wali gali, aur race r2-r4 ke best time saaf (raaste badle) – `load()` in `src/game.js`, `map: 6`.
 - **Tests (24 Dec, sab theek):** `bay.cjs` (6 pul dono taraf gaadi se, 9 dock, 2 lift, 6 speedboat, 16 naav 4 minute), `traffic.cjs` 15 jagah (0 takkar), `solid.cjs 3 x0,x1,y0,y1`, `walls.cjs 0 2 100 all`, `heli2.cjs`, `phone.cjs`, `life.cjs`, `soak.cjs`, `world.cjs`, metro ke 7 safar, 2 race rivals ke saath poori. Imarat paani me: 0.
 - **Bhaar** (13 random chaurahe, triangles / draw calls): beech ka 0.66 M / 264 (pehle 0.58 M / 233), sabse bhaari 1.13 M / 412 (pehle 1.27 M / 428). Load utna hi. Asli phone par fps abhi nahi naapa.
-- Jaan-boojh kar: port ke ghaat par railing nahi (crane); door dakshin ka roshni wala kinara sirf tasveer hai.
+- Jaan-boojh kar: port ke ghaat par railing nahi (crane). Dweepon ke bahar har taraf khaali samundar hai.
 - Khula sawaal: 3 sunset me se default kaunsa (abhi 1).
 
 ### User ki pasand

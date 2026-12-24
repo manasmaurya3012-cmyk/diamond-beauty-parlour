@@ -1,4 +1,5 @@
 // Dogs and cats. Each animal is one skinned mesh made of smooth tubes over a small skeleton, legs find the ground with two-bone IK, and close by the coat grows real hair (thin shells).
+import { ashore } from './land.js';
 import * as THREE from 'three';
 import { bake } from './materials.js';
 import { ease, wrap } from './physics.js';
@@ -94,7 +95,7 @@ const MODEL = {}, MAT = {}, C1 = [[0, 0, .17], [.22, 0, .15]], CC = [[0, 0, .12]
 export class Pets {
   // g: the running game's bridge. say: message; snd: { bark, meow, pant }
   constructor(scene, g, people, blob, leash) { this.g = g; this.scene = scene; this.people = people; this.blob = blob; this.list = []; this.free = {}; this.t = 0; this.next = 0; this.max = 6; const geo = new THREE.BufferGeometry(); this.rope = Array.from({ length: 4 }, () => { const n = 10, q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 1) * 2 * 3), 3)); const I = []; for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); q.setIndex(I); { const N = new Float32Array((n + 1) * 6); for (let i = 1; i < N.length; i += 3) N[i] = 1; q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); } const m = new THREE.Mesh(q, leash); m.frustumCulled = false; m.visible = false; scene.add(m); return m; }); void geo; }
-  add(k, x, y, o = {}) { const F = this.free[k] ||= [], b = F.pop() || new Body(this.scene, k), p = { b, k, cat: b.cat, x, z: -y, y: this.g.world.height(x, -y, 1), yaw: R() * TAU, v: 0, st: 'idle', t: 1 + R() * 3, name: b.o.names[R() * b.o.names.length | 0], love: 0, ...o }; b.mesh.visible = true; this.list.push(p); return p; }
+  add(k, x, y, o = {}) { [x, y] = ashore('pet', x, y); const F = this.free[k] ||= [], b = F.pop() || new Body(this.scene, k), p = { b, k, cat: b.cat, x, z: -y, y: this.g.world.height(x, -y, 1), yaw: R() * TAU, v: 0, st: 'idle', t: 1 + R() * 3, name: b.o.names[R() * b.o.names.length | 0], love: 0, ...o }; b.mesh.visible = true; this.list.push(p); return p; }
   drop(p) { p.gone = true; p.b.mesh.visible = false; (this.free[p.k] ||= []).push(p.b); this.list.splice(this.list.indexOf(p), 1); if (p.owner) p.owner.pet = null; }
   clear() { for (const p of this.list.slice()) this.drop(p); }
   // a new animal somewhere out of sight, or far enough away: with a walker from the crowd, alone on its round, or a cat by a wall

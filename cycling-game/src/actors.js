@@ -1,5 +1,6 @@
 // People who do more than walk past: fighters, police officers and everybody in a story. A few full figures with their own body, health and will.
 // They start as somebody from the crowd (see People.take, Crowd.take), so whoever you bump into is whoever answers.
+import { ashore } from './land.js';
 import * as THREE from 'three';
 import { bake } from './materials.js';
 import { makeSkinned, gait } from './peds.js';
@@ -38,6 +39,7 @@ export class Actors {
   }
   // o: { k, x, z, y, yaw, hue, sc, role, hp, st }
   add(o) {
+    if (!(o.y < -3)) { const [x, y] = ashore('person', o.x, -o.z); if (x !== o.x || y !== -o.z) o = { ...o, x, z: -y, y: undefined }; }
     const cop = o.role === 'cop', r = this.rig(cop ? 0 : o.k, cop); if (!cop) r.mesh.material = this.mats[o.k][o.hue < .33 ? 0 : o.hue < .66 ? 1 : 2]; const a = { kind: 'person', actor: true, r: .25, rig: r, b: r.b, mesh: r.mesh, x: o.x, z: o.z, y: o.y ?? this.world.height(o.x, o.z), yaw: o.yaw || 0, hue: o.hue || 0, sc: o.sc || 1, role: o.role || 'civ', hp: o.hp || 50, max: o.hp || 50, st: o.st || 'stand', t: 0, ph: R() * 6, id: R() * 50, v: 0, vx: 0, vz: 0, kx: 0, kz: 0, tilt: 0, w: 0, cool: 1 + R(), act: null, flash: 0, show: 0, pace: o.pace || 1, dmg: o.dmg || 7, home: [o.x, o.z], seen: 0 };
     r.mesh.scale.setScalar(a.sc); r.mesh.visible = true; a.shove = (m, v, c) => this.nudge(a, m, v, c); this.world.add(a); this.list.push(a); this.blendIn(a); return a;
   }

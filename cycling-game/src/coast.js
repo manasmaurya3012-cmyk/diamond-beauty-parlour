@@ -36,7 +36,7 @@ const cross = (x, y, ux, uy) => { let s = 0; while (s < 260 && isle(x + ux * s, 
 const dock = (kind, x, y, ux, uy, L) => { const s = cross(x, y, ux, uy); DOCKS.push({ kind, x: x + ux * s, y: y + uy * s, ux, uy, L, w: 1.6 }); };
 for (const y of [-1800, -1845, -1890, -1935, -1980]) dock('y', -230, y, -1, 0, 62);
 for (const y of [-470, -505]) dock('s', -120, y, 1, 0, 44); dock('y', -770, -1560, 0, -1, 34); dock('s', 380, 600, 1, 0, 44);
-export const LIGHT = { x: 156, y: -1528, r: 13 };
+export const LIGHT = { x: 158, y: -1546, r: 13 };      // on the widest part of its headland, 22 m from the water
 export const PIER = (() => { const y = 700; let x = -1040; while (dist(x, y) > SAND.w + 1.5) x -= .5; return { x, y, L: 176, w: 9, z: .15, head: 60, hw: 34 }; })();
 // ---------------------------------------------------------------- the edge of the land in pieces: { a, b, open }. open 0: wall and railing, 1: a bridge leaves here, 2: a dock, 3: sand
 export const EDGES = []; COAST.forEach(([P, op], k) => P.forEach((p, i) => {

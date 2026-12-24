@@ -1,4 +1,5 @@
 // Motorbikes and scooters. They share the way of getting on and off, and the rider's seat, with the bicycle.
+import { ashore } from './land.js';
 import * as THREE from 'three';
 import { Bike, SHAPE, PARKED } from './bike.js';
 import { moto } from './vehicles.js';
@@ -21,7 +22,7 @@ export class Motos {
     const G = () => new THREE.Group(), r = this.rig = { root: G(), lean: G(), pitch: G(), body: G(), steer: G(), wf: G(), wr: G(), pedal: { L: G(), R: G() }, hands: hands.clone() }; scene.add(r.root); r.root.add(r.lean); r.lean.add(r.pitch); r.pitch.add(r.body); r.body.add(r.steer, r.wr, r.pedal.L, r.pedal.R); r.steer.add(r.wf, r.hands); r.hands.position.set(0, -.7, .55); r.hands.visible = false;
     for (const [k, x, y, yaw, c] of list) this.add(k, x, y, yaw, PAINT[c % PAINT.length]);
   }
-  add(k, x, y, yaw, tint) { const m = new Moto(this, this.kinds[k], x, -y, yaw, tint); this.list.push(m); return m; }
+  add(k, x, y, yaw, tint) { [x, y] = ashore('bike', x, y); const m = new Moto(this, this.kinds[k], x, -y, yaw, tint); this.list.push(m); return m; }
   reach(x, z) { let b = null, d = 1.9; for (const m of this.list) { const q = Math.hypot(m.x - x, m.z - z); if (q < d && Math.abs(m.v) < 1.5) { d = q; b = m; } } return b; }
   repair(m) { m.hp = 100; m.off = false; m.lost = 0; m.dirty = true; }
   tick(x, z, dt = 0, fx, cam) { for (const m of this.also ? [...this.list, this.also] : this.list) { if (m.slide && m.sv) { const v = m.sv, s = Math.exp(-dt * 3.5); if (m.down) m.down = Math.min(1, m.down + dt * 3.5); m.x += v.x * dt; m.z += v.z * dt; this.world.solve(m, m.shape, null, m, (q) => q.type !== 'car' || !q.state); v.x *= s; v.z *= s; m.idle(); if (Math.hypot(v.x, v.z) < .1 && (!m.down || m.down >= 1)) { m.sv = null; m.slide = 0; } } if (m.hp < 45 && m.in && fx && (m.sm = (m.sm || 0) + dt * 4) > 1) { m.sm = 0; fx.smoke(m.x, m.y + .6, m.z, m.hp < 15 ? .8 : .3, .5); } }

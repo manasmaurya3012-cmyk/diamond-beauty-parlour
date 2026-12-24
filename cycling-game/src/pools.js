@@ -1,13 +1,14 @@
 // Things that appear many times (trees, lamps, parked cars ...) are drawn as instances. Only those near the player are sent to the GPU,
 // in up to three levels of detail, so the size of the city does not matter for the frame rate.
 import * as THREE from 'three';
+import { gate } from './land.js';
 import { bake, CITYLIGHT, WALLTEX, FOG, shared, COAT } from './materials.js';
 // decimated models can hold a normal of length zero, which would turn into black specks
 function mend(g) { const n = g.attributes.normal; if (!g.userData.ok) { g.userData.ok = 1; for (let i = 0; i < n.count; i++) if (Math.abs(n.getX(i)) + Math.abs(n.getY(i)) + Math.abs(n.getZ(i)) < .2) n.setXYZ(i, 0, 1, 0); } return g; }
 export class Pool {
   constructor(scene, geo, mat, cap, o = {}) {
     mend(geo); const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k === 'color' ? '_k' : k, geo.attributes[k]); g.setIndex(geo.index); this.e = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('_i', this.e);
-    const m = this.mesh = new THREE.InstancedMesh(g, mat, cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = !!o.shadow; m.receiveShadow = !!o.receive; if (o.depth) m.customDepthMaterial = o.depth; if (o.order) m.renderOrder = o.order; this.cap = cap; this.n = 0; m.count = 0; m.visible = false; scene.add(m);
+    const m = this.mesh = new THREE.InstancedMesh(g, mat, cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = !!o.shadow; m.receiveShadow = !!o.receive; if (o.depth) m.customDepthMaterial = o.depth; if (o.order) m.renderOrder = o.order; this.cap = cap; this.n = 0; m.count = 0; m.visible = false; m.userData.sea = o.sea; scene.add(m);
   }
   begin() { this.n = 0; }
   put(M, at, a, b, c, d) { if (this.n >= this.cap) return; const A = this.mesh.instanceMatrix.array, k = this.n * 16; for (let i = 0; i < 16; i++) A[k + i] = M[at + i]; const e = this.e.array, q = this.n * 4; e[q] = a; e[q + 1] = b; e[q + 2] = c; e[q + 3] = d; this.n++; }
@@ -41,7 +42,7 @@ const mat = (x, y, z, yaw, sx = 1, sy = sx, sz = sx) => TM.compose(TP.set(x, z, 
 export class Furniture {
   constructor(scene, P, world, G, M, inst, gz) {
     this.scene = scene; this.sets = []; const S = (name, lods, o = {}) => { const s = { name, items: [], lods: lods.map(([geo, m, cap, far, k = {}]) => ({ pools: (Array.isArray(geo) ? geo : [geo]).map((g, i) => new Pool(scene, g, Array.isArray(m) ? m[i] : m, cap, k)), far })), ...o }; this.sets.push(s); return s; };
-    const add = (s, x, y, M4, a = 0, b = 0, c = 0, d = 0) => s.items.push({ x, y, m: new Float32Array(M4), a, b, c, d }), pr = (n, i = 0) => { const o = G.kit.getObjectByName(n); return (o.isMesh ? o : o.children[i]).geometry; }, SH = { shadow: true, receive: true };
+    const add = (s, x, y, M4, a = 0, b = 0, c = 0, d = 0) => gate(s.name, [[x, y]], undefined, 'way').length && s.items.push({ x, y, m: new Float32Array(M4), a, b, c, d }), pr = (n, i = 0) => { const o = G.kit.getObjectByName(n); return (o.isMesh ? o : o.children[i]).geometry; }, SH = { shadow: true, receive: true };
     const leafDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: G.leaf, alphaTest: .4, side: THREE.DoubleSide }), bark = M.kit, lf = M.leaf, tall = (g) => { g.boundingBox || g.computeBoundingBox(); return g.boundingBox.max.y; };
     const T = [0, 1, 2].map((k) => S('tree' + k, [[[pr('tree' + k, 0), pr('tree' + k, 1)], [bark, lf], 60, 26, SH], [[pr(`tree${k}_mid`, 0), pr(`tree${k}_mid`, 1)], [bark, lf], 260, 95], [[pr(`tree${k}_lo`, 0), pr(`tree${k}_lo`, 1)], [bark, lf], 1300, 420, {}]], { big: 1 })); for (const t of T) { t.lods[0].pools[1].mesh.customDepthMaterial = leafDepth; t.lods[0].pools[1].mesh.receiveShadow = false; }
     for (const [x, y, k, s, tint, st] of P.trees) { const z = gz(x, y); add(T[k], x, y, mat(x, y, z - .03, (x * 7.3 + y * 3.1) % 6.28, s, s * (st ? 1.12 : 1), s), Math.max(0, Math.min(1, tint))); world.circle(x, -y, .17 * s, 'pole', { top: z + tall(pr('tree' + k, 1)) * s * (st ? 1.12 : 1) }); }
@@ -56,7 +57,7 @@ export class Furniture {
   }
   // further kinds of things, added after the city is built
   kind(name, geo, mat, cap, far, k = {}) { const s = { name, items: [], lods: [{ pools: [new Pool(this.scene, geo, mat, cap, k)], far }] }; this.sets.push(s); return s; }
-  item(s, x, y, z, yaw, a = 0, b = 0, c = 0, d = 0) { s.items.push({ x, y, m: new Float32Array(mat(x, y, z, yaw)), a, b, c, d }); }
+  item(s, x, y, z, yaw, a = 0, b = 0, c = 0, d = 0) { if (gate(s.name, [[x, y]], undefined, 'way').length) s.items.push({ x, y, m: new Float32Array(mat(x, y, z, yaw)), a, b, c, d }); }
   // refill when the view has moved or turned enough
   update(cam, k, fly, now) {
     const x = cam.position.x, y = -cam.position.z, yaw = Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]); if (!now && this.px !== undefined && Math.hypot(x - this.px, y - this.py) < 7 && Math.abs(Math.atan2(Math.sin(yaw - this.pyaw), Math.cos(yaw - this.pyaw))) < .22 && k === this.lk) { if (!this.todo?.length) return; } else { this.px = x; this.py = y; this.pyaw = yaw; this.lk = k; this.todo = this.sets.slice(); }
