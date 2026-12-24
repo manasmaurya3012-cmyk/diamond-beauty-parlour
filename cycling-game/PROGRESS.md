@@ -12,7 +12,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **Purane dhaanche par (19):** naam wali khaas jagah, tirchi (flatiron) imarat, helipad wali. **Nahi chheda:** Rangoli Wheel, Jyoti Bridge, stadium, airport, Lantern Pier. `src/city.js` me dome / lantern ka purana code pada hai par koi imarat use nahi karti.
 - **Tests:** water 0; heli2 chhat 59/59; solid: city me dikhe-par-thos-nahi 0.01%, port 0; walls camera 0; traffic 0 takkar; phone, bay, world theek.
 - **Bhaar** (pehle > ab, triangles / draw calls): avenue 1.77 M / 581 > 1.81 M / 602; downtown 1.42 M / 276 > 1.54 M / 312; Business Bay 1.84 M / 457 > 1.97 M / 497; beach 1.03 M / 254 > 1.09 M / 275. Chalte waqt sabse lamba jhatka 109 ms > 29 ms. Asli phone par fps nahi naapa.
-- **Wapas jaane ke liye:** commit `8f49797`, artifact version `1798133837-6284`. Reference photo repo me nahi hain.
+- **Wapas jaane ke liye:** commit `8f49797`, artifact version `1798133837-6284` (ab live: `1798141984-c4e2`). Reference photo repo me nahi hain.
 
 ## Paani par kuch nahi: ek zameen-naksha (24 Dec 2026) – HO GAYA
 - **Asli wajah:** `src/bayview.js` ka `coast()` 2.5-3.5 km door 900 khaali dabbe aur 3400 battiyan seedha scene me daalta tha, plan ki list ke bahar. Purane tests sirf plan dekhte the, isliye har baar bach gaya. Doosri: 83 tairti battiyan (block ke chaukor kinare se).
