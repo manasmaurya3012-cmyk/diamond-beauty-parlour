@@ -1,10 +1,10 @@
 // What stands on the six islands outside the first city, as data: beach houses, the airport, the south of the city, the port with its business towers, the park with the wheel, the marina with the lighthouse.
 // The streets, blocks and lots come from isles.js; bayview.js and places.js turn all this into shapes. Metres, x east, y north, like the plan.
 import { SLABS, BLOCKS, LOTS, LAWNS, TREES, SHORE } from './isles.js';
-import { dist, DOCKS, PIER, LIGHT } from './coast.js';
+import { isle, dist, DOCKS, PIER, LIGHT } from './coast.js';
 export const WHEEL = { x: -598, y: -1292, r: 50, h: 58 }, TERRACE = { x: 0, y: 0 }, EYE = { x: 487, y: -950, h: 118, r: 9 }, LAKE = { x: -850, y: -1120, a: 58, b: 44 }, HELI = { x: 586, y: 494 };
 export function build(P, H) {
-  const { rc, round, tower, block, place, sign, claim, free, Z, U, R, tall, pick } = H, B = P.bay = { towers: [], palms: [], heaps: [], halls: [], tanks: [], lit: [] }, palm = (x, y, s = U(.85, 1.2)) => B.palms.push([x, y, s, R() * 6.28]);
+  const { rc, round, tower, block, place, sign, claim, free, Z, U, R, tall, pick } = H, B = P.bay = { towers: [], palms: [], heaps: [], halls: [], tanks: [], lit: [] }, palm = (x, y, s = U(.85, 1.2)) => { const a = R() * 6.28; if (isle(x, y) >= 0) B.palms.push([x, y, s, a]); };
   for (const [k, pts, e, sea] of SLABS) P.slabs.push({ pts, e, isl: k, sea });
   for (const [k, zone, pts, loop] of BLOCKS) { const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]); P.blocks.push({ x0: Math.min(...X), y0: Math.min(...Y), x1: Math.max(...X), y1: Math.max(...Y), walk: false, pts, loop, zone, isl: k, new: 1 }); }
   for (const [, L, flat] of LAWNS) for (const [pts, e] of L) P.lawns.push({ pts, e, flat }); for (const [x, y, s] of TREES) P.trees.push([x, y, R() * 3 | 0, s, R()]);
