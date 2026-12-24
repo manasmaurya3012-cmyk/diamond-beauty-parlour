@@ -1,6 +1,6 @@
 # Golden Hour Ride: progress
 
-Last update: 23 December 2026. Branch: `claude/eager-ride-026df3`
+Last update: 24 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
@@ -15,15 +15,18 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **Sunset ke rang `src/sky.js` > `DUSKS`** (5 rang neeche se upar, dhundh, badal). Setting `S.dusk` 0/1/2: phone > Settings > "Sunset sky". 18:20 se 20:00 tak ghadi 0.4 speed par chalti hai, isliye poora din lagbhag 1 minute lamba.
 - **Roshni:** `dots` = hazaaron chhoti lights ek draw call me; `runs` = paani par lambi parchhaiyan ek draw call me; `litMat` = jo khud chamakta hai; `flood` = floodlight wali cheezein.
 - Door ka kinara (`coast()`) sirf tasveer hai, wahan jaa nahi sakte. Hawa ke plane aur helicopter se takraav nahi hota.
-- Boats ke raaste `src/harbour.js` (`way(...)`: f ferry, b barge, t tug, y yacht, m motor boat).
-- **Tests:** `tools/bay.cjs [folder]` (sadak, pul, dock, lift, photo, boat), `solid.cjs 2 bay`, `walls.cjs 0 1 110 bay`, `traffic.cjs 60 sindoor,jyoti,quay,motia`.
+- Boats `src/harbour.js`, raaste `src/routes.js` (f ferry, b barge, t tug, y yacht, m motor boat).
+- **Tests:** `tools/bay.cjs [folder]` (sadak, pul, dock, lift, photo, boat), neeche naye map wale.
 - Bhaar (triangles / draw calls): shuru ki gali 1.58 M / 462 (pehle 1.56 M / 450); khaadi ki taraf 0.64 M / 254 (pehle 0.35 M / 128); sheher upar se 1.39 M / 303 (pehle 1.37 M / 287). Asli phone par fps abhi nahi naapa.
 
-**AGLA KAAM: 6 dweep wala naya map – SIRF PLAN, game me abhi kuch nahi badla. User ke OK ka intezaar.** Backup: commit `6a29882`, artifact version `1798046725-1eae`.
-- Plan `design/islands/`: `map.jpg` (tasveer), `newmap.json` (kinare, pul, metro, metre me, x east, y north), `newmap.py` + `labels.py` (tasveer banane wala; scratch folder ka raasta `S` badalna), `isl.json` (drawing ke kinare, pixel).
-- Naap: 1 pixel = 2.6 m, x = 2.6 px - 1298, y = 1841 - 2.6 py. Is naap par downtown ki 778 purani imaratein apni jagah rehti hain (hand-built gali x = 0 bhi).
-- Dweep: 1 Sunehri Beach, 2 Airport, 3 Kesar City, 4 Nilam Port + towers + stadium + market, 5 Rangoli Park, 6 Motia Marina + lighthouse.
-- Kaam badhne se pehle jaanna: kinare ab tedhe honge, abhi `P.lands` chaukor hai (sea.js, level.js, city.js, map.js); gol kinare wali sadak aur tirche pul naye honge; metro `line.js` WAY/STOPS; missions `tasks.js`; chhat ke inaam `TOPS`.
+**6 dweep wala naya map (24 Dec 2026) – HO GAYA.** User ki drawing aur unke OK kiye hue plan (`design/islands/map.jpg`) ke hisaab se. Isse pehle ka backup: commit `6a29882`, artifact version `1798046725-1eae`.
+- **Dweep:** 1 Sunehri Beach (ret, ghar, palm, Lantern Pier), 2 Airport, 3 Kesar City (purana downtown apni jagah), 4 Nilam Port + business tower + stadium + market, 5 Rangoli Park (jhoola, jheel), 6 Motia Marina + Diya Lighthouse. **6 pul:** Sunehri, Udaan, Jyoti, Rangoli, Motia, Nilam. Metro: 11 station, Beach > City > Airport > City > Port.
+- **Data kaise banta hai:** `design/islands/newmap.json` > `tools/isles.py` (shapely chahiye) > `src/isles.js` (kinare, sadak, block, plot, ghaas). `src/coast.js` = zameen/paani, kinare se doori, pul, dock, pier, `Frame` (tirchi cheez ko plan par rakhna). `src/bay.js` = kis dweep par kya khada hai. `src/bayview.js`, `src/places.js` = shapes. `src/ways.js` = traffic ki lane (modh wali sadak bhi). `tools/boats.mjs` > `src/routes.js` = naavon ke raaste.
+- Purani saved game chalti hai: paisa, kahani, gaadiyan rehti hain; jagah shuru wali gali, aur race r2-r4 ke best time saaf (raaste badle) – `load()` in `src/game.js`, `map: 6`.
+- **Tests (24 Dec, sab theek):** `bay.cjs` (6 pul dono taraf gaadi se, 9 dock, 2 lift, 6 speedboat, 16 naav 4 minute), `traffic.cjs` 15 jagah (0 takkar), `solid.cjs 3 x0,x1,y0,y1`, `walls.cjs 0 2 100 all`, `heli2.cjs`, `phone.cjs`, `life.cjs`, `soak.cjs`, `world.cjs`, metro ke 7 safar, 2 race rivals ke saath poori. Imarat paani me: 0.
+- **Bhaar** (13 random chaurahe, triangles / draw calls): beech ka 0.66 M / 264 (pehle 0.58 M / 233), sabse bhaari 1.13 M / 412 (pehle 1.27 M / 428). Load utna hi. Asli phone par fps abhi nahi naapa.
+- Jaan-boojh kar: port ke ghaat par railing nahi (crane); door dakshin ka roshni wala kinara sirf tasveer hai.
+- Khula sawaal: 3 sunset me se default kaunsa (abhi 1).
 
 ### User ki pasand
 - Har design apna (original): koi asli brand, naam, logo, number plate ya kisi game ki nakal nahi. User ki photos sirf style ke liye; repo me nahi daalni.
