@@ -15,7 +15,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **Din-raat `sky.js`:** `LONG = 1800` second (din ~13.5 min, sunset aur raat ~16.5 min). **Barf:** `WEATHER`, shader, `uSnow`, sab hata diya; purane save me barf ho to saaf mausam.
 - **Naap (yahan, asli phone par NAHI):** CPU 4x dheema, sadak, median ms/frame pehle > ab: High 30.8 > 33.2, Medium 26.3 > 22.5, Low 27.2 > 23.5. Triangle (street, Low): 516k > 473k; draw call 296 > 269.
 - **Tests:** naye `tools/parked.cjs place` (12,000+ gaadi, 0 galat jagah), `tools/parked.cjs use N seed` (102 gaadiyan chala kar dekhi, sab chali), `tools/keep.cjs` (cycle, 30 minute, barf). Purane: water 0 (things, life, alarm), traffic 0 takkar, heli2 59/59, soak 0, walls camera 0, touch, phone, bay, world theek.
-- **Wapas jaane ke liye:** git tag `backup-before-parked-vehicles` (commit `47bdafd`), artifact version `1798190106-5eb8`.
+- **Wapas jaane ke liye:** git tag `backup-before-parked-vehicles` (commit `47bdafd`), artifact version `1798190106-5eb8` (ab live: `1798193470-8d80`).
 
 ## Lag aur raat ki imaratein (25 Dec 2026) – HO GAYA
 - **User ki maang:** (1) lag: asli wajah dhoondho, Low / Medium / High graphics auto-detect ke saath, phone par 45+ fps. (2) Raat me imaratein ek jaisi aur bindiyon wali thi: asli landmark jaise alag shape, crown, roshni; khidkiyan manzil aur kamron ke hisaab se. Asli logo nahi. Reference photo repo me nahi.
