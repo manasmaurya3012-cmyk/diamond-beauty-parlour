@@ -4,6 +4,17 @@ Last update: 25 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Lag aur raat ki imaratein (25 Dec 2026) – HO GAYA
+- **User ki maang:** (1) lag: asli wajah dhoondho, Low / Medium / High graphics auto-detect ke saath, phone par 45+ fps. (2) Raat me imaratein ek jaisi aur bindiyon wali thi: asli landmark jaise alag shape, crown, roshni; khidkiyan manzil aur kamron ke hisaab se. Asli logo nahi. Reference photo repo me nahi.
+- **Lag ki wajah:** texture memory 620 MB, 400+ draw call, har frame khadi cheezon ka data dobara bhejna, imarat ka ek jhatke me banna, aasman sabke neeche poora draw hona.
+- **`src/quality.js`:** `TIERS` low/med/high (picture size, msaa, shadow, bloom, log (people), gaadiyan, door-paas), shader me `QL` 0/1/2 (`rich(material)`), `guess()` = chip ka naam se level (phone par auto me High kabhi nahi, Low ya Medium), `Keeper` = 47 fps se kam par pehle chhoti picture, phir agla level, 56+ par wapas badi picture. Setting: Settings me sabse upar "Graphics" (save hoti hai).
+- **`src/squeeze.js`:** phone par texture graphics chip par hi ETC2 me pack (`&pack=1` / `0` se zabardasti). 620 MB > Medium 195, Low 163.
+- **Baaki:** `pools.js` sirf badla hua data bhejta hai; door ke log har 2-3 frame me hilte hain; `houses.js work()` imarat ko kai frame me banata hai; `arch.js geo2` door ki halki list (`g.keep = 1` = yeh tukda door se bhi rahe, mast/spire par zaroori); `glow.js` Low/Medium par door ki battiyan kam; aasman aur samundar aakhir me.
+- **`src/towers.js`:** 20 kism ke tower (`t_sun`, `t_clock`, `t_braced` ...). `crowns()` 58 m se oonchi imaraton ko baant-ta hai, padosi alag. Khidki `arch.js lits()`. `solid()` / `slope()` = gol, tikone, tirchhe tower ka thos hissa pattiyon me.
+- **Naap (yahan software renderer, asli phone par NAHI naapa):** CPU 4x dheema, sadak par, median ms/frame: pehle 36.1, ab High 36.5 / Medium 27.0 / Low 25.8. Frame ka drawing kaam (street): pehle 1318k triangle / 460 call; ab High 1176k / 409, Medium 963k / 388, Low 515k / 296. Poora frame avenue: 347 ms > 231 Medium > 145 Low.
+- **Tests:** water 0 (things, life, alarm); heli2 chhat 59/59; walls camera 0, body 2 (pehle bhi 2); solid city dikhe-par-thos-nahi 0.07% (pehle 0.00), adrishya 0.88% (pehle 0.21, zyada tar chhat ke kinare); traffic 0 takkar; bay, world, phone, touch, soak theek. `walls.cjs` ab aasman chhupa kar dekhta hai.
+- **Wapas jaane ke liye:** git tag `backup-before-lag-and-night-fix` (commit `8a3b2c5`), artifact version `1798172186-6f0e`.
+
 ## Port, dock aur factory, poora ilaka (25 Dec 2026) – HO GAYA
 - **User ki maang:** sirf bay, port, factory sudhaaro (naksha wahi, 45+ fps, asli logo nahi). Pehle ek dock section dikhaya, OK mila, phir baaki sab banaya. Reference photo repo me kabhi nahi.
 - **Files:** `yard.js` = kya kahan: `SHIPS` (2 quay par, 1 langar par), `HOME` (crane), `LOOPS` (truck ke 2 chakkar), `FENCE`, `PARK` (trailer), `LOTS` (10 factory plot: tank, pipe, lattice, chimney, gas ke gole, silo, flare, workshop), `DOCKING` (godaam ke darwaze). `portkit.js` = shapes; `portmat.js` = material; `port.js` = sab jodta aur chalata hai. Texture `assets/port/` (270 KB) `tools/port_tex.py` se. Naya plot = `LOTS` me ek line.
