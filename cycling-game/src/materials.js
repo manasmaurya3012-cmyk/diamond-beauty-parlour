@@ -11,8 +11,8 @@ export const shared = {
   uAmbR: { value: 1 }, uGridR: { value: 1 }, uGridBox: { value: new THREE.Vector4() },
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
   uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uWl: { value: null }, uWn: { value: null }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
-  // set by sky.js: light from the sky against the golden hour, mirror strength, how far the lamps are on, share of lit windows, wet, snowed over, below ground, how rough the sea is
-  uAmbK: { value: new THREE.Color(1, 1, 1) }, uEnvK: { value: 1 }, uNight: { value: 0 }, uLit: { value: .5 }, uRain: { value: 0 }, uSnow: { value: 0 }, uUnder: { value: 0 }, uSea: { value: .55 }, uLamp: { value: null }, uHp: { value: new THREE.Vector4() }, uHd: { value: new THREE.Vector3(0, -1, 0) }, uHc: { value: new THREE.Vector2(.979, .9945) }, uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e6, 0, 0)) },
+  // set by sky.js: light from the sky against the golden hour, mirror strength, how far the lamps are on, share of lit windows, wet, below ground, how rough the sea is
+  uAmbK: { value: new THREE.Color(1, 1, 1) }, uEnvK: { value: 1 }, uNight: { value: 0 }, uLit: { value: .5 }, uRain: { value: 0 }, uUnder: { value: 0 }, uSea: { value: .55 }, uLamp: { value: null }, uHp: { value: new THREE.Vector4() }, uHd: { value: new THREE.Vector3(0, -1, 0) }, uHc: { value: new THREE.Vector2(.979, .9945) }, uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e6, 0, 0)) },
 };
 
 // photographed surfaces, one per layer: 0 marble blocks, 1 cast stone, 2 weathered metal, 3 roofing, 4 canvas, 5 fine grain. Laid on in metres along the wall, so they fit together everywhere
@@ -45,9 +45,8 @@ const LIGHT = {
         bakedAmb = mix(bakedAmb, g0.rgb*g0.rgb*uGridR*(.52+.48*wn.y), gk); sunMask = mix(sunMask, g0.a * castBy(cityAt(vWp.xz).a, vWp.y + .35), gk); }`,
 };
 
-// rain darkens and polishes whatever faces up; snow settles on it
-const WEATHER = `if (uRain > .01 && vWp.y > -1. && gWn.y > .35) { float rk = uRain*smoothstep(.35, .9, gWn.y), rp = smoothstep(.36, .62, texture2D(uNoise, vWp.xz*.06 + .11).r); diffuseColor.rgb *= 1. - .38*rk; roughnessFactor = mix(roughnessFactor, mix(.34, .10, rp), rk*.85); normal = normalize(mix(normal, normalize(vNormal), rk*(.35 + .55*rp))); }
-  if (uSnow > .01 && vWp.y > -1. && gWn.y > .1) { float sq = texture2D(uNoise, vWp.xz*.11).r*.6 + texture2D(uNoise, vWp.xz*.53).r*.4, sk = smoothstep(.95 - uSnow*.80, 1.05 - uSnow*.45, gWn.y*.62 + sq*.5)*uSnow; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .77, .82), sk*.94); roughnessFactor = mix(roughnessFactor, .93, sk); metalnessFactor *= 1. - sk; normal = normalize(mix(normal, normalize(vNormal), sk*.6)); }`;
+// rain darkens and polishes whatever faces up
+const WEATHER = `if (uRain > .01 && vWp.y > -1. && gWn.y > .35) { float rk = uRain*smoothstep(.35, .9, gWn.y), rp = smoothstep(.36, .62, texture2D(uNoise, vWp.xz*.06 + .11).r); diffuseColor.rgb *= 1. - .38*rk; roughnessFactor = mix(roughnessFactor, mix(.34, .10, rp), rk*.85); normal = normalize(mix(normal, normalize(vNormal), rk*(.35 + .55*rp))); }`;
 const WETMIRROR = `if (uRain*uNight > .03 && gWn.y > .7 && vWp.y > -1.) { vec3 wv = vWp - cameraPosition; float wd = length(wv); wv /= wd; float wf = pow(1. - clamp(-wv.y, 0., 1.), 3.); reflectedLight.indirectSpecular += (lampAt(vWp.xz + wv.xz*5.) + lampAt(vWp.xz + wv.xz*11.)*.7)*uNight*uRain*(.05 + .55*wf)*smoothstep(.30, .60, texture2D(uNoise, vWp.xz*.06 + .11).r + .12); }`;
 export function bake(mat, mode, o = {}) {
   mat.onBeforeCompile = (s) => {
@@ -61,7 +60,7 @@ export function bake(mat, mode, o = {}) {
         #endif
         vWp = (modelMatrix * wp0).xyz;`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D uAmbTex, uSunTex, uGrid, uNoise; uniform float uAmbR, uGridR, uFill, uWet, uTime, uFogK, uEnvK, uRain, uSnow, uLit; uniform vec4 uGridBox; uniform vec3 uFogSun, uSunDir, uFogCol;
+      uniform sampler2D uAmbTex, uSunTex, uGrid, uNoise; uniform float uAmbR, uGridR, uFill, uWet, uTime, uFogK, uEnvK, uRain, uLit; uniform vec4 uGridBox; uniform vec3 uFogSun, uSunDir, uFogCol;
       varying vec3 vTint; varying vec3 vWp; ${mode === 'lm' ? 'varying vec2 vLm;' : mode === 'vc' ? 'varying vec4 vBake;' : ''}
       ${CITYLIGHT}
       vec3 bakedAmb; vec3 sunTint = vec3(1.); float sunMask; float gWet = 0.; ${o.pars || ''}`)

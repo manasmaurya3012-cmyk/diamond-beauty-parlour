@@ -2,7 +2,7 @@
 // How they ride is in moto.js. Seat, forks: a machine is posed with the numbers that came with its model.
 import * as THREE from 'three';
 import { bake, shared, COAT } from './materials.js';
-import { Pool, KV, KA, KP } from './pools.js';
+import { Pool, thin, KV, KA, KP } from './pools.js';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), U = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), R = new THREE.Quaternion(), M = new THREE.Matrix4(), N = new THREE.Matrix4(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 const HI = 2, NEAR = 12, PARTS = ['body', 'steer', 'lower', 'wf', 'arm', 'wr', 'stand', 'mirL', 'mirR'];
 // surfaces (uv.x of what is not painted): 1 cast metal, 2 vinyl, 3 rubber, 4 pipe blued by heat, 5 drilled disc, 6 lacquer, 7 lamp, 8 cooler, 9 carbon.
@@ -22,10 +22,10 @@ export function motoMaterial(map, mask, env, probe) {
     post: '{ float m = max(max(reflectedLight.directSpecular.r, reflectedLight.directSpecular.g), .001); reflectedLight.directSpecular *= min(1., (1.1 + .25*log(1. + m))/m); } if (kC > .01 || kL) ' + COAT('(kL ? .6 : kC*(.45 + .55*smoothstep(.02, .10, dot(diffuseColor.rgb, vec3(.33)))))*(.25 + .75*clamp(dot(bakedAmb, vec3(.33))*4., 0., 1.))', '.05') + ` if (kL) { float on = 0.; vec3 e = kc; if (kc.b > .8) { on = vI.x > .55 ? step(1.5, vI.y)*step(.35, fract(uTime*7.3))*.3 : vMapUv.y > .8 ? step(1.5, vI.y)*7. : step(.5, vI.y)*2.4; e = vec3(1., .97, .90); } else if (kc.g > .2) { float s = vI.z > 1.5 ? 1. : step(.5, vI.z*sign(vWs)); on = s*step(fract(uTime*1.5), .5)*4.; e = vec3(1., .36, .02); } else { on = step(.5, vI.y)*.9 + step(.5, vI.w)*3.; e = vec3(1., .04, .02); } totalEmissiveRadiance += e*on; }`.replace('vWs', 'vO.x') });
 }
 export class MotoLook {
-  constructor(scene, T, name, env, probe) {
+  constructor(scene, T, name, env, probe, far) {
     const G = T[name + '_g'], g = (n) => { const m = G.getObjectByName(n), a = m.geometry.clone(), p = a.attributes.position, f = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { f[i * 3] = p.getX(i) * m.scale.x + m.position.x; f[i * 3 + 1] = p.getY(i) * m.scale.x + m.position.y; f[i * 3 + 2] = p.getZ(i) * m.scale.x + m.position.z; } a.setAttribute('position', new THREE.BufferAttribute(f, 3)); return a; };
     const D = this.D = G.getObjectByName('body').userData, mat = motoMaterial(T[name], T[name + '_m'], env, probe), o = { shadow: true, receive: true }; this.at = {}; for (const n of ['glass', ...PARTS]) this.at[n] = G.getObjectByName(n).userData.at; this.pool = {}; for (const n of PARTS) this.pool[n] = new Pool(scene, g(n), mat, HI, o);
-    this.pool.shock = new Pool(scene, g('shock'), mat, HI * 2, o); this.pool.link = new Pool(scene, g('link'), mat, HI * 130, {}); this.pool.lo = new Pool(scene, g('lo'), mat, 16, o);
+    this.pool.shock = new Pool(scene, g('shock'), mat, HI * 2, o); this.pool.link = new Pool(scene, g('link'), mat, HI * 130, {}); { const lo = g('lo'); this.pool.lo = new Pool(scene, lo, mat, 14, o); this.pool.far = new Pool(scene, thin(lo, far), mat, 60, {}); this.flat = lo; }
     this.pool.glass = new Pool(scene, g('glass'), bake(new THREE.MeshStandardMaterial({ color: 0x090b0c, roughness: .05, envMap: env, envMapIntensity: .6, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), 'dyn', { key: 'mglass' + (D.smoke || ''), tint: false, sky: false, uniforms: { uProbe: { value: probe } }, pars: 'uniform sampler2D uProbe;', post: COAT('(.35 + .65*clamp(dot(bakedAmb, vec3(.33))*4., 0., 1.))', '.06') + ` diffuseColor.a = ${(D.smoke || .06).toFixed(2)} + .5*pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 4.);` }), HI, { order: 5 });
     this.r = D.r; this.st = D.st; this.axis = new THREE.Vector3(0, Math.cos(D.rake), Math.sin(D.rake)); this.lever = Math.hypot(D.axle[2] - D.pivot[2], D.axle[1] - D.pivot[1]); const [len, n, x, P] = D.chain; this.ch = { len, n, x, P, s: [0] }; for (let i = 1; i < P.length; i++) this.ch.s.push(this.ch.s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
   }
@@ -39,8 +39,8 @@ export class MotoLook {
   }
   begin() { for (const k in this.pool) this.pool[k].begin(); this.n = 0; }
   // near machines in full, the others as one plain piece
-  put(m, d, e) {
-    const x = m.mx, p = this.pool; if (this.n >= HI || d > NEAR && !m.on) { p.lo.put(x.body.elements, 0, ...e); return; } this.n++;
+  put(m, d, lod, e) {
+    const x = m.mx, p = this.pool; if (this.n >= HI || d > NEAR && !m.on) { (d < 24 * lod || m.on ? p.lo : p.far).put(x.body.elements, 0, ...e); return; } this.n++;
     for (const n of PARTS) { if (n === 'mirL' && m.lost > 0 || n === 'mirR' && m.lost > 1) continue; p[n].put(x[n].elements, 0, ...e); } p.glass.put(x.glass.elements, 0, 0, 0, 0, 0); for (let i = 0; i < this.D.shockN; i++) p.shock.put(x['shock' + i].elements, 0, ...e);
     const C = this.ch, P = C.P, l = C.len / C.n, o = ((m.spin * this.D.sprocket) % l + l) % l, T = this.D.pivot; let i = 1; for (let k = 0; k < C.n; k++) { const u = k * l + o; while (i < P.length - 1 && C.s[i] < u) i++; const a = P[i - 1], b = P[i], f = (u - C.s[i - 1]) / (C.s[i] - C.s[i - 1]), y = b[0] - a[0], z = b[1] - a[1], q = Math.hypot(y, z) || 1, cy = y / q, cz = z / q; M.set(1, 0, 0, C.x, 0, -cz, -cy, a[0] + y * f - T[1], 0, cy, -cz, a[1] + z * f - T[2], 0, 0, 0, 1).premultiply(x.arm); p.link.put(M.elements, 0, 0, 0, 0, 0); }
   }

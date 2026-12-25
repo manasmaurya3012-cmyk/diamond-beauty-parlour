@@ -40,25 +40,26 @@ export const DUSKS = [
   { name: 'Violet harbour', c: [[.54, .028, .080], [.70, .175, .100], [.35, .165, .310], [.128, .104, .370], [.036, .056, .310]], fog: [.044, .025, .066], sun: [.34, .090, .085], cl: [.52, .19, .24], cs: [.10, .055, .13], cover: .19 },
   { name: 'Golden rose', c: [[1.05, .34, .060], [1.15, .52, .130], [.66, .22, .165], [.24, .085, .175], [.050, .034, .130]], fog: [.170, .095, .130], sun: [.68, .270, .105], cl: [1.0, .40, .22], cs: [.15, .070, .12], cover: .47 },
   { name: 'Ember blue', c: [[.72, .070, .030], [.80, .190, .055], [.26, .090, .150], [.050, .050, .170], [.010, .020, .090]], fog: [.075, .062, .135], sun: [.40, .105, .070], cl: [.42, .11, .13], cs: [.050, .036, .10], cover: .22 }];
-export const WEATHER = { clear: { cover: .40, sun: 1, fog: 1, rain: 0, snow: 0, sea: .55, dark: 0 }, cloudy: { cover: .68, sun: .55, fog: 1.6, rain: 0, snow: 0, sea: .8, dark: .35 }, rain: { cover: .95, sun: .07, fog: 5, rain: 1, snow: 0, sea: 1.25, dark: .85 }, fog: { cover: .72, sun: .16, fog: 34, rain: 0, snow: 0, sea: .3, dark: .55 }, snow: { cover: .92, sun: .14, fog: 7, rain: 0, snow: 1, sea: .6, dark: .55 } };
+export const WEATHER = { clear: { cover: .40, sun: 1, fog: 1, rain: 0, sea: .55, dark: 0 }, cloudy: { cover: .68, sun: .55, fog: 1.6, rain: 0, sea: .8, dark: .35 }, rain: { cover: .95, sun: .07, fog: 5, rain: 1, sea: 1.25, dark: .85 }, fog: { cover: .72, sun: .16, fog: 34, rain: 0, sea: .3, dark: .55 } };
 // the moon comes up in the east at RISE, crosses the southern sky and goes down in the west at SET (hours, past midnight = 24 and up)
 const DC = C(), RISE = 18.2, SET = 30.1;
-// one full day lasts 8 real minutes: 4 for the day with the sunrise, 4 for the night with the sunset
+// one full day, light and dark together, lasts 30 real minutes: about 13 1/2 for the day with the sunrise, 16 1/2 for the sunset and the night
 const DAWN = 5.2, DUSK = 17.6; // the sunset itself takes its time: from 18:20 to 20:00 the clock runs at two fifths
-export const pace = (h) => (h > 18.33 && h < 20 ? .4 : 1) * (h >= DAWN && h < DUSK ? DUSK - DAWN : 24 - DUSK + DAWN) / 240;
+const LONG = 1800, SLOW = [18.33, 20, .4], DARK = 24 - DUSK + DAWN, HALF = LONG / (2 + (SLOW[1] - SLOW[0]) * (1 / SLOW[2] - 1) / DARK);      // seconds; HALF: the day, and the night without the longer sunset
+export const pace = (h) => (h > SLOW[0] && h < SLOW[1] ? SLOW[2] : 1) * (h >= DAWN && h < DUSK ? DUSK - DAWN : DARK) / HALF;
 export class Sky {
   constructor(scene, tex) {
-    skyU.uCloudT.value = tex.clouds; this.hour = 17; this.kind = 'clear'; this.w = { ...WEATHER.clear }; this.dusk = 0; this.wet = this.white = 0; this.night = 0; this.expo = 1; this.sunK = C(1, .7, .42); this.flash = 0; this.next = 5; this.haze = U(0);
+    skyU.uCloudT.value = tex.clouds; this.hour = 17; this.kind = 'clear'; this.w = { ...WEATHER.clear }; this.dusk = 0; this.wet = this.night = 0; this.expo = 1; this.sunK = C(1, .7, .42); this.flash = 0; this.next = 5; this.haze = U(0);
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), rich(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { ...shared, uHaze: this.haze }, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); gl_Position.z = gl_Position.w*.9999999; }', fragmentShader: FRAG }))); this.dome.renderOrder = 2;      /* after the city: what stands in front of the sky saves its cost */  this.dome.frustumCulled = false; this.dome.userData.sea = 'air', scene.add(this.dome); this.fall(scene); this.set(17);
   }
-  // rain and snow: one box of drops that travels with the camera
+  // rain: one box of drops that travels with the camera
   fall(scene) {
     const n = 2600, g = new THREE.InstancedBufferGeometry(), r = new Float32Array(n * 4); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); let s = 5; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n * 4; i++) r[i] = R(); g.setAttribute('a', new THREE.InstancedBufferAttribute(r, 4)); this.fg = g; this.n = n;
-    this.fu = { ...shared, uSnowy: U(0), uC: U(C()), uVel: U(new THREE.Vector3()) };
-    this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: this.fu, vertexShader: `attribute vec4 a; varying float vA; varying vec2 vU; uniform float uTime, uSnowy; uniform vec3 uVel;
-      void main(){ vec3 B = vec3(30., 17., 30.); float sp = mix(15., 1.5, uSnowy)*(.8 + .4*a.w); vec3 p = a.xyz*B; p.y -= uTime*sp; p.xz += uTime*mix(1.6, .5, uSnowy)*vec2(1., .35); if (uSnowy > .5) p.xz += .35*vec2(sin(uTime*1.3 + a.w*40.), cos(uTime*1.1 + a.w*31.)); vec3 o = cameraPosition - B*vec3(.5, .42, .5); p = o + mod(p - o, B); vec3 v = p - cameraPosition; float d = length(v);
-        vec3 dir = normalize(vec3(1.6, -sp, .56) - uVel*mix(.75, .0, uSnowy)), side = normalize(cross(dir, v)); vec3 q; if (uSnowy > .5) { vec3 rt = normalize(cross(vec3(0., 1., 0.), v)), up = normalize(cross(v, rt)); float s = .011 + .012*a.w; q = p + rt*position.x*s + up*(position.y*2. - 1.)*s; } else q = p + side*position.x*(.0045 + d*.00045) - dir*position.y*(.40 + .35*a.w); vU = vec2(position.x, position.y*2. - 1.); vA = smoothstep(.6, 1.6, d)*(1. - smoothstep(9., 16., d)); gl_Position = projectionMatrix*viewMatrix*vec4(q, 1.); }`,
-      fragmentShader: 'varying float vA; varying vec2 vU; uniform float uSnowy; uniform vec3 uC; void main(){ float k = uSnowy > .5 ? smoothstep(1., .3, length(vU)) : (1. - abs(vU.x))*(1. - vU.y*vU.y); gl_FragColor = vec4(uC, k*vA*mix(.30, .85, uSnowy)); }' })); this.drops.frustumCulled = false; this.drops.renderOrder = 8; this.drops.visible = false; this.drops.userData.sea = 'air', scene.add(this.drops);
+    this.fu = { ...shared, uC: U(C()), uVel: U(new THREE.Vector3()) };
+    this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: this.fu, vertexShader: `attribute vec4 a; varying float vA; varying vec2 vU; uniform float uTime; uniform vec3 uVel;
+      void main(){ vec3 B = vec3(30., 17., 30.); float sp = 15.*(.8 + .4*a.w); vec3 p = a.xyz*B; p.y -= uTime*sp; p.xz += uTime*1.6*vec2(1., .35); vec3 o = cameraPosition - B*vec3(.5, .42, .5); p = o + mod(p - o, B); vec3 v = p - cameraPosition; float d = length(v);
+        vec3 dir = normalize(vec3(1.6, -sp, .56) - uVel*.75), side = normalize(cross(dir, v)); vec3 q = p + side*position.x*(.0045 + d*.00045) - dir*position.y*(.40 + .35*a.w); vU = vec2(position.x, position.y*2. - 1.); vA = smoothstep(.6, 1.6, d)*(1. - smoothstep(9., 16., d)); gl_Position = projectionMatrix*viewMatrix*vec4(q, 1.); }`,
+      fragmentShader: 'varying float vA; varying vec2 vU; uniform vec3 uC; void main(){ float k = (1. - abs(vU.x))*(1. - vU.y*vU.y); gl_FragColor = vec4(uC, k*vA*.30); }' })); this.drops.frustumCulled = false; this.drops.renderOrder = 8; this.drops.visible = false; this.drops.userData.sea = 'air', scene.add(this.drops);
   }
   // everything that depends on the clock and the weather
   set(h) {
@@ -72,14 +73,14 @@ export class Sky {
   }
   weather(k) { if (WEATHER[k]) this.kind = k; }
   // what comes next, and for how many seconds: mostly clear, and always clear or cloudy between two kinds of bad weather
-  static next(k, r = Math.random(), s = Math.random()) { const n = k === 'clear' ? (r < .34 ? 'cloudy' : r < .62 ? 'rain' : r < .82 ? 'fog' : 'snow') : k === 'cloudy' ? (r < .25 ? 'rain' : 'clear') : r < .85 ? 'clear' : 'cloudy'; return [n, n === 'clear' ? 150 + s * 130 : 55 + s * 45]; }
+  static next(k, r = Math.random(), s = Math.random()) { const n = k === 'clear' ? (r < .42 ? 'cloudy' : r < .76 ? 'rain' : 'fog') : k === 'cloudy' ? (r < .25 ? 'rain' : 'clear') : r < .85 ? 'clear' : 'cloudy'; return [n, n === 'clear' ? 150 + s * 130 : 55 + s * 45]; }
   update(dt, cam, vel, cycle) {      // cycle: does the clock run
-    const t = WEATHER[this.kind], w = this.w; let ch = 0; const wetNow = Math.max(w.rain, w.snow);
+    const t = WEATHER[this.kind], w = this.w; let ch = 0; const wetNow = w.rain;
     // the clouds gather first, then it starts to fall; at the end it stops falling first, then the sky opens
-    for (const k in w) { const fall = k === 'rain' || k === 'snow', to = fall && t[k] && (w.cover < .84 || w[k === 'rain' ? 'snow' : 'rain'] > .03) ? 0 : t[k], d = to - w[k]; if (Math.abs(d) < .002) { w[k] = to; continue; } const q = 1 - Math.exp(-dt * (fall ? .16 : wetNow > .25 && t.cover < w.cover ? .02 : .10)); if (k === 'fog') w.fog *= (to / w.fog) ** q; else w[k] += d * q; ch = 1; }
+    for (const k in w) { const fall = k === 'rain', to = fall && t[k] && w.cover < .84 ? 0 : t[k], d = to - w[k]; if (Math.abs(d) < .002) { w[k] = to; continue; } const q = 1 - Math.exp(-dt * (fall ? .16 : wetNow > .25 && t.cover < w.cover ? .02 : .10)); if (k === 'fog') w.fog *= (to / w.fog) ** q; else w[k] += d * q; ch = 1; }
     if (cycle) { this.hour += pace(this.hour) * dt; ch = 1; } if (ch) this.set(this.hour);
-    this.wet += ((w.rain > .3 ? 1 : 0) - this.wet) * (1 - Math.exp(-dt * (w.rain > .3 ? .22 : .035))); this.white += ((w.snow > .4 ? 1 : 0) - this.white) * (1 - Math.exp(-dt * (w.snow > .4 ? .09 : .06))); shared.uRain.value = this.wet; shared.uSnow.value = this.white; shared.uSea.value = w.sea;
-    this.dome.position.copy(cam.position); const f = Math.max(w.rain, w.snow), on = f > .04 && !shared.uUnder.value; this.drops.visible = on; if (on) { this.fg.instanceCount = Math.round(this.n * Math.min(1, f) * (this.lite ? .45 : 1)); this.fu.uSnowy.value = w.snow > w.rain ? 1 : 0; const l = shared.uFogCol.value; this.fu.uC.value.setRGB(l.r * 1.5 + .05, l.g * 1.5 + .05, l.b * 1.5 + .055); this.fu.uVel.value.lerp(vel, Math.min(1, dt * 4)); }
+    this.wet += ((w.rain > .3 ? 1 : 0) - this.wet) * (1 - Math.exp(-dt * (w.rain > .3 ? .22 : .035))); shared.uRain.value = this.wet; shared.uSea.value = w.sea;
+    this.dome.position.copy(cam.position); const f = w.rain, on = f > .04 && !shared.uUnder.value; this.drops.visible = on; if (on) { this.fg.instanceCount = Math.round(this.n * Math.min(1, f) * (this.lite ? .45 : 1)); const l = shared.uFogCol.value; this.fu.uC.value.setRGB(l.r * 1.5 + .05, l.g * 1.5 + .05, l.b * 1.5 + .055); this.fu.uVel.value.lerp(vel, Math.min(1, dt * 4)); }
     // lightning, only in rain
     if (w.rain > .8) { this.next -= dt; if (this.next < 0) { this.next = 9 + Math.random() * 22; this.flash = 1; this.thunder = this.thunderAt = .3 + Math.random() * 3; } } this.flash *= Math.exp(-dt * 7); shared.uFlash.value = this.flash > .02 ? this.flash * (.6 + .4 * Math.sin(this.next * 90)) * .5 : 0;
   }

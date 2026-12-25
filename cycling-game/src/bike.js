@@ -16,7 +16,7 @@ export class Bike {
       alu: M({ color: 0xc4c6c8, metalness: 1, roughness: .28, ...V }), plastic: M({ color: 0x1b1c1f, roughness: .52, ...V }), rubber: M({ color: 0x151516, roughness: .86, ...V }), basket: M({ color: 0x27304a, roughness: .55, side: THREE.DoubleSide, ...V }), brass: M({ color: 0xd9a441, metalness: 1, roughness: .17, ...V }),
       cable: M({ color: 0x0c0c0d, roughness: .4, ...V }), paint: M({ color: 0x8f969b, roughness: .32, metalness: .35, ...V }), lamp: M({ color: 0xffffff, emissive: 0xfff2d8, emissiveIntensity: 1.2 }), tyre: M({ color: 0x121212, roughness: .9 }), screen: new THREE.MeshBasicMaterial({ map: this.scr, toneMapped: false, color: 0xd8d8d8 }),
     };
-    const plain = {}; this.parts = {};
+    mats.paint.userData.paint = 1;  const plain = {}; this.parts = {};
     for (const n of ['steer', 'frame', 'wheelF', 'wheelR', 'crank']) {
       const o = A.bike.getObjectByName(n); this.parts[n] = o; const pos = o.position.clone(); o.userData.pos = pos; this.body.add(o);
       o.traverse((c) => { if (!c.isMesh) return; const nm0 = c.material.name; let m = mats[nm0] || mats.plastic; if (!c.geometry.attributes.color && m.vertexColors) { m = plain[c.material.name] ||= (() => { const q = m.clone(); q.vertexColors = false; return bake(q, 'dyn', { tint: false, key: 'bkp' }); })(); } c.material = m; c.castShadow = !/basket/.test(nm0); c.receiveShadow = c.material !== mats.screen; });
@@ -29,7 +29,7 @@ export class Bike {
     // pedals turn on their own axles, so a foot can stay level on them
     this.pedal = {}; this.tilt = { L: 0, R: 0 }; this.fd = 1; this.footSide = this.side = 1; const cr = this.parts.crank, old = cr.isMesh ? null : cr.children.find((c) => c.isMesh && Math.abs((c.geometry.computeBoundingBox(), c.geometry.boundingBox.max.x)) > .15);
     if (old) { const g = old.geometry.index ? old.geometry.toNonIndexed() : old.geometry; for (const [s, q] of [['L', -1], ['R', 1]]) { const h = new THREE.BufferGeometry(), at = g.attributes, keep = []; for (let i = 0; i < at.position.count; i += 3) if (at.position.getX(i) * q > 0) keep.push(i, i + 1, i + 2); for (const k in at) { const a = at[k], b = new Float32Array(keep.length * a.itemSize); keep.forEach((i, j) => { for (let c = 0; c < a.itemSize; c++) b[j * a.itemSize + c] = a.getComponent(i, c); }); h.setAttribute(k, new THREE.BufferAttribute(b, a.itemSize)); } h.translate(-q * .13, q * .165, 0); const m = new THREE.Mesh(h, old.material); m.castShadow = m.receiveShadow = true; const G = new THREE.Group(); G.add(m); this.body.add(G); this.pedal[s] = G; } old.visible = false; }
-    this.reset(); this.t = 0; this.draw(0);
+    this.paints = [mats.paint, plain.paint].filter(Boolean); this.reset(); this.t = 0; this.draw(0);
   }
   // on: somebody rides it. Otherwise it leans on its stand
   ride_(on) { this.on = on; this.hands.visible = false; this.fd = 1; if (!on) { this.v = this.st = this.k = this.w = this.wv = this.ped = this.brk = this.cad = 0; this.turn.set(0); this.lean2.set(0); this.fork.set(0); this.idle(); this.draw(0); } }

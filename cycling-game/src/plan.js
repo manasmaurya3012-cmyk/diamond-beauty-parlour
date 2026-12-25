@@ -1,5 +1,6 @@
 // The city as data: streets, blocks, buildings, trees, lamps, parked cars. No graphics in here, so the map, the physics and the tools all read the same plan.
 // Metres. x = east, y = north (three.js z is -y). The hand-built brick street keeps its place on x = 0, y -26..361.
+import { clearing, settle } from './parking.js';
 import { stations } from './line.js';
 import { FAC } from './facades.js';
 import * as FAR from './far.js';
@@ -125,7 +126,7 @@ export function plan() {
   { const ph = .15; P.nodes[id['5,6']].light = ph; P.signals.push({ x: -10.4, y: 402.6, yaw: 0, axis: 1, ph, arm: 11 }, { x: 16.4, y: 392, yaw: 0, axis: 1, ph, arm: 9 }, { x: 16, y: 362.6, yaw: Math.PI, axis: 1, ph, arm: 8, flip: 1 }, { x: -39.4, y: 382, yaw: 0, axis: 1, ph, arm: 9, flip: 1 }, { x: -9.6, y: 530.4, yaw: 0, axis: 1, ph: .5, arm: 9 }); }
   // paler stone bands in the square
   { const c = [0, -108], ring = (r, w) => { for (let k = 0; k < 40; k++) { const a = k / 40 * 6.2832, b = (k + 1) / 40 * 6.2832, p = (r, t) => [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]; P.marks.push([p(r, a), p(r + w, a), p(r + w, b), p(r, b), 4]); } }; ring(13, .9); ring(20.5, 1.3); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + .26, u = [Math.cos(a), Math.sin(a)]; line([c[0] + u[0] * 14, c[1] + u[1] * 14], [c[0] + u[0] * 20.5, c[1] + u[1] * 20.5], .7, 4); } for (const x of [-8.6, 8.6]) line([x, -64], [x, -97], 1.0, 4); }
-  for (const [y, k, s] of [[392, 1, .3], [399, 0, .1], [408, 3, .5], [415, 4, .2], [424, 2, .7], [436, 1, .9]]) P.cars.push([-36.8, y, 0, k, s]); P.cars.push([-20.6, 405, .2, 1, .02], [-28.6, 398, -.16, 1, .02], [-31.5, 411, -.06, 0, .02], [-28.4, 446, -.02, 3, .5], [-6.2, 462, 0, 4, .3], [12.9, 412, 0, 4, .6], [12.9, 428, 0, 0, .1], [12.9, 437, 0, 1, .8]);
+  for (const [y, k, s] of [[392, 1, .3], [399, 0, .1], [408, 3, .5], [415, 4, .2], [424, 2, .7], [436, 1, .9]]) P.cars.push([-36.8, y, 0, k, s]); P.cars.push([12.9, 412, 0, 4, .6], [12.9, 428, 0, 0, .1], [12.9, 437, 0, 1, .8]);
   // main avenue: green cycle lane and lane lines like the photo
   for (let y = 384; y < 398; y += 3.2) P.marks.push([[-.9, y], [1.3, y], [1.3, y + 1.6], [-.9, y + 1.6], 2]); q(-.9, 398, 1.3, 532, 2); for (const x of [-1.05, 1.45]) dash([x, 384], [x, 532], .14, 0, 1.4, 1.6); q(-.9, 562, 1.3, 632, 2); for (const x of [-4.8, 5.2, 9.6]) dash([x, 404], [x, 530], .13, 0); for (const x of [-4.8, 5.2, 9.6]) dash([x, 564], [x, 630], .13, 0); line([-2.3, 370.5], [-9.7, 387], .24, 0); line([-4.3, 371.6], [-9.6, 383], .24, 0); line([-9.6, 383], [-17, 391], .24, 0); line([-26.6, 430], [-17, 391], .24, 0); line([-37.4, 388], [-24, 372], .22, 0); line([-31.8, 400], [-29.6, 384], .2, 0); dash([-32, 404], [-32, 530], .13, 0); for (let k = 0; k < 18; k++) q(-8.1 + k * 1.24, 535.5, -7.5 + k * 1.24, 539, 0); for (const [x, y] of [[-20, 379], [-7.9, 383], [.2, 420], [.2, 480]]) P.marks.push([[x - .9, y], [x + .9, y], [x + .9, y + 2.2], [x - .9, y + 2.2], 3]);
   const off = (n, e, d) => n.ring === 2 ? 0 : (e.v === 1 ? n.b : e.v === 0 ? n.a : Math.max(n.a, n.b)) + d;
@@ -133,9 +134,9 @@ export function plan() {
     own = e.old ? null : (P.bayR ||= rng(41)); const a = P.nodes[e.a], b = P.nodes[e.b]; if (e.quiet || e.deck || (a.i === 5 && b.i === 5 && a.y === 372)) continue; const old = !e.v && (a.j === 4 || a.j === 5) && Math.min(Math.abs(a.x), Math.abs(b.x)) < 1;
     const f0 = off(a, e, 6), f1 = off(b, e, 6), len = e.l - f0 - f1, p = [a.x + e.ux * f0, a.y + e.uy * f0], r = [b.x - e.ux * f1, b.y - e.uy * f1], at = (t, s, d) => [p[0] + e.ux * t + e.uy * s * d, p[1] + e.uy * t - e.ux * s * d], yaw = Math.atan2(-e.ux, e.uy); if (len < 1) continue;
     for (const o of [-.12, .12]) line(at(0, 1, o), at(len, 1, o), .1, 1); if (e.w > 6) for (const s of [-1, 1]) dash(at(0, s, e.w - 2.3), at(len, s, e.w - 2.3), .1, 0, 1.2, 4.5);
-    // parked cars, trees, lamps, bins on both kerbs
+    // trees, lamps, bins on both kerbs. Parked cars come from parking.js; the dice they once took are still rolled, so that the trees stay where they are
     for (const s of [-1, 1]) {
-      if (e.w >= 4.9) { let t = U(4, 9); while (t < len - (b.ring === 2 ? 3 : 7)) { if (R() < .72) { const k = R(), [x, y] = at(t, s, e.w - 1.12); P.cars.push([x, y, s > 0 ? yaw : yaw + Math.PI, k < .3 ? 0 : k < .55 ? 1 : k < .72 ? 2 : k < .84 ? 3 : 4, R()]); } t += U(7.0, 9.8); } }
+      if (e.w >= 4.9) { let t = U(4, 9); while (t < len - (b.ring === 2 ? 3 : 7)) { if (R() < .72) { R(); R(); } t += U(7.0, 9.8); } }
       const ok = (x, y) => !(e.v && a.i === 5 && y > 370 && y < 545); let k = R() * 3 | 0; for (let t = 2; t < len - 1; t += U(8, 11)) { const [x, y] = at(t, s, e.w + .95); if (!ok(x, y) && x < 0) continue; k++; if (old && Math.abs(x) < 24) continue; if (k % 3 === 0) P.lamps.push([x, y, 1, Math.atan2(e.ux * s, -e.uy * s)]); else if (R() < .78) P.trees.push([x, y, R() * 3 | 0, U(.75, 1.05), R(), 1]); else P.props.push([pick(['can', 'hydrant', 'can', 'box']), x, y, 0]); }
     }
   }
@@ -145,10 +146,10 @@ export function plan() {
   for (const [x, y, a] of [[4.6, -99, 2], [5.4, -98.6, 5], [6.6, -103.5, .3], [7.5, -101, 3], [8.6, -104.4, .1], [3.2, -92, 3], [9.4, -98, 1], [6.2, -93, 3.4], [-4.2, -94, 3], [-6, -90, .4], [-7.5, -91, 5], [10.6, -94, 2.2]]) P.stands.push([x, y, a]);
   P.stands = P.stands.filter(([x, y], i) => Math.hypot(x - P.arch.x, y - P.arch.y) > 13 && !P.lamps.some((l) => Math.hypot(l[0] - x, l[1] - y) < .7) && !P.stands.slice(0, i).some((q) => Math.hypot(q[0] - x, q[1] - y) < .8));
   stations(P); { const inn = (r, x, y, e = 0) => x > r[0] - e && x < r[2] + e && y > r[1] - e && y < r[3] + e, no = (x, y) => !P.wells.some((w) => inn(w.r, x, y, .7) || inn(w.pad, x, y, 1.5)); P.marks = P.marks.filter((m) => { const x = (m[0][0] + m[2][0]) / 2, y = (m[0][1] + m[2][1]) / 2; return !P.wells.some((w) => inn(w.r, x, y, .1)); }); P.trees = P.trees.filter(([x, y]) => no(x, y)); P.lamps = P.lamps.filter(([x, y]) => no(x, y)); P.props = P.props.filter(([, x, y]) => no(x, y)); P.stands = P.stands.filter(([x, y]) => no(x, y)); }
-  lane(P);
+  lane(P); clearing(P);
   // nothing may stand in a road mouth, on a drive-in or in front of the arch
   const g = ground(P), up = (x, y) => g(x, y) > .1 && !P.clear.some((c) => Math.hypot(c[0] - x, c[1] - y) < c[2]); P.trees = P.trees.filter(([x, y, , , , st]) => up(x, y) && !(st && Math.abs(x) < 17 && y > -60 && y < -36)); P.lamps = P.lamps.filter(([x, y]) => up(x, y) && !(Math.abs(x) < 9 && y > -60 && y < -36)); P.props = P.props.filter(([, x, y]) => up(x, y)); P.stands = P.stands.filter(([x, y]) => up(x, y));
-  P.cars = P.cars.filter(([x, y, yaw]) => { const s = Math.sin(yaw), c = Math.cos(yaw); return ![[-2.5, -.8], [2.5, -.8], [-2.5, .8], [2.5, .8], [0, 0]].some(([f, d]) => g(x - s * f + c * d, y + c * f + s * d) > .02) && !P.nodes.some((n) => n.ring < 2 && Math.abs(n.x - x) < n.a + 6 && Math.abs(n.y - y) < n.b + 6); }); P.cars.push(...P.lot.map(([x, y, yaw, k, s]) => [x, y, yaw, k, s, 1]));
+  P.cars = P.cars.filter(([x, y, yaw]) => { const s = Math.sin(yaw), c = Math.cos(yaw); return ![[-2.5, -.8], [2.5, -.8], [-2.5, .8], [2.5, .8], [0, 0]].some(([f, d]) => g(x - s * f + c * d, y + c * f + s * d) > .02) && !P.nodes.some((n) => n.ring < 2 && Math.abs(n.x - x) < n.a + 6 && Math.abs(n.y - y) < n.b + 6); }); P.cars.push(...P.lot.map(([x, y, yaw, k, s]) => [x, y, yaw, k, s, 1])); settle(P, g, [], P.cars.slice());
   gatePlan(P); return P;
 }
 // ground height; the kerb is a short ramp so wheels can climb it. A pavement may be cut into several pieces: only its outer edges (e) are kerbs

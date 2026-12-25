@@ -4,6 +4,19 @@ Last update: 25 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Khadi gaadiyan, cycle, din-raat, barf (25 Dec 2026) – HO GAYA
+- **User ki maang (9 baatein):** cycle saath na aaye, wahi rahe jahan chhodi; spawn wala group (3 bike, scooter, car) hatao; gaadiyan poore map par parking lot aur sadak kinare, kabhi lane / footpath / deewar / paani me nahi; bahut zyada (normal car sabse zyada, bike, scooter, cycle, taxi, van, bus); 7 detail wali cars zyada tar airport par; oonchi imaraton ke paas zyada scooter; sab chalne layak, sirf paas wali load; ek din-raat = 30 asli minute; barf bilkul nahi.
+- **`src/lots.js`** (123 parking lot, data) `tools/lots.cjs` se bana (map badle to dobara chalao). **`src/parking.js`**: `clearing(P)` ghaas/ped/lamp hataata hai, `settle(P)` gaadiyan rakhta hai > `P.cars`, `P.bikes`, `P.cycles`, `P.parks`. `CAR` / `W` = kis kism ki kitni, `quiet` = sadak kinara kitna bhara, `high()` = oonchi imarat (60 m+), `luxe()` = 7 detail wali cars (30 airport par, 8 baaki jagah). `city.js` lot ka asphalt aur lines banata hai (`M.lot`), `map.js` naksha par.
+- **Ginti:** lagbhag 8,800 car/van/bus/truck, 3,600 bike aur scooter, 1,300 cycle (pehle 6,700 car, 20 ke aas-paas bike, 1 cycle).
+- **Lag na ho:** `cars.hood`, `motos.near`, `cycles.near` = sirf paas wali gaadiyan har frame dekhi jaati hain (15-20 m chalne par list nayi). Bike, scooter, cycle ki door ki halki shape `assets/bikefar.json` (`tools/bikefar.cjs`). 25-30 m ke bahar takraav band.
+- **`src/cycles.js`:** ek hi asli cycle (`bike.js`) hai, baaki tasveer (instances). Kisi par baitho to `take()` dono ki jagah badal deta hai, isliye har cycle wahi rehti hai jahan chhodi. `main.js go()` ab cycle ko nahi hilata. Jagah save hoti hai (`s.bike`). Nayi game me cycle shuru ki gali me 44 m aage baayein.
+- **`walk.js squeeze()`:** kataar me khadi do-pahiya par peeche se jaakar baithta hai.
+- **Shuru ki gali:** hatayi 2 cars ki pakki parchhai `lm_sun.webp` / `lm_amb.webp` se mitayi.
+- **Din-raat `sky.js`:** `LONG = 1800` second (din ~13.5 min, sunset aur raat ~16.5 min). **Barf:** `WEATHER`, shader, `uSnow`, sab hata diya; purane save me barf ho to saaf mausam.
+- **Naap (yahan, asli phone par NAHI):** CPU 4x dheema, sadak, median ms/frame pehle > ab: High 30.8 > 33.2, Medium 26.3 > 22.5, Low 27.2 > 23.5. Triangle (street, Low): 516k > 473k; draw call 296 > 269.
+- **Tests:** naye `tools/parked.cjs place` (12,000+ gaadi, 0 galat jagah), `tools/parked.cjs use N seed` (102 gaadiyan chala kar dekhi, sab chali), `tools/keep.cjs` (cycle, 30 minute, barf). Purane: water 0 (things, life, alarm), traffic 0 takkar, heli2 59/59, soak 0, walls camera 0, touch, phone, bay, world theek.
+- **Wapas jaane ke liye:** git tag `backup-before-parked-vehicles` (commit `47bdafd`), artifact version `1798190106-5eb8`.
+
 ## Lag aur raat ki imaratein (25 Dec 2026) – HO GAYA
 - **User ki maang:** (1) lag: asli wajah dhoondho, Low / Medium / High graphics auto-detect ke saath, phone par 45+ fps. (2) Raat me imaratein ek jaisi aur bindiyon wali thi: asli landmark jaise alag shape, crown, roshni; khidkiyan manzil aur kamron ke hisaab se. Asli logo nahi. Reference photo repo me nahi.
 - **Lag ki wajah:** texture memory 620 MB, 400+ draw call, har frame khadi cheezon ka data dobara bhejna, imarat ka ek jhatke me banna, aasman sabke neeche poora draw hona.
@@ -211,9 +224,9 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 
 ### Din-raat aur mausam (22 Dec 2026 ka badlav)
 
-- Sab `src/sky.js` me. Poora din = 8 asli minute: `pace()` 5:12 se 17:36 tak 4 minute (sunrise ke saath), baaki 4 minute raat (sunset ke saath).
+- Sab `src/sky.js` me. Poora din = 30 asli minute (25 Dec se, pehle 8): `pace()` 5:12 se 17:36 tak ~13.5 minute (sunrise ke saath), baaki sunset aur raat.
 - Chaand ki apni disha hai (`uMoonD`): `RISE` 18:12 par poorab se, dakshin se hokar, `SET` 6:06 par pashchim me. Sirf ghane badal use chhupate hain (`cover` .80 se .95).
-- Mausam: `Sky.next()` agla mausam aur kitni der chunta hai (naap: saaf 69%, badal 11%, baarish 10%, barf 5%, kohra 5%). Pehle badal aate hain, phir baarish/barf.
+- Mausam: `Sky.next()` agla mausam aur kitni der chunta hai (saaf sabse zyada, phir badal, baarish, kohra; barf 25 Dec ko hata di). Pehle badal aate hain, phir baarish.
 - Test ke liye `game.S.cycle = false` ghadi aur mausam rokta hai, `game.S.hour` aur `game.S.weather` set kar sakte ho. Yeh menu me nahi hain.
 
 ### Part 2 kahan hai (code)
