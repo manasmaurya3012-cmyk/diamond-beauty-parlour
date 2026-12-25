@@ -36,5 +36,6 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 - People: MakeHuman base mesh, clothes and skins, CC0.
 - Walking, running and jumping: motion data from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu) (created with funding from NSF EIA-0196217), in the version converted for Google DeepMind's dm_control (Apache-2.0).
 - Cars, bicycle, hands' pose, buildings, trees, signs: made for this project. All shop and street names are invented.
+- Quay concrete: "Concrete Floor Worn 001" by Dimitrios Savva (photography) and Rico Cilliers (processing), [Poly Haven](https://polyhaven.com), CC0. Container lettering, ships, cranes and shipping lines: made and named for this project.
 - Sign fonts: Playfair Display, Abril Fatface, Josefin Sans, Cormorant Garamond, Oswald, Lobster, Bebas Neue, Alfa Slab One, Cinzel, Pacifico, Barlow Condensed (SIL Open Font License), used as drawn letters only.
 - [three.js](https://threejs.org) and [Tweakpane](https://tweakpane.github.io/docs/), MIT.

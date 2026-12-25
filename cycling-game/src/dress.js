@@ -1,6 +1,7 @@
 // Which kind of building stands on which lot. The plan gives lots, heights and street sides and stays as it is; here every plain house gets one of the ten kinds (types.js),
 // matched to its island and turned to its street: brownstones, brick flats and stone or glass towers in the old city, tall offices in Business Bay, small stucco houses and hotels at the beach
 // and the marina, sheds in the port. Houses that belong to somebody (police, bank, school...) and three slanting ones keep their old walls; behind the big screens stand plain flush offices.
+import { yard } from './yard.js';
 import { K } from './arch.js';
 import { MODELS } from './types.js';
 import { rng, frame } from './models.js';
@@ -53,5 +54,5 @@ export function dress(P) {
   { const g = out.filter((b) => b.model === 'glass' && !b.pad && b.H > 120); if (g[2]) g[2].pad = 1; for (const b of out) if (b.pad && b.model === 'glass') { const F = frame(b), { L, W } = F, c = L * .58, h = 9 + Math.round((b.H * .8 - 9) / 4) * 4; b.padAt = [...F.P((c + L) / 2, -W * .5 + .7), h + 4.72]; } }
   const G = new Map(); for (const b of out) { const v = b.vol[0]; for (let i = Math.floor((v[0] - 1) / 40); i <= Math.floor((v[2] + 1) / 40); i++) for (let j = Math.floor((v[1] - 1) / 40); j <= Math.floor((v[3] + 1) / 40); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(v); } }
   const inn = (x, y) => (G.get(Math.floor(x / 40) + ',' + Math.floor(y / 40)) || []).some((v) => x > v[0] - .5 && x < v[2] + .5 && y > v[1] - .5 && y < v[3] + .5); P.trees = P.trees.filter((t) => !inn(t[0], t[1])); B.palms = B.palms.filter((t) => !inn(t[0], t[1]));
-  for (const b of out) for (const [t, x, y, z, w, h, f, bg, fg, o] of MODELS[b.model].signs?.(b) || []) P.signs.push({ t, x, y, z, w, h, f, bg, fg, ...o }); return out;
+  for (const b of out) for (const [t, x, y, z, w, h, f, bg, fg, o] of MODELS[b.model].signs?.(b) || []) P.signs.push({ t, x, y, z, w, h, f, bg, fg, ...o }); yard(P); return out;
 }

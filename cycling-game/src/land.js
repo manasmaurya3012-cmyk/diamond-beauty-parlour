@@ -15,9 +15,9 @@ export const onPier = (x, y, m = .6) => { const s = PIER.x - x, t = Math.abs(y -
 // ships and yachts that lie still, with room for their lamps
 export const MOORED = []; export const moor = (x, y, r) => { MOORED.push({ x, y, r }); };
 const atBoat = (x, y) => MOORED.some((b) => Math.hypot(b.x - x, b.y - y) < b.r);
-// may something of this kind be here? nothing given: solid land. bridge, pier: also their own strip. way: whatever moves or stands on a road or a deck. light: also lamps of moored boats. boat, air: anywhere
+// may something of this kind be here? nothing given: solid land. bridge, pier: also their own strip. way: whatever moves or stands on a road or a deck. light: also lamps of moored boats. crane: port cranes, whose arms may reach over a ship that lies below. boat, air: anywhere
 export const FREE = { boat: 1, air: 1, glow: 1 };
-export const may = (x, y, kind) => FREE[kind] ? true : onLand(x, y) || (kind === 'bridge' ? onBridge(x, y, 26) : kind === 'pier' ? onPier(x, y) : kind === 'way' ? onBridge(x, y) || onPier(x, y) : kind === 'light' ? onBridge(x, y, 26) || onPier(x, y, 2) || atBoat(x, y) : false);
+export const may = (x, y, kind) => FREE[kind] ? true : onLand(x, y) || (kind === 'bridge' ? onBridge(x, y, 26) : kind === 'pier' ? onPier(x, y) : kind === 'way' ? onBridge(x, y) || onPier(x, y) : kind === 'crane' ? atBoat(x, y) : kind === 'light' ? onBridge(x, y, 26) || onPier(x, y, 2) || atBoat(x, y) : false);
 // a list, in place. at: gives the points [x, y] of an item that all have to be on land
 export function gate(who, L, at = (q) => [q], kind) { let n = 0; for (const q of L) if (at(q).every((p) => may(p[0], p[1], kind)) || no(who)) L[n++] = q; L.length = n; return L; }
 // a shape in world coordinates: triangles that hang over the water are cut away
@@ -38,7 +38,7 @@ export function ashore(who, x, y) { if (may(x, y, 'way')) return [x, y]; no(who)
 const P1 = (q) => [[q[0], q[1]]], P2 = (q) => [[q[1], q[2]]], XY = (q) => [[q.x, q.y]], R4 = (r) => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], PTS = (q) => q.pts, BOX = (q) => R4([q[0] - q[2], q[1] - q[3], q[0] + q[2], q[1] + q[3]]), first = (q) => R4(q[0]);
 const ring = (q) => q.pts.flatMap((p, i) => { const r = q.pts[(i + 1) % q.pts.length], n = Math.max(1, Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1]) / 12)); return Array.from({ length: n }, (_, k) => [p[0] + (r[0] - p[0]) * k / n, p[1] + (r[1] - p[1]) * k / n]); });
 export const LISTS = { slabs: ring, lawns: ring, hex: ring, blds: ring, trees: P1, lamps: P1, signals: XY, props: P2, cars: P1, marks: (q) => q.slice(0, 4), marksB: (q) => q.slice(0, 4), blocks: (b) => b.pts || R4([b.x0, b.y0, b.x1, b.y1]), stands: P1, people: P1, clear: 0, stalls: P1, places: XY, signs: XY, lot: P1, masts: P1, lampsB: P1, doors: first, columns: first, pads: P1, pumps: P1, canopy: P1, ads: XY, wells: (w) => R4(w.r), metro: XY, square: 0, island: 0, nodes: 0, edges: 0, market: 0, ways: 0 };
-export const BAY = { towers: ring, palms: P1, heaps: BOX, halls: R4, tanks: P1, lit: P1, rtg: P1, gantry: 0, ships: 0, anchored: 0 };
+export const BAY = { towers: ring, palms: P1, heaps: BOX, halls: R4, tanks: P1, lit: P1, rtg: P1, gantry: 0, ships: 0, anchored: 0, boxes: P1, cols: P1, cast: 0 };
 const ROAD = { cars: 'way', lamps: 'way', marks: 'way', marksB: 'way', stands: 'way', people: 'way', props: 'way', places: 'way' };
 export const roadKind = (k) => ROAD[k];
 export function gatePlan(P) { for (const k in LISTS) if (LISTS[k] && P[k]) gate('plan.' + k, P[k], LISTS[k], ROAD[k]); for (const k in BAY) if (BAY[k] && P.bay?.[k]) gate('bay.' + k, P.bay[k], BAY[k]); }

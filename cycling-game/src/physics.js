@@ -17,6 +17,8 @@ export class World {
   }
   put(s, x0, z0, x1, z1) { if (this.guard && !this.guard(x0, z0, x1, z1, s)) return; for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = key(i, j); let c = this.grid.get(k); if (!c) this.grid.set(k, c = []); c.push(s); } }
   rect(x0, z0, x1, z1, kind = 'wall', o) { this.put({ x0, z0, x1, z1, kind, ...o }, x0, z0, x1, z1); }
+  // takes a box out again, for the few big things that travel (port cranes)
+  drop(s) { for (let i = Math.floor(s.x0 / CELL); i <= Math.floor(s.x1 / CELL); i++) for (let j = Math.floor(s.z0 / CELL); j <= Math.floor(s.z1 / CELL); j++) { const c = this.grid.get(key(i, j)), n = c ? c.indexOf(s) : -1; if (n >= 0) c.splice(n, 1); } }
   // convex outline [[x, z]...] in any order of turning
   poly(pts, kind = 'wall', o) { let a = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }); if (a < 0) pts = pts.slice().reverse(); const E = pts.map((p, i) => { const q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0], p[1], (q[0] - p[0]) / l, (q[1] - p[1]) / l, l]; }), X = pts.map((p) => p[0]), Z = pts.map((p) => p[1]); this.put({ E, kind, ...o }, Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)); }
   circle(x, z, r, kind = 'pole', o) { this.put({ x, z, r, kind, ...o }, x - r, z - r, x + r, z + r); }

@@ -1,4 +1,5 @@
 // Builds the city from the plan: facades from texture arrays (one material for every building), ground, water, landmarks.
+import { SEC } from './yard.js';
 import * as THREE from 'three';
 import { bake, WALLTEX, COAT, CITYLIGHT } from './materials.js';
 import { FAC } from './facades.js';
@@ -216,7 +217,8 @@ export class City {
     const I = [.09, .10, .10], u4 = [[0, 0], [.1, 0], [.1, .1], [0, .1]]; for (const E of EDGES) { if (E.open === 3) continue; const p = E.a, q = E.b, l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < .05) continue; const t = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], n = [t[1], -t[0]], at = (s) => [p[0] + t[0] * s, p[1] + t[1] * s];
       const run = (s0, s1, rail) => { const N = Math.max(1, Math.ceil((s1 - s0) / 60)); for (let k = 0; k < N; k++) { const a = at(s0 + (s1 - s0) * k / N), b = at(s0 + (s1 - s0) * (k + 1) / N), w = this.tileOf(walk, (a[0] + b[0]) / 2 - n[0], (a[1] + b[1]) / 2 - n[1]); w.quad([...a, SEA - 3], [...b, SEA - 3], [...b, KERB], [...a, KERB], [...n, 0], [[0, 0], [20, 0], [20, 2], [0, 2]], [.7, .68, .64], 0); if (!rail) continue;
         const A = [a[0] - n[0] * .5, a[1] - n[1] * .5], B = [b[0] - n[0] * .5, b[1] - n[1] * .5]; for (const [z0, z1] of [[1.12, 1.2], [.68, .72], [.28, .32]]) for (const s of [1, -1]) w.quad(...(s > 0 ? [[...A, z0], [...B, z0], [...B, z1], [...A, z1]] : [[...B, z0], [...A, z0], [...A, z1], [...B, z1]]), [n[0] * s, n[1] * s, 0], u4, I, 0); const Q = Math.max(1, Math.round((s1 - s0) / N / 2.5)); for (let m = 0; m < Q; m++) { const u = m / Q, x = A[0] + (B[0] - A[0]) * u, y = A[1] + (B[1] - A[1]) * u, h = .035; for (const [dx, dy, nx, ny] of [[t[0], t[1], n[0], n[1]], [-t[0], -t[1], -n[0], -n[1]]]) w.quad([x - dx * h + nx * h, y - dy * h + ny * h, KERB], [x + dx * h + nx * h, y + dy * h + ny * h, KERB], [x + dx * h + nx * h, y + dy * h + ny * h, 1.2], [x - dx * h + nx * h, y - dy * h + ny * h, 1.2], [nx, ny, 0], u4, I, 0); } } };
-      run(0, l, !E.open); }
+      // no railing where ships are loaded
+      if (!E.open && Math.abs(p[0] - SEC.x0) < .5 && Math.abs(q[0] - SEC.x0) < .5) { const c = [SEC.y0, SEC.y1].map((y) => Math.max(0, Math.min(l, (y - p[1]) / t[1]))).sort((a, b) => a - b); for (const [a, b, r] of [[0, c[0], 1], [c[0], c[1], 0], [c[1], l, 1]]) if (b - a > .05) run(a, b, r); } else run(0, l, !E.open); }
     for (const w of walk.values()) add(w, M.walk); add(hex, M.hex); add(grass, M.grass);
     const mk = new Map(), C = [[.62, .61, .58], [.62, .40, .06], [.045, .30, .15], [.62, .61, .58], [.27, .26, .235]]; for (const m of P.marks) { const g = this.tileOf(mk, ...m[0]), k = m[4]; if (k === 3) { this.bikeSign(g, m); continue; } g.quad([...m[0], .008], [...m[1], .008], [...m[2], .008], [...m[3], .008], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], C[k], 0, k === 2 ? 1 : 0); } for (const g of mk.values()) add(g, M.mark, 240).renderOrder = 1;
   }

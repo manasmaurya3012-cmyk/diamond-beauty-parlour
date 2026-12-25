@@ -1,8 +1,16 @@
 # Golden Hour Ride: progress
 
-Last update: 24 December 2026. Branch: `claude/eager-ride-026df3`
+Last update: 25 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## Port, dock aur factory (25 Dec 2026) – EK HISSA TAIYAR, USER KE OK KA INTEZAAR
+- **User ki maang:** sirf bay, port, factory sudhaaro; pehle EK dock section, din aur raat ki tasveer reference photo ke saath; OK ke baad baaki. Naksha wahi, 45+ fps, asli logo nahi. **Live link abhi purana hai.** Reference photo repo me kabhi nahi.
+- **Naya hissa:** `SEC` (`src/yard.js`): quay x 400-763, y -1522 se -1284, aur factory lot (tank, pipe, chimney) x 851-944. Baaki port abhi purane roop me (`inSec()` se bacha hai).
+- **Files:** `yard.js` = kya kahan (dabbe, ship, plant); `portkit.js` = shapes (crane, RTG, truck, stacker, forklift, ship, tug, motorYacht, tank, rack, lattice, chimney); `portmat.js` = material (container, steel, hull, quay concrete, fence, dhuan, dhundh); `port.js` = sab jodta aur chalata hai. Texture `assets/port/` (270 KB) `tools/port_tex.py` se.
+- **Chalta kya hai:** 3 crane ship se dabba utha kar truck par, aur bhare truck se ship par; 7 truck ka chakkar; stacker, 3 forklift, RTG khade; ship, tug, yacht halke hilte hain, rassi saath me. Crane ke khisakne par uske collider `World.drop` se badalte hain.
+- **Jaanch:** 20 minute ka crane/truck test 0 takkar; `water.cjs` things/life/alarm 0; `solid.cjs 1 300,960,-1630,-1230`; `traffic.cjs 15 port` 0 takkar; `bay.cjs`, `walls.cjs` theek. Port ke nazaare 0.55-1.62 M triangle, 157-475 call (pehle 0.52-1.46 M, 128-441). Asli phone par fps naapa nahi.
+- **OK ke baad:** baaki quay (`SEC` badhana, `SHIP` ko list banana), doosra aur langar wala ship, baaki tank/ware, aur tug/yacht; phir artifact update.
 
 ## Asli American imaratein, poora sheher (24 Dec 2026) – HO GAYA
 - User ki maang: lotus, dome aur ajeeb sajawat hatao; sheher New York / Miami / Chicago jaisa. Chhat par sirf paani ki tanki, AC, antenna, helipad, parapet. Naksha nahi badla. 8 sample par OK mila, phir poore map par lagaya.
