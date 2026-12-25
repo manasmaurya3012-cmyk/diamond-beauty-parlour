@@ -12,7 +12,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **Bhaar kaise kam:** `Port.patches()` = jagah ke tukde, har tukda sirf paas aane par detail me; factory plot 220 m (plant 380 m) ke baad halke roop me.
 - **Jaanch:** 20 minute ka crane/truck test 0 takkar; `water.cjs` things/life/alarm 0; `solid.cjs` port+factory: dikhe-par-thos-nahi 0; `traffic.cjs 15 port` 0 takkar; `walls.cjs 0 1 60 all` camera 0, body 1 (60 jagah me, pehle bhi 1); `bay.cjs`, `world.cjs` chale. `solid.cjs` ke `crane/RTG ki baanh` wale "invisible" theek hain (upar se patli jaali).
 - **Bhaar** (port ke 10 nazaare, pehle > ab): 0.53-1.46 M > 0.62-1.71 M triangle, 128-441 > 175-508 call; raat me sabse zyada 1.84 M / 549. Business Bay (sabse bhaari jagah) 1.98 M / 503, wahi. Asli phone par fps nahi naapa.
-- **Wapas jaane ke liye:** commit `3367fe6` (sirf ek section) ya `3de5580` (port se pehle), artifact version `1798141984-c4e2`.
+- **Wapas jaane ke liye:** commit `3367fe6` (sirf ek section) ya `3de5580` (port se pehle), artifact version `1798141984-c4e2` (ab live: `1798172186-6f0e`).
 
 ## Asli American imaratein, poora sheher (24 Dec 2026) – HO GAYA
 - User ki maang: lotus, dome aur ajeeb sajawat hatao; sheher New York / Miami / Chicago jaisa. Chhat par sirf paani ki tanki, AC, antenna, helipad, parapet. Naksha nahi badla. 8 sample par OK mila, phir poore map par lagaya.
