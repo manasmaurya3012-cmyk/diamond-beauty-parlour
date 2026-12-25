@@ -5,6 +5,7 @@ import { yard } from './yard.js';
 import { K } from './arch.js';
 import { MODELS } from './types.js';
 import { rng, frame } from './models.js';
+import { crowns } from './towers.js';
 import { isle, dist } from './coast.js';
 const RED = [[.36, .125, .080], [.42, .16, .10], [.30, .105, .075], [.40, .19, .13]], BRN = [[.34, .20, .14], [.27, .15, .11], [.40, .25, .18]], TAN = [[.60, .50, .38], [.66, .58, .46], [.52, .42, .30], [.70, .66, .58]], PNT = [[.70, .67, .60], [.52, .55, .55], [.62, .55, .44], [.34, .37, .38], [.66, .46, .36]], STO = [[.60, .54, .44], [.55, .52, .47], [.66, .61, .52]], CORN = [[.05, .09, .075], [.07, .05, .04], [.36, .33, .27], [.16, .06, .04], [.05, .06, .07]];
 const STONE = [[.56, .50, .41], [.62, .58, .50], [.50, .43, .33], [.46, .36, .28], [.60, .60, .57]], FRAME = [[.62, .59, .53], [.70, .69, .65], [.52, .46, .38], [.44, .43, .41]], TRIM = [[.60, .55, .45], [.66, .63, .56], [.46, .42, .36]];
@@ -22,6 +23,7 @@ export function dress(P) {
   const at = (x, y) => P.blds.find((b) => b.rect && x > b.pts[0][0] && x < b.pts[2][0] && y > b.pts[0][1] && y < b.pts[2][1]);
   put(at(594, -1083), 'glass', { H: 196, front: 's', look: 0, seed: .31, pad: 1, base: 'lobby' }); put(at(771, -1083), 'deco', { H: 172, front: 's', seed: .52, base: 'lobby' }); put(at(876, -1083), 'grid', { H: 112, front: 's', seed: .23, base: 'lobby' });
   put(at(150, 560), 'brown', { front: 's', look: 0, seed: .37, base: '' }); put(at(200, 560), 'flats', { front: 's', floors: 6, seed: .61, base: 'shops0' }); put(at(-791, 767), 'miami', { front: 's', look: 0, seed: .44, floors: 3, name: 'CORALINE HOTEL', base: 'shops0' });
+  const SHOWN = new Set(out);
   { const a = at(-840, 766), b = at(-814, 766); P.blds.splice(P.blds.indexOf(b), 1); a.pts = rc(-848, 755, -808, 775); put(a, 'resort', { H: 62, front: 's', seed: .7, name: 'THE BREAKWATER BAY', base: 'lobby' }); }
   // ---- port: every hall becomes a shed, its docks where the yard is
   B.halls.forEach((h, i) => { const b = { pts: rc(h[0], h[1], h[2], h[3] - 1), rect: 1, seed: h[4], e: [1, 1, 1, 1], style: 'red', L: 0 }, first = h[0] > 850 && h[0] < 860 && h[1] < -1200 && h[1] > -1210; P.blds.push(b); put(b, 'ware', { H: first ? 9.6 : 8.6 + Math.round(h[4] * 53 % 1 * 4) * .9, front: first ? 's' : seg((h[0] + h[2]) / 2, h[1]) < seg((h[0] + h[2]) / 2, h[3]) ? 's' : 'n', look: first ? 1 : i % 4, name: first ? 'PIER 12  FREIGHT TERMINAL' : i % 4 === 1 ? SHEDS[(i >> 2) % 6] : '' }); });
@@ -44,14 +46,17 @@ export function dress(P) {
   const towers = new Map(B.towers.map((b, i) => [b, i]));
   for (const b of [...P.blds]) {
     if (b.model || b.arch) continue; const keep = !b.rect || b.terrace || b.sign || b.heli || named(b); if (keep) { if (b.B < 4) b.B = 4; continue; } const flat = ads(b); const h = b.tall || b.tiers.at(-1).h, [x0, y0] = b.pts[0], [x1, y1] = b.pts[2], w = x1 - x0, d = y1 - y0, m = Math.min(w, d), I = isle((x0 + x1) / 2, (y0 + y1) / 2), beach = I === 0, mar = I === 5, ti = towers.get(b);
-    if (m < 5) continue; if (flat && h < 58) { flats(b, h); continue; } if (flat) { put(b, 'slab', { v: pick([0, 1, 1, 1]), step: 0, H: h, front: side(b, 0), base: 'shops0' }); continue; } if (beach || mar) { small(b, h); continue; }
+    if (m < 5) continue; if (flat && h < 58) { flats(b, h); continue; } if (flat) { b.flat = 1; put(b, 'slab', { v: pick([0, 1, 1, 1]), step: 0, H: h, front: side(b, 0), base: 'shops0' }); continue; } if (beach || mar) { small(b, h); continue; }
     if (ti !== undefined) { high(b, h, 1, ti); continue; } const modern = /glass|black|banded|whitepiers|grid|whitehousing/.test(b.style), s = side(b), F = frame({ ...b, front: s });
     if (m >= 11 && (h > 46 || !b.floors || modern && h > 20)) { high(b, h, 0); continue; }
     if (h > 11 && h < 19.5 && F.L >= 5.2 && F.W >= 11 && F.W < 30 && F.e.filter((v) => v === 1).length === 1 && (b.base === 'house' ? R() < .85 : R() < .16)) { put(b, 'brown', { front: s, look: R() * 5 | 0, base: 'house' }); continue; }
     flats(b, h);
   }
   // helicopters land on the approved tower and on one more of the tall glass ones
-  { const g = out.filter((b) => b.model === 'glass' && !b.pad && b.H > 120); if (g[2]) g[2].pad = 1; for (const b of out) if (b.pad && b.model === 'glass') { const F = frame(b), { L, W } = F, c = L * .58, h = 9 + Math.round((b.H * .8 - 9) / 4) * 4; b.padAt = [...F.P((c + L) / 2, -W * .5 + .7), h + 4.72]; } }
+  { const g = out.filter((b) => b.model === 'glass' && !b.pad && b.H > 120); if (g[2]) g[2].pad = 1;
+    // the tall ones become towers of their own kind; the three that were shown first, those with a pad and those behind a big screen stay as they are
+    crowns(out.filter((b) => b.H >= 58 && !b.pad && !b.flat && b.rect && /^(slab|grid|deco|glass)$/.test(b.model) && !SHOWN.has(b) && !(b.e && b.e.some((v) => v !== 1))), (b, k) => { b.model = k; b.vol = MODELS[k].vol(b); b.tiers = b.vol.map((q) => ({ z0: q[4], h: q[6] })); });
+    for (const b of out) if (b.pad && b.model === 'glass') { const F = frame(b), { L, W } = F, c = L * .58, h = 9 + Math.round((b.H * .8 - 9) / 4) * 4; b.padAt = [...F.P((c + L) / 2, -W * .5 + .7), h + 4.72]; } }
   const G = new Map(); for (const b of out) { const v = b.vol[0]; for (let i = Math.floor((v[0] - 1) / 40); i <= Math.floor((v[2] + 1) / 40); i++) for (let j = Math.floor((v[1] - 1) / 40); j <= Math.floor((v[3] + 1) / 40); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(v); } }
   const inn = (x, y) => (G.get(Math.floor(x / 40) + ',' + Math.floor(y / 40)) || []).some((v) => x > v[0] - .5 && x < v[2] + .5 && y > v[1] - .5 && y < v[3] + .5); P.trees = P.trees.filter((t) => !inn(t[0], t[1])); B.palms = B.palms.filter((t) => !inn(t[0], t[1]));
   for (const b of out) for (const [t, x, y, z, w, h, f, bg, fg, o] of MODELS[b.model].signs?.(b) || []) P.signs.push({ t, x, y, z, w, h, f, bg, fg, ...o }); yard(P); return out;
