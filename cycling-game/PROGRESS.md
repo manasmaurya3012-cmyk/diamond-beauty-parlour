@@ -13,7 +13,7 @@ Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me na
 - **`src/towers.js`:** 20 kism ke tower (`t_sun`, `t_clock`, `t_braced` ...). `crowns()` 58 m se oonchi imaraton ko baant-ta hai, padosi alag. Khidki `arch.js lits()`. `solid()` / `slope()` = gol, tikone, tirchhe tower ka thos hissa pattiyon me.
 - **Naap (yahan software renderer, asli phone par NAHI naapa):** CPU 4x dheema, sadak par, median ms/frame: pehle 36.1, ab High 36.5 / Medium 27.0 / Low 25.8. Frame ka drawing kaam (street): pehle 1318k triangle / 460 call; ab High 1176k / 409, Medium 963k / 388, Low 515k / 296. Poora frame avenue: 347 ms > 231 Medium > 145 Low.
 - **Tests:** water 0 (things, life, alarm); heli2 chhat 59/59; walls camera 0, body 2 (pehle bhi 2); solid city dikhe-par-thos-nahi 0.07% (pehle 0.00), adrishya 0.88% (pehle 0.21, zyada tar chhat ke kinare); traffic 0 takkar; bay, world, phone, touch, soak theek. `walls.cjs` ab aasman chhupa kar dekhta hai.
-- **Wapas jaane ke liye:** git tag `backup-before-lag-and-night-fix` (commit `8a3b2c5`), artifact version `1798172186-6f0e`.
+- **Wapas jaane ke liye:** git tag `backup-before-lag-and-night-fix` (commit `8a3b2c5`), artifact version `1798172186-6f0e` (ab live: `1798190106-5eb8`).
 
 ## Port, dock aur factory, poora ilaka (25 Dec 2026) – HO GAYA
 - **User ki maang:** sirf bay, port, factory sudhaaro (naksha wahi, 45+ fps, asli logo nahi). Pehle ek dock section dikhaya, OK mila, phir baaki sab banaya. Reference photo repo me kabhi nahi.
