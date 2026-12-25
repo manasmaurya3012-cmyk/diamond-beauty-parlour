@@ -4,13 +4,15 @@ Last update: 25 December 2026. Branch: `claude/eager-ride-026df3`
 
 Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
-## Port, dock aur factory (25 Dec 2026) – EK HISSA TAIYAR, USER KE OK KA INTEZAAR
-- **User ki maang:** sirf bay, port, factory sudhaaro; pehle EK dock section, din aur raat ki tasveer reference photo ke saath; OK ke baad baaki. Naksha wahi, 45+ fps, asli logo nahi. **Live link abhi purana hai.** Reference photo repo me kabhi nahi.
-- **Naya hissa:** `SEC` (`src/yard.js`): quay x 400-763, y -1522 se -1284, aur factory lot (tank, pipe, chimney) x 851-944. Baaki port abhi purane roop me (`inSec()` se bacha hai).
-- **Files:** `yard.js` = kya kahan (dabbe, ship, plant); `portkit.js` = shapes (crane, RTG, truck, stacker, forklift, ship, tug, motorYacht, tank, rack, lattice, chimney); `portmat.js` = material (container, steel, hull, quay concrete, fence, dhuan, dhundh); `port.js` = sab jodta aur chalata hai. Texture `assets/port/` (270 KB) `tools/port_tex.py` se.
-- **Chalta kya hai:** 3 crane ship se dabba utha kar truck par, aur bhare truck se ship par; 7 truck ka chakkar; stacker, 3 forklift, RTG khade; ship, tug, yacht halke hilte hain, rassi saath me. Crane ke khisakne par uske collider `World.drop` se badalte hain.
-- **Jaanch:** 20 minute ka crane/truck test 0 takkar; `water.cjs` things/life/alarm 0; `solid.cjs 1 300,960,-1630,-1230`; `traffic.cjs 15 port` 0 takkar; `bay.cjs`, `walls.cjs` theek. Port ke nazaare 0.55-1.62 M triangle, 157-475 call (pehle 0.52-1.46 M, 128-441). Asli phone par fps naapa nahi.
-- **OK ke baad:** baaki quay (`SEC` badhana, `SHIP` ko list banana), doosra aur langar wala ship, baaki tank/ware, aur tug/yacht; phir artifact update.
+## Port, dock aur factory, poora ilaka (25 Dec 2026) – HO GAYA
+- **User ki maang:** sirf bay, port, factory sudhaaro (naksha wahi, 45+ fps, asli logo nahi). Pehle ek dock section dikhaya, OK mila, phir baaki sab banaya. Reference photo repo me kabhi nahi.
+- **Files:** `yard.js` = kya kahan: `SHIPS` (2 quay par, 1 langar par), `HOME` (crane), `LOOPS` (truck ke 2 chakkar), `FENCE`, `PARK` (trailer), `LOTS` (10 factory plot: tank, pipe, lattice, chimney, gas ke gole, silo, flare, workshop), `DOCKING` (godaam ke darwaze). `portkit.js` = shapes; `portmat.js` = material; `port.js` = sab jodta aur chalata hai. Texture `assets/port/` (270 KB) `tools/port_tex.py` se. Naya plot = `LOTS` me ek line.
+- **Chalta kya hai:** 5 crane ship se dabba utha kar truck par, aur bhare truck se ship par (6thi ki baanh upar); 12 truck, 2 stacker, 6 forklift; 3 ship, 4 tug, 3 yacht hilte hain, rassi saath me; flare ki aag, dhuan. Crane khisakne par collider `World.drop` se badalte hain. RTG (yard crane) khade rehte hain.
+- **Purana hataya:** `bayview.js` ke purane dabbe, crane, ship, tank. Docks ki badi yacht paas se nayi `motorYacht`.
+- **Bhaar kaise kam:** `Port.patches()` = jagah ke tukde, har tukda sirf paas aane par detail me; factory plot 220 m (plant 380 m) ke baad halke roop me.
+- **Jaanch:** 20 minute ka crane/truck test 0 takkar; `water.cjs` things/life/alarm 0; `solid.cjs` port+factory: dikhe-par-thos-nahi 0; `traffic.cjs 15 port` 0 takkar; `walls.cjs 0 1 60 all` camera 0, body 1 (60 jagah me, pehle bhi 1); `bay.cjs`, `world.cjs` chale. `solid.cjs` ke `crane/RTG ki baanh` wale "invisible" theek hain (upar se patli jaali).
+- **Bhaar** (port ke 10 nazaare, pehle > ab): 0.53-1.46 M > 0.62-1.71 M triangle, 128-441 > 175-508 call; raat me sabse zyada 1.84 M / 549. Business Bay (sabse bhaari jagah) 1.98 M / 503, wahi. Asli phone par fps nahi naapa.
+- **Wapas jaane ke liye:** commit `3367fe6` (sirf ek section) ya `3de5580` (port se pehle), artifact version `1798141984-c4e2`.
 
 ## Asli American imaratein, poora sheher (24 Dec 2026) – HO GAYA
 - User ki maang: lotus, dome aur ajeeb sajawat hatao; sheher New York / Miami / Chicago jaisa. Chhat par sirf paani ki tanki, AC, antenna, helipad, parapet. Naksha nahi badla. 8 sample par OK mila, phir poore map par lagaya.
