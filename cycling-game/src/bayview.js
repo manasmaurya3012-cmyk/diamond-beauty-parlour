@@ -1,5 +1,6 @@
 // What stands round the bay: bridges, port, ships, wheel, lighthouse, crowns of the towers, palms, docks, the roof terrace. Data comes from bay.js.
 // Light after dark: "lit" meshes that shine by themselves, thousands of dots in one draw call, and long reflections on the water in another.
+import { quality } from './quality.js';
 import * as THREE from 'three';
 import { Build } from './build.js';
 import { shared, FOG } from './materials.js';
@@ -166,7 +167,7 @@ export class BayView {
     const one = (b, n) => { const m = this.stamp(b, null, Array.from({ length: n }, () => new THREE.Matrix4()), 1e9, { sea: 'air' }); m.frustumCulled = false; return m; }; this.air = one(a, 4); this.hel = one(h, 2); this.rot = one(r, 2); this.fly = [[-300, -2500, 900, 330, 46, 0], [300, -1900, 700, 250, 40, 2.1], [-900, -1600, 1000, 420, 52, 4.2], [700, -900, 1100, 520, 55, 1]]; this.hx = [[60, -850, 300, 178, 20, .3], [-150, -1230, 200, 150, 17, 3.4]];
   }
   update(dt, cam, night, glow, H, fov) {
-    this.t += dt; const t = this.t, x = cam.position.x, z = cam.position.z, pos = cam.position; for (const [m, far, from] of this.near) { const s = m.boundingSphere || m.geometry.boundingSphere, c = m === this.whl || m === this.wnl ? this.wc : s.center, d = Math.hypot(c.x - x, c.z - z) - s.radius; m.visible = d < far && (d >= from || !from) && (m.material !== this.lit && m.material !== this.neon || night > .02 || far < 1e9); }
+    this.t += dt; const t = this.t, x = cam.position.x, z = cam.position.z, pos = cam.position, qk = cam.position.y > 25 ? Math.max(1, quality.tier.lod * 1.6) : quality.tier.lod; for (const [m, far, from] of this.near) { const s = m.boundingSphere || m.geometry.boundingSphere, c = m === this.whl || m === this.wnl ? this.wc : s.center, d = Math.hypot(c.x - x, c.z - z) - s.radius; m.visible = d < (far < 1200 ? far * qk : far) && (d >= from || !from) && (m.material !== this.lit && m.material !== this.neon || night > .02 || far < 1e9); }
     const a = -t * .045; if (this.whl.visible || this.wnl.visible) { this.whl.rotation.z = this.wnl.rotation.z = a; this.cab.visible = this.cabl.visible = true; for (let k = 0; k < 24; k++) { const q = a + k / 24 * TAU; M4.makeTranslation(this.wc.x + Math.cos(q) * this.wr, this.wc.y + Math.sin(q) * this.wr, this.wc.z); this.cab.setMatrixAt(k, M4); this.cabl.setMatrixAt(k, M4); } this.cab.instanceMatrix.needsUpdate = this.cabl.instanceMatrix.needsUpdate = true; } else this.cab.visible = this.cabl.visible = false;
     this.quay.update(dt, cam, night, glow, H, fov);
     this.beam.visible = night > .3; this.beam.rotation.y = t * .42; const px = H / Math.tan(fov * Math.PI / 360) / 2; this.du.uPx.value = px; this.du.uR.value = Math.max(1, H / 900); this.dotM.visible = this.runM.visible = night > .03; this.runM.visible &&= !shared.uUnder.value;

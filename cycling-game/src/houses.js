@@ -1,5 +1,6 @@
 // What the houses look like: trades, shops with their rooms, Lantern Lane, the stone tower and the glass spire. Built with the kit in arch.js.
-import { Arch, K, mul, archMaterials, archMesh } from './arch.js';
+import { Arch, K, mul, archMaterials, archMesh, plain } from './arch.js';
+import { quality } from './quality.js';
 import { LANE, SHOPS } from './lane.js';
 import { build } from './types.js';
 const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -120,14 +121,18 @@ export class Houses {
     this.root = city.root; this.M = archMaterials(T, env); this.cells = []; const P = city.P, map = new Map(), B = LANE; const cell = (k, x0, y0, x1, y1) => { let c = map.get(k); if (!c) { map.set(k, c = { x0, y0, x1, y1, L: [], hi: null }); this.cells.push(c); } c.x0 = Math.min(c.x0, x0); c.y0 = Math.min(c.y0, y0); c.x1 = Math.max(c.x1, x1); c.y1 = Math.max(c.y1, y1); return c; };
     for (const h of P.lane.houses) cell((h.x0 > B.cx ? 'e' : 'w') + (Math.abs((h.x0 + h.x1) / 2 - B.cx) > 25 ? 'o' : 'i') + ((h.y0 - B.y0) / 42 | 0), h.x0, h.y0, h.x1, h.y1).L.push((g, l) => house(g, h, l)); for (const y of P.lane.lanterns) cell('l' + ((y - B.y0) / 42 | 0), B.cx - 8, y, B.cx + 8, y).L.push((g, l) => lanterns(g, y, l));
     const t = B.tower; cell('t', t.x - t.w / 2, t.y - t.d / 2, t.x + t.w / 2, t.y + t.d / 2).L.push((g, l) => tower(g, l)); const s = P.tower; cell('s', s.x - s.r, s.y - s.r, s.x + s.r, s.y + s.r).L.push((g, l) => { g.sp = 1; spire(g, s, l); g.sp = 0; });
-    for (const c of this.cells) { c.lo = this.make(c, 1); this.root.add(c.lo); }
+    for (const c of this.cells) { c.lo = this.make(c, 1, true); c.lo.box = [c.x0, c.y0, c.x1, c.y1]; this.root.add(c.lo); }
     // every other house of the city: from far all of one tile in one mesh, close by each one for itself; its place in the tile is blanked out for that time
     const S = 230, tiles = new Map(); this.tips = []; P.blds.forEach((b, i) => { if (!b.model) return; const v = b.vol, m = (k, f) => f(...v.map((q) => q[k])), c = { x0: m(0, Math.min), y0: m(1, Math.min), x1: m(2, Math.max), y1: m(3, Math.max), b, hi: null, far: NEAR[b.model] || 60 }, k = Math.floor((c.x0 + c.x1) / 2 / S) + ',' + Math.floor((c.y0 + c.y1) / 2 / S); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(c); void i; });
-    this.tiles = []; for (const L of tiles.values()) { const g = new Arch(); for (const c of L) { const a = g.a.n, b = g.b.n; g.flood = null; g.under(0, 0); g.tips = null; build(g, c.b, 0); c.r = [a, g.a.n, b, g.b.n]; for (const t of g.tips || []) this.tips.push([...t, c.b.seed]); this.cells.push(c); } const o = archMesh(g, this.M); o.children.forEach((q) => { const k = q.renderOrder ? 2 : 0; for (const c of L) if (c.r[k + 1] > c.r[k]) (c.lie ||= []).push([q.geometry.index, c.r[k] * 1.5, c.r[k + 1] * 1.5]); }); this.root.add(o); this.tiles.push(o); }
+    this.wide = this.cells.map((c) => c.lo); this.tiles = []; for (const L of tiles.values()) { const g = new Arch(); for (const c of L) { const a = g.a.n, b = g.b.n; g.flood = null; g.under(0, 0); g.tips = null; build(g, c.b, 0); c.r = [a, g.a.n, b, g.b.n]; for (const t of g.tips || []) this.tips.push([...t, c.b.seed]); this.cells.push(c); } const o = archMesh(g, this.M, true); o.box = [Math.min(...L.map((c) => c.x0)), Math.min(...L.map((c) => c.y0)), Math.max(...L.map((c) => c.x1)), Math.max(...L.map((c) => c.y1))]; o.children.forEach((q) => { const k = q.renderOrder ? 2 : 0; for (const c of L) if (c.r[k + 1] > c.r[k]) (c.lie ||= []).push([q.geometry.index, c.r[k] * 1.5, c.r[k + 1] * 1.5]); }); this.root.add(o); this.tiles.push(o); this.wide.push(o); }
   }
   // take the far version of one house out of its tile, or put it back: its corners are numbered in fixed order, so nothing has to be kept
   lie(c, on) { for (const [I, a, e] of c.lie || []) { if (on) for (let k = a, v = a / 1.5; k < e; k += 6, v += 4) { I.array[k] = I.array[k + 3] = v; I.array[k + 1] = v + 1; I.array[k + 2] = I.array[k + 4] = v + 2; I.array[k + 5] = v + 3; } else I.array.fill(0, a, e); I.addUpdateRange(a, e - a); I.needsUpdate = true; } }
-  make(c, l) { const g = new Arch(); if (c.b) { build(g, c.b, 1); return archMesh(g, this.M); } for (const f of c.L) { g.flood = null; g.under(0, 0); f(g, l); } return archMesh(g, this.M); }
-  update(x, y, quick) { let best = null, bd = 1e9; for (const c of this.cells) { const d = Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)); if (!c.hi && d < (c.far || 70)) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > (c.far || 70) + 30) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; if (c.b) this.lie(c, 1); else c.lo.visible = true; } } if (best) this.show(best); }
+  make(c, l, two) { const g = new Arch(); if (c.b) { build(g, c.b, 1); return archMesh(g, this.M); } for (const f of c.L) { g.flood = null; g.under(0, 0); f(g, l); } return archMesh(g, this.M, two); }
+  update(x, y, quick) {
+    const T = quality.tier, k = T.near, D = T.k === 'high' ? 620 : T.k === 'med' ? 380 : 240, gap = (b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])); let best = null, bd = 1e9;
+    for (const c of this.cells) { const dx = Math.max(c.x0 - x, 0, x - c.x1), dy = Math.max(c.y0 - y, 0, y - c.y1); if (!c.hi && (dx > 180 || dy > 180)) continue; const d = Math.hypot(dx, dy), n = (c.far || 70) * k; if (!c.hi && d < n) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > n * 1.12 + 14) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; if (c.b) this.lie(c, 1); else c.lo.visible = true; } }
+    if (best) this.show(best); for (const o of this.wide) { const d = gap(o.box), f = o.userData.wall?.userData.far; plain(o, f ? d > D - 25 : d > D, d < 110 * k + 30); }
+  }
   show(c) { c.hi = this.make(c, 2); this.root.add(c.hi); if (c.b) this.lie(c, 0); else c.lo.visible = false; }
 }

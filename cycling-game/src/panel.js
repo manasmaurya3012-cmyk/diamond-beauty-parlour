@@ -1,7 +1,7 @@
 import { Pane } from 'tweakpane';
 export function makePanel(el, S, apply, stats, places) {
   const p = new Pane({ container: el, title: 'Settings' }); const f = (t, o = true) => p.addFolder({ title: t, expanded: o });
-  p.addBinding(stats, 'fps', { readonly: true, label: 'FPS now', format: (v) => v.toFixed(0) }); p.addBinding(S, 'showFps', { label: 'FPS on screen' }); p.addBinding(S, 'lite', { label: 'Lighter city' }); p.addBinding(S, 'assist', { label: 'Steering help' });
+  p.addBinding(stats, 'fps', { readonly: true, label: 'FPS now', format: (v) => v.toFixed(0) }); p.addBinding(S, 'showFps', { label: 'FPS on screen' }); p.addBinding(S, 'gfx', { label: 'Graphics', options: { Auto: 'auto', Low: 'low', Medium: 'med', High: 'high' } }).on('change', apply); p.addBinding(S, 'assist', { label: 'Steering help' });
   const g = f('Go to a place', true); for (const [n, fn] of places) g.addButton({ title: n }).on('click', fn);
   const l = f('Light', false); l.addBinding(S, 'exposure', { min: .4, max: 2.2, label: 'Exposure' }); l.addBinding(S, 'sun', { min: 0, max: 2, label: 'Sunlight' }); l.addBinding(S, 'fill', { min: .3, max: 2, label: 'Shadow light' }); l.addBinding(S, 'bloom', { min: 0, max: .8, label: 'Bloom' }); l.addBinding(S, 'wet', { min: 0, max: 1, label: 'Wet road' }); l.addBinding(S, 'haze', { min: 0, max: .003, step: .00005, label: 'Haze' });
   const s = f('Shadows', false); s.addBinding(S, 'shadows', { label: 'Live shadows' }); s.addBinding(S, 'shadowSize', { options: { '512': 512, '1024': 1024, '2048': 2048 }, label: 'Quality' });

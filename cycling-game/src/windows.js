@@ -1,3 +1,4 @@
+import { quality } from './quality.js';
 // How the windows of every sort of wall are laid out, in metres. The shader uses it to work out exactly how much of a pixel is glass (so far
 // walls neither flicker nor turn into blocks), and the relief below puts real sills, lintels, frames and fins on the walls near the player.
 import * as THREE from 'three';
@@ -8,7 +9,7 @@ const W = { red: [2.3, 1, 1.10, 0, 0, 0], dark: [2.2, 1, 1.06, 0, 0, 0], pale: [
 export const WIN = FAC.map((f) => { const [bay, n, w, p, o, office] = W[f.name]; return { bay, n, w, p, o, office, g: Math.round(f.tw / bay), fh: f.th / f.ny, y0: f.v0 * f.th / f.ny, y1: f.v1 * f.th / f.ny }; });
 // mean colour of the bare wall in every picture, for when it is too far away to see the picture itself
 export function wallMeans(tex) {
-  const { data: d, width: w, height: h } = tex.image, L = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  const { data: d, width: w, height: h } = tex.raw || tex.image, L = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   return FAC.map((f, l) => { const m = [0, 0, 0]; let n = 0; for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) { const k = ((l * h + y) * w + x) * 4; if (d[k + 3] > 60) continue; n++; for (let c = 0; c < 3; c++) m[c] += L[d[k + c]]; } return f.name === 'blueglass' ? new THREE.Vector3(.060, .075, .090) : n ? new THREE.Vector3(...m.map((v) => v / n)) : new THREE.Vector3(.3, .2, .15); });
 }
 // ---------------------------------------------------------------- relief
@@ -40,7 +41,7 @@ export class Relief {
   }
   // every few metres: choose the bays round the camera, on walls that face it
   update(c, force) {
-    const cx = c.x, cy = -c.z, cz = c.y, A = this.at; if (!force && Math.abs(A[0] - cx) + Math.abs(A[1] - cy) + Math.abs(A[2] - cz) < 4) return; A[0] = cx; A[1] = cy; A[2] = cz; const R = this.R, R2 = R * R; for (const p of this.pools) p?.begin(); this.ac.begin();
+    if (this.R !== quality.tier.relief) { this.R = quality.tier.relief; force = true; } const cx = c.x, cy = -c.z, cz = c.y, A = this.at; if (!force && Math.abs(A[0] - cx) + Math.abs(A[1] - cy) + Math.abs(A[2] - cz) < 4) return; A[0] = cx; A[1] = cy; A[2] = cz; const R = this.R, R2 = R * R; for (const p of this.pools) p?.begin(); this.ac.begin();
     for (const w of this.walls) {
       const dx = cx - w.x, dy = cy - w.y, d = dx * w.nx + dy * w.ny; if (d < .1 || d > R) continue; const s = dx * w.tx + dy * w.ty; if (s < -R || s > w.l + R || cz < w.z0 - R || cz > w.z0 + w.f * w.W.fh + R) continue;
       const bw = w.l / w.n, k = Math.sqrt(R2 - d * d), i0 = Math.max(0, Math.floor((s - k) / bw)), i1 = Math.min(w.n - 1, Math.floor((s + k) / bw)), fh = w.W.fh, pool = this.pools[w.L]; if (!pool) continue;

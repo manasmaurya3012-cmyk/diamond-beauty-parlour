@@ -2,6 +2,7 @@
 // The direction of the light never changes (the light of the old street is baked for it). Colour, strength, sky, lamps and windows do.
 import * as THREE from 'three';
 import { shared } from './materials.js';
+import { rich } from './quality.js';
 const U = (v) => ({ value: v }), C = (r = 0, g = 0, b = 0) => new THREE.Color(r, g, b), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const skyU = { uZen: U(C()), uHor: U(C()), uGlow: U(C()), uDisc: U(new THREE.Vector3(0, .5, -1)), uDiscC: U(C()), uCloudC: U(C()), uCloudD: U(C()), uCover: U(.45), uStars: U(0), uMoon: U(0), uMoonD: U(new THREE.Vector3(0, .4, 1)), uCloudT: U(null), uDusk: U(0), uD: U([0, 1, 2, 3, 4].map(() => C())) };
 Object.assign(shared, skyU, { uFlash: U(0) });
@@ -12,7 +13,7 @@ export const SKYGL = `uniform vec3 uZen, uHor, uGlow, uDisc, uMoonD, uDiscC, uCl
     if (uDusk > .003) { float s1 = .5 + .5*dot(a, s), q = h + .115*(1. - s1*s1); vec3 b = mix(uD[0], uD[1], smoothstep(.0, .055, q)); b = mix(b, uD[2], smoothstep(.045, .165, q)); b = mix(b, uD[3], smoothstep(.12, .36, q)); b = mix(b, uD[4], smoothstep(.28, .85, q)); b *= .72 + .28*s1 + .30*pow(max(s1, 0.), 10.)*pow(i, 9.); return mix(c + uGlow*(pow(i, 7.)*(.18 + .82*k*k*k) + .55*pow(m, 10.) + 1.2*pow(m, 90.)), b + uGlow*(.10*pow(i, 9.)*k*k*k + .16*pow(m, 24.) + .8*pow(m, 160.)), uDusk); }
     return c + uGlow*(pow(i, 7.)*(.18 + .82*k*k*k) + .55*pow(m, 10.) + 1.2*pow(m, 90.)); }
   vec4 clouds(vec3 d, float t, float bias){ if (d.y < .012) return vec4(0.); vec2 p = d.xz/(d.y + .10)*.115 + vec2(t*.00045, t*.0002), q = p*3.7 + vec2(-t*.0004, t*.0003); vec3 a = texture2D(uCloudT, p, bias).rgb, b = texture2D(uCloudT, q, bias).rgb; float n = a.r*.72 + b.r*.24 + b.g*.16 + (a.b - .5)*.30, e = 1. - uCover, k = smoothstep(e, e + .17, n); if (k <= 0.) return vec4(0.);
-    vec2 sd = normalize(uDisc.xz)*.013; float n2 = texture2D(uCloudT, p + sd, bias).r*.72 + texture2D(uCloudT, q + sd*3.7, bias).r*.24, l = clamp(.62 + (n - .10 - n2)*5.5, 0., 1.); float th = smoothstep(e, e + .42, n); vec3 c = mix(uCloudD, uCloudC, l*(1. - .45*th)); float m = max(dot(d, uDisc), 0.); c += uCloudC*pow(m, 6.)*(1. - k*.7)*.8; float o = max(dot(d, uMoonD), 0.); c += uMoon*vec3(.11, .14, .20)*(pow(o, 24.)*.35 + pow(o, 260.)*1.6)*(1. - k*.75); return vec4(c, k*smoothstep(.012, .14, d.y)); }`;
+    vec2 sd = normalize(uDisc.xz)*.013; float n2 = QL > 0 ? texture2D(uCloudT, p + sd, bias).r*.72 + texture2D(uCloudT, q + sd*3.7, bias).r*.24 : n - .16, l = clamp(.62 + (n - .10 - n2)*5.5, 0., 1.); float th = smoothstep(e, e + .42, n); vec3 c = mix(uCloudD, uCloudC, l*(1. - .45*th)); float m = max(dot(d, uDisc), 0.); c += uCloudC*pow(m, 6.)*(1. - k*.7)*.8; float o = max(dot(d, uMoonD), 0.); c += uMoon*vec3(.11, .14, .20)*(pow(o, 24.)*.35 + pow(o, 260.)*1.6)*(1. - k*.75); return vec4(c, k*smoothstep(.012, .14, d.y)); }`;
 const FRAG = `varying vec3 vD; uniform float uTime; uniform sampler2D uNoise; uniform vec3 uFogCol; uniform float uHaze; ${SKYGL}
   float hs(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
   void main(){ vec3 d = normalize(vD); vec3 c = skyBase(d); vec4 k = clouds(d, uTime, 0.);
@@ -48,7 +49,7 @@ export const pace = (h) => (h > 18.33 && h < 20 ? .4 : 1) * (h >= DAWN && h < DU
 export class Sky {
   constructor(scene, tex) {
     skyU.uCloudT.value = tex.clouds; this.hour = 17; this.kind = 'clear'; this.w = { ...WEATHER.clear }; this.dusk = 0; this.wet = this.white = 0; this.night = 0; this.expo = 1; this.sunK = C(1, .7, .42); this.flash = 0; this.next = 5; this.haze = U(0);
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { ...shared, uHaze: this.haze }, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: FRAG })); this.dome.renderOrder = -1; this.dome.frustumCulled = false; this.dome.userData.sea = 'air', scene.add(this.dome); this.fall(scene); this.set(17);
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), rich(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { ...shared, uHaze: this.haze }, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); gl_Position.z = gl_Position.w*.9999999; }', fragmentShader: FRAG }))); this.dome.renderOrder = 2;      /* after the city: what stands in front of the sky saves its cost */  this.dome.frustumCulled = false; this.dome.userData.sea = 'air', scene.add(this.dome); this.fall(scene); this.set(17);
   }
   // rain and snow: one box of drops that travels with the camera
   fall(scene) {

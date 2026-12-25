@@ -7,7 +7,7 @@ import { Roads } from './route.js';
 import { CAST, STORY, JOBS, CARS, WEAR, SHOPS, TOPS } from './tasks.js';
 import { at as stationPoint } from './line.js';
 const KEY = 'kesar-bay-1', D = Math.hypot, R = Math.random, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = (a) => a[R() * a.length | 0], TAU = Math.PI * 2;
-const KEEP = ['swipe', 'unit', 'assist', 'people', 'cars', 'lite', 'auto', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music', 'dusk'];
+const KEEP = ['swipe', 'unit', 'assist', 'people', 'cars', 'auto', 'gfx', 'found', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music', 'dusk'];
 const C3 = { gold: [1.0, .52, .10], blue: [.18, .55, 1.0], green: [.25, .85, .40], red: [1, .22, .12] };
 export class Game {
   // g: the running game, as main.js hands it over

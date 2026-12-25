@@ -4,6 +4,7 @@
 //  'dyn' : anything that moves or stands in the city. On the baked street its light comes from a slice of the bake, elsewhere from the city light map
 //  City light map (see light.js): how high the shadow of the skyline reaches at a spot, and how open the sky is there
 import * as THREE from 'three';
+import { rich } from './quality.js';
 
 export const shared = {
   uAmbTex: { value: null }, uSunTex: { value: null }, uGrid: { value: null },
@@ -16,7 +17,7 @@ export const shared = {
 
 // photographed surfaces, one per layer: 0 marble blocks, 1 cast stone, 2 weathered metal, 3 roofing, 4 canvas, 5 fine grain. Laid on in metres along the wall, so they fit together everywhere
 export const WALLTEX = `uniform mediump sampler2DArray uWl, uWn; vec3 wlC; vec2 wlN; float wlR;
-  void wallTex(float l, vec2 m){ vec2 u = m; wlC = texture(uWl, vec3(u, l)).rgb*2.03; vec4 q = texture(uWn, vec3(u, l)); wlN = q.rg*2. - 1.; wlR = q.b; }`;
+  void wallTex(float l, vec2 m){ vec2 u = m; wlC = texture(uWl, vec3(u, l)).rgb*2.03; if (QL < 1) { wlN = vec2(0.); wlR = .8; return; } vec4 q = texture(uWn, vec3(u, l)); wlN = q.rg*2. - 1.; wlR = q.b; }`;
 export const CITYLIGHT = `
   uniform sampler2D uCity; uniform vec4 uCityBox; uniform vec3 uSkyA, uGndA, uSunT;
   vec4 cityAt(vec2 p){ return texture2D(uCity, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)); }
@@ -72,12 +73,19 @@ export function bake(mat, mode, o = {}) {
     let lm = THREE.ShaderChunk.lights_fragment_maps
       .replace('irradiance += getIBLIrradiance( geometryNormal );', '')
       .replace('radiance += iblRadiance;', `radiance += iblRadiance * uEnvK * ${o.occ || 'clamp(dot(bakedAmb, vec3(.33))*2.2 + .12, 0., 1.)'};`);
+    // the lowest level takes the light of the surroundings from two colours instead of from a picture
+    lm = lm.replace('vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
+      #if QL > 0
+        vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
+      #else
+        vec3 iblRadiance = mix(vec3(.085, .072, .060), mix(vec3(.30, .34, .40), vec3(.17, .185, .21), roughnessFactor), smoothstep(-.25, .75, inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix).y)) * envMapIntensity;
+      #endif`);
     f = f.replace('#include <lights_fragment_begin>', lb).replace('#include <lights_fragment_maps>', `irradiance += bakedAmb * vec3(.93,1.,1.11) * PI * uFill;\n${lm}\n${o.post || ''}\n${o.sky === false ? '' : WETMIRROR}`)
       .replace('#include <fog_fragment>', FOG);
     s.fragmentShader = f;
   };
   mat.customProgramCacheKey = () => mode + (o.key || '');
-  return mat;
+  return rich(mat);
 }
 
 // breaks up texture tiling and adds damp gutters on the cobbles

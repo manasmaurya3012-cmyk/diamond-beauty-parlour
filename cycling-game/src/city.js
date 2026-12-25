@@ -1,6 +1,7 @@
 // Builds the city from the plan: facades from texture arrays (one material for every building), ground, water, landmarks.
 import { SEC } from './yard.js';
 import * as THREE from 'three';
+import { quality } from './quality.js';
 import { bake, WALLTEX, COAT, CITYLIGHT } from './materials.js';
 import { FAC } from './facades.js';
 import { SEA, KERB, rng, OLDB } from './plan.js';
@@ -35,7 +36,7 @@ const FACPARS = `
 const PLAINALB = `  float L = floor(vL_ + .5); vec3 N = normalize(vN), T = vec3(N.z, 0., -N.x), V = cameraPosition - vWp; float dist = length(V); V /= dist; vec3 tint = vT.rgb*vT.rgb*2.; gGlass = 0.; gLit = 0.; gRough = .86; gCoat = 0.; gWin = vec3(0.); gMir = vec3(0.); gNw = N; vec2 dx = dFdx(vF), dy = dFdy(vF);
   bool lie = abs(N.y) > .7; vec2 wm = lie ? vWp.xz : vec2(dot(vWp, T), vWp.y); vec3 wT = lie ? vec3(1., 0., 0.) : T, wB = lie ? vec3(0., 0., 1.) : normalize(cross(N, T));
   if (L >= 40.) { float q = texture2D(uNoise, wm*.13).r; if (L > 42.5) { wallTex(4., wm*2.2); wlC *= wlC*(1. - .28*smoothstep(.46, .49, abs(fract(dot(vWp, T)/.62) - .5))); } else if (L > 41.5) wallTex(2., wm*.34); else if (L > 40.5) wallTex(3., wm*.25); else wallTex(1., wm*.42); diffuseColor.rgb = tint*(.74+.52*q)*wlC; gNw = normalize(N + (wT*wlN.x + wB*wlN.y)*(L > 42.5 ? .5 : .9)); gRough = L > 42.5 ? .9 : L > 41.5 ? .5 : .88;
-    if (L < 40.5) { vec3 c0 = wlC; float k5 = 1. - smoothstep(8., 26., dist); if (k5 > 0.) { wallTex(5., wm*1.3); diffuseColor.rgb *= mix(vec3(1.), wlC*wlC, k5); gNw = normalize(gNw + (wT*wlN.x + wB*wlN.y)*.8*k5); } } }`;
+    if (L < 40.5) { vec3 c0 = wlC; float k5 = QL > 0 ? 1. - smoothstep(8., 26., dist) : 0.; if (k5 > 0.) { wallTex(5., wm*1.3); diffuseColor.rgb *= mix(vec3(1.), wlC*wlC, k5); gNw = normalize(gNw + (wT*wlN.x + wB*wlN.y)*.8*k5); } } }`;
 const CROWN = `{ float ck = floor(vCr.w/64.), ch = vWp.y - vCr.x; vec3 hu = crownHue(floor(vCr.z/32.)); float cs = mod(vCr.z, 32.)/16., cr = max(mod(vCr.w, 64.), 1.);
     if (ck > .5 && ck < 1.5 && ch > -.2) { float u = dot(vWp, T)/3.6, e = abs(fract(u) - .5)*2., pool = mix(1., .55 + .95*exp(-e*e*7./(1. + ch*.9)), (1. - smoothstep(140., 420., dist))*exp(-ch*.10)); gWin += (diffuseColor.rgb*.80 + .11)*hu*cs*exp(-ch/cr)*pool*max(min((1. - abs(N.y))*1.6, 1.), .10)*(1. - .85*gGlass)*uNight; }
     else if (ck > 2.5) gWin += hu*cs*uNight;
@@ -43,7 +44,7 @@ const CROWN = `{ float ck = floor(vCr.w/64.), ch = vWp.y - vCr.x; vec3 hu = crow
     gWin += uNight*vec3(1., .58, .27)*(diffuseColor.rgb*.075*exp(-max(vWp.y, 0.)*.035) + .026*(1. - exp(-dist*.0011))*exp(-max(vWp.y, 0.)*.022))*step(-1., vWp.y); }`;
 const FACALB = `{
   ${PLAINALB}
-  else { bool base = L >= 24.; float l = base ? L - 24. : L; int li = int(l); vec4 F = base ? vec4(0., 1., .028, .055) : uF1[li], G = base ? vec4(0., 1., 0., 0.) : uF2[li], H = base ? vec4(3., 1., 1., 0.) : uF3[li]; vec3 vt = vec3(dot(V, T), V.y, max(dot(V, N), .12)); float near = 1. - smoothstep(70., 150., dist); vec2 uv = vF, fp = abs(dx) + abs(dy);
+  else { bool base = L >= 24.; float l = base ? L - 24. : L; int li = int(l); vec4 F = base ? vec4(0., 1., .028, .055) : uF1[li], G = base ? vec4(0., 1., 0., 0.) : uF2[li], H = base ? vec4(3., 1., 1., 0.) : uF3[li]; vec3 vt = vec3(dot(V, T), V.y, max(dot(V, N), .12)); float near = QL > 1 ? 1. - smoothstep(70., 150., dist) : 0.; vec2 uv = vF, fp = abs(dx) + abs(dy);
     #define FA(u) (base ? textureGrad(uBa, vec3(u, l), dx, dy) : textureGrad(uFa, vec3(u, l), dx, dy))
     vec4 a = FA(uv); float side = 0.;
     if (near > 0. && a.a > .25) { vec2 u2 = uv - vt.xy/vt.z*F.zw*near; vec4 b = FA(u2); if (b.a < .25) { side = 1.; a = base ? textureLod(uBa, vec3(uv, l), 6.) : textureLod(uFa, vec3(uv, l), 6.); a.rgb *= .55; a.a = 0.; } else { a = b; uv = u2; } }
@@ -53,7 +54,7 @@ const FACALB = `{
     float gl = base ? mix(smoothstep(.6, .9, a.a), a.a, smoothstep(.01, .05, max(fp.x, fp.y))) : smoothstep(.6, .9, a.a); gGlass = mix(gl, cov, far); if (l == 8. && !base) gGlass = max(gGlass, far*.92);
     vec2 nm = (base ? textureGrad(uBn, vec3(uv, l), dx, dy) : textureGrad(uFn, vec3(uv, l), dx, dy)).rg*2. - 1.; gNw = normalize(T*nm.x*1.2 + vec3(0., 1., 0.)*nm.y*1.2 + N*(1. - side*.6)); gNw = normalize(mix(gNw, N, far)); vec3 c = a.rgb*mix(tint, vec3(1.), gl); if (!base) c = mix(c, uF4[li]*tint, far); if (l == 9. && !base) c *= .55 + .9*uNight;
     float mn = texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y)*.021).r*.5 + texture2D(uNoise, vec2(vWp.x+vWp.z, vWp.y*.3)*.09).r*.5; c *= mix(.74 + .52*mn, 1., gGlass);
-    float k5 = (1. - smoothstep(9., 30., dist))*(1. - gGlass); if (k5 > .01) { wallTex(5., wm*1.15); c *= mix(vec3(1.), wlC*wlC*(.82 + .36*texture2D(uNoise, wm*.7).r), k5); gNw = normalize(gNw + (T*wlN.x + wB*wlN.y)*.9*k5); }      // grain, so a wall still has something to see at arm's length
+    float k5 = QL > 0 ? (1. - smoothstep(9., 30., dist))*(1. - gGlass) : 0.; if (k5 > .01) { wallTex(5., wm*1.15); c *= mix(vec3(1.), wlC*wlC*(.82 + .36*texture2D(uNoise, wm*.7).r), k5); gNw = normalize(gNw + (T*wlN.x + wB*wlN.y)*.9*k5); }      // grain, so a wall still has something to see at arm's length
     if (gGlass > .01 && !base) {
       float sd = floor(vT.a*255. + .5)*.3597, fl = floor(bay.y), fx = fract(bay.x) - .5 + (H.y - 1.)*.5*H.w, j = clamp(floor(fx/max(H.w, .001) + .5), 0., H.y - 1.), wi = floor(bay.x)*H.y + j; vec2 f = vec2((fx - j*H.w + hw)/H.z, (fract(bay.y) - G.x)/(G.y - G.x)); float fw = fb.x*H.y, small = smoothstep(.35, 1.1, max(fw, fb.y)); f = clamp(f, 0., 1.);
       // who is at home: offices light up in rows of rooms on some floors, flats two or three windows at a time, and not every one of them
@@ -219,9 +220,9 @@ export class City {
         const A = [a[0] - n[0] * .5, a[1] - n[1] * .5], B = [b[0] - n[0] * .5, b[1] - n[1] * .5]; for (const [z0, z1] of [[1.12, 1.2], [.68, .72], [.28, .32]]) for (const s of [1, -1]) w.quad(...(s > 0 ? [[...A, z0], [...B, z0], [...B, z1], [...A, z1]] : [[...B, z0], [...A, z0], [...A, z1], [...B, z1]]), [n[0] * s, n[1] * s, 0], u4, I, 0); const Q = Math.max(1, Math.round((s1 - s0) / N / 2.5)); for (let m = 0; m < Q; m++) { const u = m / Q, x = A[0] + (B[0] - A[0]) * u, y = A[1] + (B[1] - A[1]) * u, h = .035; for (const [dx, dy, nx, ny] of [[t[0], t[1], n[0], n[1]], [-t[0], -t[1], -n[0], -n[1]]]) w.quad([x - dx * h + nx * h, y - dy * h + ny * h, KERB], [x + dx * h + nx * h, y + dy * h + ny * h, KERB], [x + dx * h + nx * h, y + dy * h + ny * h, 1.2], [x - dx * h + nx * h, y - dy * h + ny * h, 1.2], [nx, ny, 0], u4, I, 0); } } };
       // no railing where ships are loaded
       if (!E.open && Math.abs(p[0] - SEC.x0) < .5 && Math.abs(q[0] - SEC.x0) < .5) { const c = [SEC.y0, SEC.y1].map((y) => Math.max(0, Math.min(l, (y - p[1]) / t[1]))).sort((a, b) => a - b); for (const [a, b, r] of [[0, c[0], 1], [c[0], c[1], 0], [c[1], l, 1]]) if (b - a > .05) run(a, b, r); } else run(0, l, !E.open); }
-    for (const w of walk.values()) add(w, M.walk); add(hex, M.hex); add(grass, M.grass);
+    for (const w of walk.values()) add(w, M.walk, 460); add(hex, M.hex); add(grass, M.grass);
     const mk = new Map(), C = [[.62, .61, .58], [.62, .40, .06], [.045, .30, .15], [.62, .61, .58], [.27, .26, .235]]; for (const m of P.marks) { const g = this.tileOf(mk, ...m[0]), k = m[4]; if (k === 3) { this.bikeSign(g, m); continue; } g.quad([...m[0], .008], [...m[1], .008], [...m[2], .008], [...m[3], .008], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], C[k], 0, k === 2 ? 1 : 0); } for (const g of mk.values()) add(g, M.mark, 240).renderOrder = 1;
   }
   bikeSign(g, m) { const [x, y] = m[0], w = m[1][0] - x, cx = x + w / 2, c = [.62, .61, .58], line = (a, b, t = .07) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * t / 2, ny = (b[0] - a[0]) / l * t / 2, p = (q, s) => [cx + q[0] + nx * s, y + q[1] + ny * s, .012]; g.quad(p(a, -1), p(b, -1), p(b, 1), p(a, 1), [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], c, 0, 0); }; for (const s of [-.48, .48]) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, b = (k + 1) / 12 * 6.283; line([s + .3 * Math.cos(a), .4 + .42 * Math.sin(a)], [s + .3 * Math.cos(b), .4 + .42 * Math.sin(b)]); } for (const [a, b] of [[[-.48, .4], [-.2, 1.05]], [[-.2, 1.05], [.32, 1.05]], [[.32, 1.05], [.48, .4]], [[-.2, 1.05], [.05, .4]], [[.05, .4], [.32, 1.05]], [[-.48, .4], [.05, .4]], [[.32, 1.05], [.28, 1.32]], [[.28, 1.32], [.45, 1.32]], [[-.32, 1.2], [-.08, 1.2]]]) line(a, b); }
-  lod(x, y, quick) { if (this.cam) this.relief.update(this.cam.position, quick); this.cells.update(x, y, quick); this.houses.update(x, y, quick); for (const [o, d] of this.near) { const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - x, s.center.z + y) - s.radius < d; } }
+  lod(x, y, quick) { if (this.cam) this.relief.update(this.cam.position, quick); this.cells.update(x, y, quick); this.houses.update(x, y, quick); const k = quality.tier.lod * (this.cam && this.cam.position.y > 25 ? 3 : 1); for (const [o, d] of this.near) { const q = o.geometry.boundingSphere; o.visible = Math.hypot(q.center.x - x, q.center.z + y) - q.radius < d * k; } }
 }

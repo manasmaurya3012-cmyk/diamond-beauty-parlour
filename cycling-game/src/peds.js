@@ -1,3 +1,4 @@
+import { quality } from './quality.js';
 // Pedestrians: skinned MakeHuman figures with a gait driven in code (hip, knee, ankle and arm curves).
 import * as THREE from 'three';
 import { bake } from './materials.js';
@@ -70,7 +71,7 @@ export class Crowd {
         const m = { x: p.x, z: p.z, yaw: 0 }; if (!this.world.solve(m, ONE, null, p) || this.touches(m, me)) { p.x = X0; p.z = Z0; if (!p.still && p.pair !== 1) p.s -= p.dir * p.sp * dt; p.dx = ox; p.dz = oz; if (!p.still) { p.sp = 0; p.stop = true; } } else { p.dx += m.x - p.x; p.dz += m.z - p.z; p.x = m.x; p.z = m.z; }
       }
       const mvx = p.x - X0, mvz = p.z - Z0, mv = Math.min(3.6, Math.hypot(mvx, mvz) / Math.max(dt, .001)); p.mv = (p.mv || 0) + (mv - (p.mv || 0)) * Math.min(1, dt * 8);
-      const vis = p.d < 78 && p.front > -3; p.mesh.visible = vis; if (!vis) continue; p.t += dt;
+      const vis = p.d < 78 * Math.min(1, quality.tier.lod + .15) && p.front > -3; p.mesh.visible = vis; if (!vis) continue; p.t += dt;
       const face = p.mv > .35 && mv > .05 ? Math.atan2(mvx, mvz) : p.still ? (p.alarm > .3 ? Math.atan2(-mx, -mz) : p.yaw) : (p.dir > 0 ? Math.PI : 0); p.ry = p.ry === undefined ? face : p.ry + wrap(face - p.ry) * Math.min(1, dt * 6); p.ph += p.mv * dt * 4.35;
       const y = this.world.height(p.x, p.z); p.y = p.y === undefined ? y : p.y + (y - p.y) * Math.min(1, dt * 10);
       p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.ry; p.mesh.castShadow = p.d < 13; const gm = p.d < 17 ? p.hi : p.lo; if (p.mesh.geometry !== gm) p.mesh.geometry = gm; if (p.d < 40 || (p.f = !p.f)) gait(p.b, p.ph, Math.min(1.1, .05 + p.mv * .72), p.t);
