@@ -17,10 +17,24 @@ class Tower {
   // free points: world() first, then pt()
   world() { this.g.at([0, 0], [1, 0]); return this.g; } pt(p, z) { const q = this.P(p); return [q[0], -q[1], z]; }
   look(n, k = 91) { return Math.floor(this.b.seed * k % 1 * n); }
-  solid(r, z0, z1, roof = z1) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [u, v] of r) { a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); } this.v.push(this.F.box(this.hu + a, this.hu + b, c - this.hv, d - this.hv, z0, z1, roof)); }
+// under a slanted top: small blocks that climb with it
+  slope(r, z0, z) {
+    const D = (i, j, k) => (r[j][0] - r[i][0]) * (r[k][1] - r[i][1]) - (r[k][0] - r[i][0]) * (r[j][1] - r[i][1]); let j = 1, k = 2, e = 0; for (let a = 1; a < r.length; a++) for (let b = a + 1; b < r.length; b++) if (Math.abs(D(0, a, b)) > e) { e = Math.abs(D(0, a, b)); j = a; k = b; }
+    const h = (u, v) => { const d = D(0, j, k), s = ((u - r[0][0]) * (r[k][1] - r[0][1]) - (r[k][0] - r[0][0]) * (v - r[0][1])) / d, t = ((r[j][0] - r[0][0]) * (v - r[0][1]) - (u - r[0][0]) * (r[j][1] - r[0][1])) / d; return z[0] + s * (z[j] - z[0]) + t * (z[k] - z[0]); };
+    const inn = (u, v) => { let q = false; r.forEach((a, i) => { const b = r[(i + 1) % r.length]; if (a[1] > v !== b[1] > v && u < a[0] + (v - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) q = !q; }); return q; };
+    const U = r.map((p) => p[0]), V = r.map((p) => p[1]), a = Math.min(...U), b = Math.max(...U), c = Math.min(...V), d = Math.max(...V), I = Math.abs(h(a, c) - h(b, c)) < .6 && r.length === 4 ? 1 : 5, J = Math.abs(h(a, c) - h(a, d)) < .6 && r.length === 4 ? 1 : 5, du = (b - a) / I, dv = (d - c) / J;
+    for (let i = 0; i < I; i++) for (let n = 0; n < J; n++) { const u = a + du * (i + .5), v = c + dv * (n + .5); if (!inn(u, v)) continue; const t = Math.min(Math.max(...z), h(u, v)); if (t > z0 + .4) this.v.push(this.F.box(this.hu + u - du / 2, this.hu + u + du / 2, v - dv / 2 - this.hv, v + dv / 2 - this.hv, z0, t, t)); }
+  }
+  // what is solid: a box for a square plan; round, slanted and pointed plans are cut into strips, so nobody flies into a wall that is not there
+  solid(r, z0, z1, roof = z1) {
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9, A = 0; r.forEach(([u, v], i) => { const q = r[(i + 1) % r.length]; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); A += (u * q[1] - q[0] * v) / 2; });
+    const put = (u0, u1, v0, v1) => { const n = this.F.box(this.hu + u0, this.hu + u1, v0 - this.hv, v1 - this.hv, z0, z1, roof), o = this.v.find((q) => Math.abs(q[6] - z0) < .1 && q[6] > 12 && Math.abs(q[5] - q[6]) < .1 && [0, 1, 2, 3].every((k) => Math.abs(q[k] - n[k]) < .7)); if (o) { o[5] = n[5]; o[6] = n[6]; } else this.v.push(n); };
+    if (Math.abs(A) > (b - a) * (d - c) * .93) return put(a, b, c, d);
+    const N = Math.max(4, Math.min(8, Math.round((b - a) / 4.5))); for (let k = 0; k < N; k++) { const u0 = a + (b - a) * k / N, u1 = a + (b - a) * (k + 1) / N, m = (u0 + u1) / 2; let lo = 1e9, hi = -1e9; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; if ((p[0] - m) * (q[0] - m) > 0 || p[0] === q[0]) return; const v = p[1] + (q[1] - p[1]) * (m - p[0]) / (q[0] - p[0]); lo = Math.min(lo, v); hi = Math.max(hi, v); }); if (hi - lo > .4) put(u0, u1, lo, hi); }
+  }
   part(A, B, z0, z1, S, o = {}) {
     const n = A.length, g = this.g, a0 = (i) => Array.isArray(z0) ? z0[i] : z0, a1 = (i) => Array.isArray(z1) ? z1[i] : z1, straight = A === B && !Array.isArray(z1) && !Array.isArray(z0);
-    if (!o.air) { const lo = Array.isArray(z0) ? Math.min(...z0) : z0, hi = Array.isArray(z1) ? Math.max(...z1) : z1, m = straight ? 1 : 4; for (let j = 0; j < m; j++) { const t = straight ? 0 : j / m; this.solid(A.map((p, i) => [p[0] + (B[i][0] - p[0]) * t, p[1] + (B[i][1] - p[1]) * t]), lo + (hi - lo) * j / m, lo + (hi - lo) * (j + 1) / m); } }
+    if (!o.air) { const lo = Array.isArray(z0) ? Math.min(...z0) : z0, hi = Array.isArray(z1) ? Math.min(...z1) : z1, m = straight ? 1 : 4; if (Array.isArray(z1)) this.slope(B, hi, z1); if (hi > lo + .05) for (let j = 0; j < m; j++) { const t = straight ? 0 : j / m; this.solid(A.map((p, i) => [p[0] + (B[i][0] - p[0]) * t, p[1] + (B[i][1] - p[1]) * t]), lo + (hi - lo) * j / m, lo + (hi - lo) * (j + 1) / m); } }
     const mid = o.round && o.round.length ? o.round : [0, 0], N = (p) => { const m = this.P(mid), q = this.P(p), l = Math.hypot(q[0] - m[0], q[1] - m[1]) || 1; return [(q[0] - m[0]) / l, (q[1] - m[1]) / l, 0]; }; let run = 0;
     for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = A[i], b = A[j], c = B[j], d = B[i], s = Array.isArray(S) ? S[i % S.length] : S, ab = near(a, b), cd = near(c, d); if (ab && cd || !s) continue; const len = this.face(a, b, c, d, [a0(i), a0(j), a1(j), a1(i)], s, straight, o.round ? [N(a), N(b), N(c), N(d)] : null, run, ab, cd); if (o.round) run += len; }
     // the edges of slanting glass
