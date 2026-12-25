@@ -1,10 +1,10 @@
 // Low, Medium, High: how much the phone has to draw. One place decides it; the shaders read QL (0, 1, 2), everything else reads `tier`.
 // ql: how rich the shaders are. min/max: picture size against the screen's own points. msaa: edge smoothing. bloom: rings of glow.
-// lod: how near a thing must be for its full shape. far: how far the city is drawn, in metres. shadow: size of the live shadow map (0 off), every: drawn every n-th frame
+// lod: how near a thing must be for its full shape. shadow: size of the live shadow map (0 off), every: drawn every n-th frame
 export const TIERS = {
-  low: { k: 'low', n: 'Low', ql: 0, min: .62, max: 1, msaa: 0, bloom: 2, shadow: 0, every: 1, lod: .5, near: .42, far: 1500, cars: 7, people: .4, relief: 0, lite: true },
-  med: { k: 'med', n: 'Medium', ql: 1, min: .75, max: 1.25, msaa: 2, bloom: 3, shadow: 512, every: 2, lod: .72, near: .62, far: 2400, cars: 10, people: .7, relief: 24, lite: false },
-  high: { k: 'high', n: 'High', ql: 2, min: .9, max: 1.75, msaa: 4, bloom: 3, shadow: 1024, every: 1, lod: 1, near: 1, far: 3600, cars: 14, people: 1, relief: 50, lite: false },
+  low: { k: 'low', n: 'Low', ql: 0, min: .62, max: 1, msaa: 0, bloom: 2, shadow: 0, every: 1, lod: .5, near: .42, cars: 7, people: .4, relief: 0, lite: true },
+  med: { k: 'med', n: 'Medium', ql: 1, min: .75, max: 1.25, msaa: 2, bloom: 3, shadow: 512, every: 2, lod: .72, near: .62, cars: 10, people: .7, relief: 24, lite: false },
+  high: { k: 'high', n: 'High', ql: 2, min: .9, max: 1.75, msaa: 4, bloom: 3, shadow: 1024, every: 1, lod: 1, near: 1, cars: 14, people: 1, relief: 50, lite: false },
 };
 export const quality = { tier: TIERS.high, squeeze: false };      // squeeze: textures packed for the graphics chip of a phone
 const mats = new Set();
@@ -22,6 +22,7 @@ export function guess(gl) {
   else if (/Mali-[T4]/i.test(n) || /PowerVR/i.test(n)) k = 'low'; else if (/Xclipse/i.test(n)) k = num(/Xclipse\s*(\d+)/i) >= 920 ? 'high' : 'med';
   else if (/Apple/i.test(n) && phone) k = cores >= 6 ? 'high' : 'med'; else if (!phone && /Intel/i.test(n) && !/Arc/i.test(n)) k = 'med';
   if (phone && (ram <= 3 || cores <= 4) && k !== 'low') k = k === 'high' ? 'med' : 'low';
+  if (phone && k === 'high') k = 'med';      // High on a phone is for the one who asks for it: 45 frames come first
   return { k, name: n, phone };
 }
 // watches the frame rate and keeps it above the goal: first a smaller picture, then the next lower level. g: { S, apply(tier), resize(), say() }

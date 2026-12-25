@@ -10,9 +10,10 @@ export class Pool {
     mend(geo); const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k === 'color' ? '_k' : k, geo.attributes[k]); g.setIndex(geo.index); this.e = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('_i', this.e);
     const m = this.mesh = new THREE.InstancedMesh(g, mat, cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = !!o.shadow; m.receiveShadow = !!o.receive; if (o.depth) m.customDepthMaterial = o.depth; if (o.order) m.renderOrder = o.order; this.cap = cap; this.n = 0; m.count = 0; m.visible = false; m.userData.sea = o.sea; scene.add(m);
   }
-  begin() { this.n = 0; }
-  put(M, at, a, b, c, d) { if (this.n >= this.cap) return; const A = this.mesh.instanceMatrix.array, k = this.n * 16; for (let i = 0; i < 16; i++) A[k + i] = M[at + i]; const e = this.e.array, q = this.n * 4; e[q] = a; e[q + 1] = b; e[q + 2] = c; e[q + 3] = d; this.n++; }
-  end() { const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (!this.n) return; for (const a of [m.instanceMatrix, this.e]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
+  // what stands still is not sent to the graphics chip again
+  begin() { this.n = 0; this.new = false; }
+  put(M, at, a, b, c, d) { if (this.n >= this.cap) return; const A = this.mesh.instanceMatrix.array, k = this.n * 16; let w = this.new; for (let i = 0; i < 16; i++) { const v = Math.fround(M[at + i]); if (A[k + i] !== v) { A[k + i] = v; w = true; } } const e = this.e.array, q = this.n * 4; if (e[q] !== Math.fround(a) || e[q + 1] !== Math.fround(b) || e[q + 2] !== Math.fround(c) || e[q + 3] !== Math.fround(d)) { e[q] = a; e[q + 1] = b; e[q + 2] = c; e[q + 3] = d; w = true; } this.new = w; this.n++; }
+  end() { const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (!this.n || !this.new && this.n <= (this.sent || 0)) return; if (this.new) this.sent = 0; this.sent = Math.max(this.sent || 0, this.n); for (const a of [m.instanceMatrix, this.e]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
 }
 export const KV = { vpars: 'attribute vec4 _k, _i; varying vec4 vK, vI;', vmain: 'vK = _k; vI = _i;' }; export const KP = 'varying vec4 vK, vI; uniform sampler2D uProbe; float kM, kR;';
 export const KA = 'vec3 kc = vK.rgb*vK.rgb; kM = step(.015, vK.a)*step(vK.a, .5); kR = clamp(kM > .5 ? (vK.a-.02)/.46 : (vK.a-.52)/.46, .04, 1.);';

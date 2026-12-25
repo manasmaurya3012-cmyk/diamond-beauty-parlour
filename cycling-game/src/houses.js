@@ -132,7 +132,12 @@ export class Houses {
   update(x, y, quick) {
     const T = quality.tier, k = T.near, D = T.k === 'high' ? 620 : T.k === 'med' ? 380 : 240, gap = (b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])); let best = null, bd = 1e9;
     for (const c of this.cells) { const dx = Math.max(c.x0 - x, 0, x - c.x1), dy = Math.max(c.y0 - y, 0, y - c.y1); if (!c.hi && (dx > 180 || dy > 180)) continue; const d = Math.hypot(dx, dy), n = (c.far || 70) * k; if (!c.hi && d < n) { if (quick) this.show(c); else if (d < bd) { bd = d; best = c; } } else if (c.hi && d > n * 1.12 + 14) { this.root.remove(c.hi); c.hi.traverse((o) => o.geometry?.dispose()); c.hi = null; if (c.b) this.lie(c, 1); else c.lo.visible = true; } }
-    if (best) this.show(best); for (const o of this.wide) { const d = gap(o.box), f = o.userData.wall?.userData.far; plain(o, f ? d > D - 25 : d > D, d < 110 * k + 30); }
+    if (quick) this.job = null; this.work(best); for (const o of this.wide) { const d = gap(o.box), f = o.userData.wall?.userData.far; plain(o, f ? d > D - 25 : d > D, d < 110 * k + 30); }
   }
-  show(c) { c.hi = this.make(c, 2); this.root.add(c.hi); if (c.b) this.lie(c, 0); else c.lo.visible = false; }
+  // a house is built over several frames: one piece of a street at a time, then its mesh, so nothing stops for it
+  work(best) {
+    const J = this.job; if (!J) { if (best) this.job = { c: best, g: new Arch(), i: 0 }; else return; } const { c, g } = this.job, L = c.b ? [(a) => build(a, c.b, 2)] : c.L;
+    if (this.job.i < L.length) { g.flood = null; g.under(0, 0); L[this.job.i++](g, 2); return; } this.job = null; this.show(c, archMesh(g, this.M));
+  }
+  show(c, o) { if (c.hi) return; c.hi = o || this.make(c, 2); this.root.add(c.hi); if (c.b) this.lie(c, 0); else c.lo.visible = false; }
 }
